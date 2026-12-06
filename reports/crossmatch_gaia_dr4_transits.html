@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croisement Gaia DR4 ↔ TIC — gaia_dr4_transits</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; --chip:#f3f3f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --fg:#ececef; --muted:#9b9ba1; --line:#2c2c30; --ok:#4ac26b; --warn:#d4a72c; --bad:#ff6b6b; --chip:#232327; }
+  }
+  body { font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 2rem; max-width: 1200px; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  .muted { color: var(--muted); }
+  .tiles { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; min-width: 9rem; }
+  .tile b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .gate { padding: .75rem 1rem; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 1.5rem; }
+  .gate.pass { border-color: var(--ok); } .gate.fail { border-color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .flag { padding: .1rem .5rem; border-radius: 99px; background: var(--chip); font-size: .8rem; }
+  .unique { color: var(--ok); } .ambiguous { color: var(--warn); } .missing, .not_run { color: var(--bad); }
+  label { margin-right: 1rem; }
+</style>
+</head>
+<body>
+<h1>Croisement Gaia DR4 ↔ TIC</h1>
+<div class="muted">Campagne <code>gaia_dr4_transits</code> · généré le 2026-12-05 20:38 UTC</div>
+
+<div class="tiles">
+  <div class="tile"><span class="muted">Candidats</span><b>10</b></div>
+  <div class="tile"><span class="muted unique">Unique</span><b>10</b></div>
+  <div class="tile"><span class="muted ambiguous">Ambigu</span><b>0</b></div>
+  <div class="tile"><span class="muted missing">Absent</span><b>0</b></div>
+  <div class="tile"><span class="muted not_run">Non traité</span><b>0</b></div>
+</div>
+
+
+
+<div class="gate fail">
+  <b>Porte de la phase 0 :</b> 10 / 10 candidats ont un statut explicite (1007 attendus) —
+  critère non rempli.
+</div>
+
+<p>
+  Filtrer :
+  
+  <label><input type="checkbox" class="filter" value="unique" checked> unique</label>
+  
+  <label><input type="checkbox" class="filter" value="ambiguous" checked> ambiguous</label>
+  
+  <label><input type="checkbox" class="filter" value="missing" checked> missing</label>
+  
+  <label><input type="checkbox" class="filter" value="not_run" checked> not_run</label>
+  
+</p>
+
+<table>
+  <thead>
+    <tr><th>Candidat</th><th>Gaia DR4</th><th>G</th><th>Statut</th><th>TIC</th><th>Voie</th><th>Séparation (″)</th><th>ΔG</th><th>Exécution</th></tr>
+  </thead>
+  <tbody>
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000001</td>
+        <td rowspan="1">2962397858462848</td>
+        <td rowspan="1">13.66</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>343813363</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.00</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000002</td>
+        <td rowspan="1">61607255708760960</td>
+        <td rowspan="1">13.21</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>26017005</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000003</td>
+        <td rowspan="1">87821330900896256</td>
+        <td rowspan="1">13.03</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>238329483</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.00</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000004</td>
+        <td rowspan="1">111322601672419712</td>
+        <td rowspan="1">12.85</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>35022727</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000005</td>
+        <td rowspan="1">113814537400016768</td>
+        <td rowspan="1">12.87</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>436843539</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000006</td>
+        <td rowspan="1">115780949525272192</td>
+        <td rowspan="1">14.06</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>34646336</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.00</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000007</td>
+        <td rowspan="1">117190351631297152</td>
+        <td rowspan="1">11.88</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>28961316</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000008</td>
+        <td rowspan="1">121814107263628416</td>
+        <td rowspan="1">13.94</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>34977731</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000009</td>
+        <td rowspan="1">128623485853170432</td>
+        <td rowspan="1">13.79</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>436875934</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+    
+    
+      
+      <tr data-flag="unique">
+        
+        <td rowspan="1">EH-000010</td>
+        <td rowspan="1">131624808999798656</td>
+        <td rowspan="1">10.56</td>
+        <td rowspan="1"><span class="flag unique">unique</span></td>
+        
+        <td>73448352</td>
+        <td>position</td>
+        <td>0.00</td>
+        <td>+0.01</td>
+        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+      </tr>
+      
+    
+  
+  </tbody>
+</table>
+
+<script>
+  document.querySelectorAll('.filter').forEach(function (box) {
+    box.addEventListener('change', function () {
+      var on = new Set(Array.from(document.querySelectorAll('.filter:checked')).map(function (b) { return b.value; }));
+      document.querySelectorAll('tbody tr').forEach(function (tr) {
+        tr.style.display = on.has(tr.dataset.flag) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

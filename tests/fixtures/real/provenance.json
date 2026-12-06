@@ -1,0 +1,85 @@
+{
+  "hatp25": [
+    {
+      "tic": 35022727,
+      "sector": 70,
+      "author": "SPOC",
+      "file": "tess2023263165758-s0070-0000000035022727-0265-s_lc.fits",
+      "sha256": "42354946c81ee8794f1f94b92816a0de655c72592eafdf363a85ba9088eb784e"
+    },
+    {
+      "tic": 35022727,
+      "sector": 71,
+      "author": "SPOC",
+      "file": "tess2023289093419-s0071-0000000035022727-0266-s_lc.fits",
+      "sha256": "5d56c36d9e15ee3114e1b046d709577184e38e7b95119fd3715f8c81afb13ca0"
+    }
+  ],
+  "toi5330": [
+    {
+      "tic": 436843539,
+      "sector": 18,
+      "author": "QLP",
+      "file": "hlsp_qlp_tess_ffi_s0018-0000000436843539_tess_v01_llc.fits",
+      "sha256": "b909a51b0f0ebaddecabae3dbe00b9a9608d936afd289cf39699d93646c9101d"
+    },
+    {
+      "tic": 436843539,
+      "sector": 42,
+      "author": "QLP",
+      "file": "hlsp_qlp_tess_ffi_s0042-0000000436843539_tess_v01_llc.fits",
+      "sha256": "ee9f040b434543c7f54a654c6333b4ba16344c9f9ed24f37894dc2c1fc27f12d"
+    },
+    {
+      "tic": 436843539,
+      "sector": 43,
+      "author": "QLP",
+      "file": "hlsp_qlp_tess_ffi_s0043-0000000436843539_tess_v01_llc.fits",
+      "sha256": "e66a43507de9aaeaefd2eb9a96e771a24b8a09468c89ad85cf4ee1f5c6149b7c"
+    },
+    {
+      "tic": 436843539,
+      "sector": 44,
+      "author": "QLP",
+      "file": "hlsp_qlp_tess_ffi_s0044-0000000436843539_tess_v01_llc.fits",
+      "sha256": "f7b9db2c6cfc9ebbb787898e1146a18d6394796cee396cc14224028bbe967047"
+    },
+    {
+      "tic": 436843539,
+      "sector": 58,
+      "author": "SPOC",
+      "file": "tess2022302161335-s0058-0000000436843539-0247-s_lc.fits",
+      "sha256": "2682706cc2e1a9d8d7659b4d603864f498b68a8e461548013c63edba6c234b5c"
+    },
+    {
+      "tic": 436843539,
+      "sector": 70,
+      "author": "SPOC",
+      "file": "tess2023263165758-s0070-0000000436843539-0265-s_lc.fits",
+      "sha256": "6f0bb3df8260ca55fd9028634c884f3a03773ab32110026dbadd870295e06128"
+    },
+    {
+      "tic": 436843539,
+      "sector": 71,
+      "author": "SPOC",
+      "file": "tess2023289093419-s0071-0000000436843539-0266-s_lc.fits",
+      "sha256": "d1e61cbbeff36c9ab788c3d292158e36198748875fbf97ab193ec35cd06e8e48"
+    },
+    {
+      "tic": 436843539,
+      "sector": 85,
+      "author": "SPOC",
+      "file": "tess2024300212641-s0085-0000000436843539-0282-s_lc.fits",
+      "sha256": "ff9cea081dc8b16764c184b6e417a296251a096e95f76065cba5bbbeeaa17b2d"
+    }
+  ],
+  "rotator_eh3": [
+    {
+      "tic": 238329483,
+      "sector": 42,
+      "author": "TESS-SPOC",
+      "file": "hlsp_tess-spoc_tess_phot_0000000238329483-s0042_tess_v1_lc.fits",
+      "sha256": "5cecf6deaf61c5c9b988fc2dc086d357d148c8721ee6af4af171ec054f94dbe3"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+{% include "_style.html.j2" %}
+</head>
+<body>
+<h1>{{ title }}</h1>
+<div class="muted">Généré le {{ generated_at }} · version du code {{ code_version }}</div>
+{% for p in intro %}<p>{{ p }}</p>{% endfor %}
+{% for t in tables %}
+<h2>{{ t.title }}</h2>
+{% if t.note %}<p class="notes">{{ t.note }}</p>{% endif %}
+<table>
+  <thead><tr>{% for h in t.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in t.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% endfor %}
+</body>
+</html>

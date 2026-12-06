@@ -1,0 +1,2036 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produced with astropy.io.votable version 8.0.3
+     http://www.astropy.org/ -->
+<VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <RESOURCE type="results" utype="spec:Spectrum">
+  <TIMESYS ID="time_frame" refposition="BARYCENTER" timeorigin="2455197.5" timescale="TCB"/>
+  <TABLE>
+   <FIELD ID="transit_id" datatype="long" name="transit_id" ucd="meta.id">
+    <DESCRIPTION>
+     Transit unique identifier
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_n_obs" datatype="int" name="g_n_obs" ucd="meta.number">
+    <DESCRIPTION>
+     Number of CCD observations contributing to transit averaged G
+     band flux
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_obs_time" datatype="double" name="g_obs_time" ref="time_frame" ucd="time.epoch" unit="d" utype="spec:Spectrum.Data.TimeAxis.Value">
+    <DESCRIPTION>
+     Transit averaged G band observing time
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_flux" datatype="float" name="g_flux" ucd="phot.flux;stat.mean" unit="&apos;electron&apos;.s**-1" utype="spec:Spectrum.Data.SpectralAxis.Value">
+    <DESCRIPTION>
+     Transit averaged G band flux
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_flux_error" datatype="float" name="g_flux_error" ucd="stat.error;phot.flux;em.opt" unit="&apos;electron&apos;.s**-1">
+    <DESCRIPTION>
+     Transit averaged G band flux error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_flux_over_error" datatype="float" name="g_flux_over_error" ucd="stat.snr;phot.flux;em.opt">
+    <DESCRIPTION>
+     Transit averaged G band flux divided by its error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="g_mag" datatype="float" name="g_mag" ucd="phot.mag;em.opt" unit="mag">
+    <DESCRIPTION>
+     Transit averaged G band Vega magnitude
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="bp_obs_time" datatype="double" name="bp_obs_time" ref="time_frame" ucd="time.epoch" unit="d" utype="spec:Spectrum.Data.TimeAxis.Value">
+    <DESCRIPTION>
+     BP CCD transit observing time
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="bp_flux" datatype="float" name="bp_flux" ucd="phot.flux;stat.mean" unit="&apos;electron&apos;.s**-1" utype="spec:Spectrum.Data.SpectralAxis.Value">
+    <DESCRIPTION>
+     BP band flux
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="bp_flux_error" datatype="float" name="bp_flux_error" ucd="stat.error;phot.flux;em.opt.B" unit="&apos;electron&apos;.s**-1">
+    <DESCRIPTION>
+     BP band flux error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="bp_flux_over_error" datatype="float" name="bp_flux_over_error" ucd="stat.snr;phot.flux;em.opt.B">
+    <DESCRIPTION>
+     BP band flux divided by its error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="bp_mag" datatype="float" name="bp_mag" ucd="phot.mag;em.opt.B" unit="mag">
+    <DESCRIPTION>
+     BP band Vega magnitude
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="rp_obs_time" datatype="double" name="rp_obs_time" ref="time_frame" ucd="time.epoch" unit="d" utype="spec:Spectrum.Data.TimeAxis.Value">
+    <DESCRIPTION>
+     RP CCD transit observing time
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="rp_flux" datatype="float" name="rp_flux" ucd="phot.flux;stat.mean" unit="&apos;electron&apos;.s**-1" utype="spec:Spectrum.Data.SpectralAxis.Value">
+    <DESCRIPTION>
+     RP band flux
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="rp_flux_error" datatype="float" name="rp_flux_error" ucd="stat.error;phot.flux;em.opt.R" unit="&apos;electron&apos;.s**-1">
+    <DESCRIPTION>
+     RP band flux error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="rp_flux_over_error" datatype="float" name="rp_flux_over_error" ucd="stat.snr;phot.flux;em.opt.R">
+    <DESCRIPTION>
+     RP band flux divided by its error
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="rp_mag" datatype="float" name="rp_mag" ucd="phot.mag;em.opt.R" unit="mag">
+    <DESCRIPTION>
+     RP band Vega magnitude
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="transit_acq_flags" datatype="short" name="transit_acq_flags" ucd="meta.code.qual">
+    <DESCRIPTION>
+     Transit-level information on the on-board acquisition
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="transit_proc_flags" datatype="short" name="transit_proc_flags" ucd="meta.code.qual">
+    <DESCRIPTION>
+     Transit-level information on the processing results
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="phot_ccd_proc_flags" arraysize="*" datatype="short" name="phot_ccd_proc_flags" ucd="meta.code.qual">
+    <DESCRIPTION>
+     CCD-level information on PhotPipe processing
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="xp_ccd_info_flags" arraysize="*" datatype="short" name="xp_ccd_info_flags" ucd="meta.code.qual">
+    <DESCRIPTION>
+     CCD-level information on the input BP/RP observations
+    </DESCRIPTION>
+   </FIELD>
+   <PARAM ID="citation" arraysize="49" datatype="char" name="citation" ucd="meta.bib" value="https://www.cosmos.esa.int/web/gaia-users/credits">
+    <DESCRIPTION>
+     How to cite and acknowledge Gaia:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="release" arraysize="8" datatype="char" name="release" ucd="meta.version" value="Gaia DR4">
+    <DESCRIPTION>
+     Gaia Data Release
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="help" arraysize="49" datatype="char" name="help" ucd="meta.ref.url" value="https://www.cosmos.esa.int/web/gaia-users/archive">
+    <DESCRIPTION>
+     Tutorials, documentation, and help:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="issues" arraysize="54" datatype="char" name="issues" ucd="meta.ref.url" value="https://www.cosmos.esa.int/web/gaia-users/known-issues">
+    <DESCRIPTION>
+     Known issues in the data:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="data" arraysize="47" datatype="char" name="data" ucd="meta.ref.url" value="https://www.cosmos.esa.int/web/gaia/data-access">
+    <DESCRIPTION>
+     Gaia data:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="terms" arraysize="56" datatype="char" name="terms" ucd="meta.ref.url" value="https://www.cosmos.esa.int/web/esdc/terms-and-conditions">
+    <DESCRIPTION>
+     Terms and conditions for use of Gaia data:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="home" arraysize="35" datatype="char" name="home" ucd="meta.ref.url" value="https://www.cosmos.esa.int/web/gaia">
+    <DESCRIPTION>
+     Gaia mission home:
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="publisher" arraysize="13" datatype="char" name="publisher" ucd="meta.id;meta.curation" value="ESA/Gaia/DPAC">
+    <DESCRIPTION>
+     Dataset publisher
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="creator" arraysize="18" datatype="char" name="creator" ucd="meta.ref" value="Gaia Collaboration">
+    <DESCRIPTION>
+     Dataset creator
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="solution_id" datatype="long" name="solution_id" ucd="meta.version" value="4545785689505005588">
+    <DESCRIPTION>
+     Solution Identifier
+    </DESCRIPTION>
+   </PARAM>
+   <PARAM ID="source_id" datatype="long" name="source_id" ucd="meta.id;meta.main" value="111322601672419712">
+    <DESCRIPTION>
+     Unique source identifier (unique within a particular Data
+     Release)
+    </DESCRIPTION>
+   </PARAM>
+   <GROUP ID="phot_sys-G" name="PHOTCAL" ucd="phot" utype="PhotDM:PhotCal">
+    <DESCRIPTION>
+     Gaia G filter, DR4
+    </DESCRIPTION>
+    <FIELDref ref="g_flux"/>
+    <FIELDref ref="g_flux_error"/>
+    <FIELDref ref="g_flux_over_error"/>
+    <FIELDref ref="g_mag"/>
+    <FIELDref ref="g_n_obs"/>
+    <FIELDref ref="g_obs_time"/>
+    <PARAM ID="filterIdentifier" arraysize="*" datatype="char" name="filterIdentifier" ucd="meta.id;instr.filter" utype="photDM:PhotometryFilter.identifier" value="GAIA/GAIA4.G"/>
+    <PARAM ID="zeroPointFlux" datatype="float" name="zeroPointFlux" ucd="phot.mag;arith.zp" unit="Jy" utype="photDM:PhotCal.zeroPoint.flux.value" value="3328.164"/>
+    <PARAM ID="magnitudeSystem" arraysize="*" datatype="char" name="magnitudeSystem" ucd="meta.code" utype="photDM:PhotCal.magnitudeSystem.type" value="Vega"/>
+    <PARAM ID="effectiveWavelength" datatype="float" name="effectiveWavelength" ucd="em.wl.effective" unit="Angstrom" utype="photDM:PhotometryFilter.spectralLocation.value" value="6395"/>
+   </GROUP>
+   <GROUP ID="phot_sys-Gbp" name="PHOTCAL" ucd="phot" utype="PhotDM:PhotCal">
+    <DESCRIPTION>
+     Gaia G_BP filter, DR4
+    </DESCRIPTION>
+    <FIELDref ref="bp_flux"/>
+    <FIELDref ref="bp_flux_error"/>
+    <FIELDref ref="bp_flux_over_error"/>
+    <FIELDref ref="bp_mag"/>
+    <FIELDref ref="bp_obs_time"/>
+    <PARAM ID="filterIdentifier" arraysize="*" datatype="char" name="filterIdentifier" ucd="meta.id;instr.filter" utype="photDM:PhotometryFilter.identifier" value="GAIA/GAIA4.Gbp"/>
+    <PARAM ID="zeroPointFlux" datatype="float" name="zeroPointFlux" ucd="phot.mag;arith.zp" unit="Jy" utype="photDM:PhotCal.zeroPoint.flux.value" value="3663.729"/>
+    <PARAM ID="magnitudeSystem" arraysize="*" datatype="char" name="magnitudeSystem" ucd="meta.code" utype="photDM:PhotCal.magnitudeSystem.type" value="Vega"/>
+    <PARAM ID="effectiveWavelength" datatype="float" name="effectiveWavelength" ucd="em.wl.effective" unit="Angstrom" utype="photDM:PhotometryFilter.spectralLocation.value" value="5202"/>
+   </GROUP>
+   <GROUP ID="phot_sys-Grp" name="PHOTCAL" ucd="phot" utype="PhotDM:PhotCal">
+    <DESCRIPTION>
+     Gaia G_RP filter, DR4
+    </DESCRIPTION>
+    <FIELDref ref="rp_flux"/>
+    <FIELDref ref="rp_flux_error"/>
+    <FIELDref ref="rp_flux_over_error"/>
+    <FIELDref ref="rp_mag"/>
+    <FIELDref ref="rp_obs_time"/>
+    <PARAM ID="filterIdentifier" arraysize="*" datatype="char" name="filterIdentifier" ucd="meta.id;instr.filter" utype="photDM:PhotometryFilter.identifier" value="GAIA/GAIA4.Grp"/>
+    <PARAM ID="zeroPointFlux" datatype="float" name="zeroPointFlux" ucd="phot.mag;arith.zp" unit="Jy" utype="photDM:PhotCal.zeroPoint.flux.value" value="2620.688"/>
+    <PARAM ID="magnitudeSystem" arraysize="*" datatype="char" name="magnitudeSystem" ucd="meta.code" utype="photDM:PhotCal.magnitudeSystem.type" value="Vega"/>
+    <PARAM ID="effectiveWavelength" datatype="float" name="effectiveWavelength" ucd="em.wl.effective" unit="Angstrom" utype="photDM:PhotometryFilter.spectralLocation.value" value="7856.5"/>
+   </GROUP>
+   <DATA>
+    <TABLEDATA>
+     <TR>
+      <TD>17160059043230883</TD>
+      <TD>9</TD>
+      <TD>1707.1765832934764</TD>
+      <TD>127021.12</TD>
+      <TD>111.81256</TD>
+      <TD>1136.0183</TD>
+      <TD>12.864025</TD>
+      <TD>1707.1769239158411</TD>
+      <TD>60413.348</TD>
+      <TD>138.59138</TD>
+      <TD>435.90982</TD>
+      <TD>13.378507</TD>
+      <TD>1707.1770109317738</TD>
+      <TD>108803.61</TD>
+      <TD>167.1461</TD>
+      <TD>650.9491</TD>
+      <TD>12.183048</TD>
+      <TD>8496</TD>
+      <TD>564</TD>
+      <TD>0 128 128 128 128 128 128 128 128 128 7808 7808</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>23857606873208047</TD>
+      <TD>8</TD>
+      <TD>1828.3001973446567</TD>
+      <TD>128834.41</TD>
+      <TD>80.04875</TD>
+      <TD>1609.4493</TD>
+      <TD>12.848636</TD>
+      <TD>1828.3005165542904</TD>
+      <TD>61715.996</TD>
+      <TD>122.460144</TD>
+      <TD>503.96802</TD>
+      <TD>13.355344</TD>
+      <TD>1828.3006048332904</TD>
+      <TD>110282.164</TD>
+      <TD>161.88718</TD>
+      <TD>681.2285</TD>
+      <TD>12.168394</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>23861699179495961</TD>
+      <TD>8</TD>
+      <TD>1828.3741497320395</TD>
+      <TD>128758.234</TD>
+      <TD>50.972824</TD>
+      <TD>2526.0173</TD>
+      <TD>12.8492775</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD>8515</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>24687277108380762</TD>
+      <TD>8</TD>
+      <TD>1843.3030453778758</TD>
+      <TD>128754.05</TD>
+      <TD>118.57697</TD>
+      <TD>1085.8268</TD>
+      <TD>12.849313</TD>
+      <TD>1843.3034139009608</TD>
+      <TD>61159.363</TD>
+      <TD>125.84888</TD>
+      <TD>485.97464</TD>
+      <TD>13.365181</TD>
+      <TD>1843.3035016191734</TD>
+      <TD>110320.055</TD>
+      <TD>163.05547</TD>
+      <TD>676.5799</TD>
+      <TD>12.16802</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>34060382977532565</TD>
+      <TD>9</TD>
+      <TD>2012.8048233392592</TD>
+      <TD>128844.14</TD>
+      <TD>45.554317</TD>
+      <TD>2828.3628</TD>
+      <TD>12.848554</TD>
+      <TD>2012.80516403891</TD>
+      <TD>61421.332</TD>
+      <TD>117.86286</TD>
+      <TD>521.1254</TD>
+      <TD>13.36054</TD>
+      <TD>2012.805250479311</TD>
+      <TD>110614.42</TD>
+      <TD>162.2949</TD>
+      <TD>681.56433</TD>
+      <TD>12.165128</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 64 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>34064475270074688</TD>
+      <TD>9</TD>
+      <TD>2012.8788360380233</TD>
+      <TD>128714.375</TD>
+      <TD>37.32804</TD>
+      <TD>3448.1953</TD>
+      <TD>12.8496475</TD>
+      <TD>2012.8791763405825</TD>
+      <TD>61145.832</TD>
+      <TD>116.60478</TD>
+      <TD>524.3853</TD>
+      <TD>13.365421</TD>
+      <TD>2012.8792649393104</TD>
+      <TD>110797.49</TD>
+      <TD>160.56018</TD>
+      <TD>690.0683</TD>
+      <TD>12.163332</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>35125044678636859</TD>
+      <TD>9</TD>
+      <TD>2032.0603232985818</TD>
+      <TD>128746.32</TD>
+      <TD>68.09163</TD>
+      <TD>1890.7804</TD>
+      <TD>12.849379</TD>
+      <TD>2032.0606639167522</TD>
+      <TD>61349.914</TD>
+      <TD>117.71072</TD>
+      <TD>521.19226</TD>
+      <TD>13.361804</TD>
+      <TD>2032.0607508410062</TD>
+      <TD>110644.1</TD>
+      <TD>161.04977</TD>
+      <TD>687.01807</TD>
+      <TD>12.164836</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>35129136991872639</TD>
+      <TD>9</TD>
+      <TD>2032.1343375249573</TD>
+      <TD>128783.16</TD>
+      <TD>101.26538</TD>
+      <TD>1271.7393</TD>
+      <TD>12.849068</TD>
+      <TD>2032.1346783315555</TD>
+      <TD>61523.566</TD>
+      <TD>117.33442</TD>
+      <TD>524.34375</TD>
+      <TD>13.358735</TD>
+      <TD>2032.1347643224478</TD>
+      <TD>110424.54</TD>
+      <TD>161.06216</TD>
+      <TD>685.602</TD>
+      <TD>12.166993</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>36939161658381695</TD>
+      <TD>8</TD>
+      <TD>2064.8709033793193</TD>
+      <TD>128659.984</TD>
+      <TD>76.88755</TD>
+      <TD>1673.3527</TD>
+      <TD>12.850106</TD>
+      <TD>2064.871222659718</TD>
+      <TD>61633.26</TD>
+      <TD>119.31923</TD>
+      <TD>516.5409</TD>
+      <TD>13.356801</TD>
+      <TD>2064.8713109451287</TD>
+      <TD>110455.03</TD>
+      <TD>159.0514</TD>
+      <TD>694.4612</TD>
+      <TD>12.166693</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 64 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>44526961893713062</TD>
+      <TD>9</TD>
+      <TD>2202.094261839444</TD>
+      <TD>128811.98</TD>
+      <TD>64.84768</TD>
+      <TD>1986.3776</TD>
+      <TD>12.8488245</TD>
+      <TD>2202.0946025196395</TD>
+      <TD>61438.086</TD>
+      <TD>120.596436</TD>
+      <TD>509.45193</TD>
+      <TD>13.360245</TD>
+      <TD>2202.094688707903</TD>
+      <TD>110664.1</TD>
+      <TD>163.79494</TD>
+      <TD>675.6259</TD>
+      <TD>12.16464</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>44531054149146220</TD>
+      <TD>9</TD>
+      <TD>2202.1682618562977</TD>
+      <TD>128661.11</TD>
+      <TD>73.53159</TD>
+      <TD>1749.7391</TD>
+      <TD>12.850097</TD>
+      <TD>2202.168602727945</TD>
+      <TD>61245.387</TD>
+      <TD>121.448784</TD>
+      <TD>504.28983</TD>
+      <TD>13.363655</TD>
+      <TD>2202.168687842422</TD>
+      <TD>110701.53</TD>
+      <TD>160.36795</TD>
+      <TD>690.2971</TD>
+      <TD>12.164273</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 64 64 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>45688106456588873</TD>
+      <TD>9</TD>
+      <TD>2223.0910072019037</TD>
+      <TD>128799.44</TD>
+      <TD>60.498425</TD>
+      <TD>2128.9717</TD>
+      <TD>12.84893</TD>
+      <TD>2223.0913478321354</TD>
+      <TD>61587.86</TD>
+      <TD>122.67458</TD>
+      <TD>502.04254</TD>
+      <TD>13.357601</TD>
+      <TD>2223.0914342960914</TD>
+      <TD>110959.99</TD>
+      <TD>165.27286</TD>
+      <TD>671.3746</TD>
+      <TD>12.161741</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>45692198749009674</TD>
+      <TD>9</TD>
+      <TD>2223.1650068959634</TD>
+      <TD>128740.59</TD>
+      <TD>54.73865</TD>
+      <TD>2351.9138</TD>
+      <TD>12.849426</TD>
+      <TD>2223.16534697767</TD>
+      <TD>61194.902</TD>
+      <TD>118.80067</TD>
+      <TD>515.1057</TD>
+      <TD>13.364551</TD>
+      <TD>2223.1654362563</TD>
+      <TD>110705.11</TD>
+      <TD>159.98354</TD>
+      <TD>691.97815</TD>
+      <TD>12.164238</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>47277121832248957</TD>
+      <TD>9</TD>
+      <TD>2251.8246774450586</TD>
+      <TD>128717.484</TD>
+      <TD>78.357315</TD>
+      <TD>1642.699</TD>
+      <TD>12.849622</TD>
+      <TD>2251.825017637896</TD>
+      <TD>61480.324</TD>
+      <TD>117.962524</TD>
+      <TD>521.18524</TD>
+      <TD>13.359498</TD>
+      <TD>2251.8251063811094</TD>
+      <TD>110576.266</TD>
+      <TD>160.15164</TD>
+      <TD>690.44727</TD>
+      <TD>12.165502</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>47281214114546477</TD>
+      <TD>8</TD>
+      <TD>2251.8986490814823</TD>
+      <TD>128582.87</TD>
+      <TD>77.03084</TD>
+      <TD>1669.2389</TD>
+      <TD>12.850758</TD>
+      <TD>2251.899017613151</TD>
+      <TD>61420.137</TD>
+      <TD>119.09833</TD>
+      <TD>515.7095</TD>
+      <TD>13.360561</TD>
+      <TD>2251.899105403693</TD>
+      <TD>110605.234</TD>
+      <TD>160.42746</TD>
+      <TD>689.4408</TD>
+      <TD>12.165217</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>54785158444889968</TD>
+      <TD>9</TD>
+      <TD>2387.6026208133812</TD>
+      <TD>128758.766</TD>
+      <TD>93.94836</TD>
+      <TD>1370.5271</TD>
+      <TD>12.849273</TD>
+      <TD>2387.6029614600916</TD>
+      <TD>61481.973</TD>
+      <TD>130.94781</TD>
+      <TD>469.51508</TD>
+      <TD>13.359469</TD>
+      <TD>2387.6030482062824</TD>
+      <TD>110671.28</TD>
+      <TD>168.80978</TD>
+      <TD>655.59753</TD>
+      <TD>12.16457</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 64 0 0 0 0 64 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>54789250723537416</TD>
+      <TD>9</TD>
+      <TD>2387.676633904406</TD>
+      <TD>128716.49</TD>
+      <TD>79.71514</TD>
+      <TD>1614.7057</TD>
+      <TD>12.849629</TD>
+      <TD>2387.676974092671</TD>
+      <TD>61163.92</TD>
+      <TD>116.97705</TD>
+      <TD>522.8711</TD>
+      <TD>13.3651</TD>
+      <TD>2387.677063202586</TD>
+      <TD>110742.8</TD>
+      <TD>160.06398</TD>
+      <TD>691.86584</TD>
+      <TD>12.163868</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 64 64 64 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>65237889365599743</TD>
+      <TD>9</TD>
+      <TD>2576.640021289866</TD>
+      <TD>128649.75</TD>
+      <TD>77.010704</TD>
+      <TD>1670.5437</TD>
+      <TD>12.850193</TD>
+      <TD>2576.6403614814517</TD>
+      <TD>61490.156</TD>
+      <TD>116.9861</TD>
+      <TD>525.6193</TD>
+      <TD>13.359324</TD>
+      <TD>2576.6404502585733</TD>
+      <TD>110277.336</TD>
+      <TD>159.69234</TD>
+      <TD>690.5612</TD>
+      <TD>12.168441</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>65241981666247396</TD>
+      <TD>8</TD>
+      <TD>2576.713993445969</TD>
+      <TD>128745.73</TD>
+      <TD>94.74313</TD>
+      <TD>1358.8925</TD>
+      <TD>12.849383</TD>
+      <TD>2576.7143619731696</TD>
+      <TD>61383.477</TD>
+      <TD>117.69348</TD>
+      <TD>521.5538</TD>
+      <TD>13.36121</TD>
+      <TD>2576.7144497869017</TD>
+      <TD>110618.01</TD>
+      <TD>160.39503</TD>
+      <TD>689.6598</TD>
+      <TD>12.165092</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>66678266910224671</TD>
+      <TD>9</TD>
+      <TD>2602.685941607192</TD>
+      <TD>128665.57</TD>
+      <TD>71.90998</TD>
+      <TD>1789.2589</TD>
+      <TD>12.8500595</TD>
+      <TD>2602.6862820844167</TD>
+      <TD>61407.277</TD>
+      <TD>119.62056</TD>
+      <TD>513.3505</TD>
+      <TD>13.360789</TD>
+      <TD>2602.6863694032145</TD>
+      <TD>110467.695</TD>
+      <TD>161.89151</TD>
+      <TD>682.3563</TD>
+      <TD>12.166569</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>68018941617140169</TD>
+      <TD>9</TD>
+      <TD>2626.9290226568614</TD>
+      <TD>128851.11</TD>
+      <TD>54.032276</TD>
+      <TD>2384.7063</TD>
+      <TD>12.848495</TD>
+      <TD>2626.9293626638296</TD>
+      <TD>61325.613</TD>
+      <TD>118.82806</TD>
+      <TD>516.087</TD>
+      <TD>13.362234</TD>
+      <TD>2626.9294521996776</TD>
+      <TD>110595.516</TD>
+      <TD>161.17216</TD>
+      <TD>686.1949</TD>
+      <TD>12.165313</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>68023033876898682</TD>
+      <TD>9</TD>
+      <TD>2627.003022499929</TD>
+      <TD>128756.6</TD>
+      <TD>46.04803</TD>
+      <TD>2796.137</TD>
+      <TD>12.849292</TD>
+      <TD>2627.00336265678</TD>
+      <TD>61222.05</TD>
+      <TD>116.11622</TD>
+      <TD>527.24805</TD>
+      <TD>13.364069</TD>
+      <TD>2627.003451632244</TD>
+      <TD>110219.336</TD>
+      <TD>159.47873</TD>
+      <TD>691.1225</TD>
+      <TD>12.169012</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>75554642575504758</TD>
+      <TD>9</TD>
+      <TD>2763.2090992814087</TD>
+      <TD>128848.18</TD>
+      <TD>38.91619</TD>
+      <TD>3310.9146</TD>
+      <TD>12.848519</TD>
+      <TD>2763.2094398982035</TD>
+      <TD>61563.445</TD>
+      <TD>119.25348</TD>
+      <TD>516.24023</TD>
+      <TD>13.358031</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>75558734842754366</TD>
+      <TD>9</TD>
+      <TD>2763.2831127167315</TD>
+      <TD>128712.73</TD>
+      <TD>54.30235</TD>
+      <TD>2370.2976</TD>
+      <TD>12.849662</TD>
+      <TD>2763.2834528350018</TD>
+      <TD>61492.91</TD>
+      <TD>118.65485</TD>
+      <TD>518.2503</TD>
+      <TD>13.359276</TD>
+      <TD>2763.283542240893</TD>
+      <TD>110368.71</TD>
+      <TD>159.08049</TD>
+      <TD>693.7916</TD>
+      <TD>12.1675415</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>78456974300038400</TD>
+      <TD>8</TD>
+      <TD>2815.7012484655584</TD>
+      <TD>128828.14</TD>
+      <TD>86.48138</TD>
+      <TD>1489.6633</TD>
+      <TD>12.848688</TD>
+      <TD>2815.70161706578</TD>
+      <TD>61451.32</TD>
+      <TD>121.330696</TD>
+      <TD>506.47794</TD>
+      <TD>13.36001</TD>
+      <TD>2815.701704742392</TD>
+      <TD>111009.7</TD>
+      <TD>163.31299</TD>
+      <TD>679.7359</TD>
+      <TD>12.161255</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>85979694218244421</TD>
+      <TD>9</TD>
+      <TD>2951.7440591697246</TD>
+      <TD>128333.69</TD>
+      <TD>102.2376</TD>
+      <TD>1255.2494</TD>
+      <TD>12.852863</TD>
+      <TD>2951.744399171839</TD>
+      <TD>61456.27</TD>
+      <TD>119.74324</TD>
+      <TD>513.2337</TD>
+      <TD>13.359923</TD>
+      <TD>2951.7444887367806</TD>
+      <TD>110554.54</TD>
+      <TD>160.76208</TD>
+      <TD>687.69037</TD>
+      <TD>12.165715</TD>
+      <TD>8368</TD>
+      <TD>8756</TD>
+      <TD>0 0 0 0 0 0 0 0 0 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>88729888890962105</TD>
+      <TD>8</TD>
+      <TD>3001.4751452066257</TD>
+      <TD>128704.14</TD>
+      <TD>63.831173</TD>
+      <TD>2016.321</TD>
+      <TD>12.849734</TD>
+      <TD>3001.4755136822428</TD>
+      <TD>61446.7</TD>
+      <TD>119.525795</TD>
+      <TD>514.08734</TD>
+      <TD>13.360092</TD>
+      <TD>3001.475601675572</TD>
+      <TD>110822.7</TD>
+      <TD>161.61703</TD>
+      <TD>685.7118</TD>
+      <TD>12.163085</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>88733981172090401</TD>
+      <TD>8</TD>
+      <TD>3001.5491461088604</TD>
+      <TD>128763.305</TD>
+      <TD>52.718792</TD>
+      <TD>2442.4556</TD>
+      <TD>12.849235</TD>
+      <TD>3001.5495146941976</TD>
+      <TD>61228.477</TD>
+      <TD>121.30449</TD>
+      <TD>504.7503</TD>
+      <TD>13.363955</TD>
+      <TD>3001.5496022336943</TD>
+      <TD>110549.016</TD>
+      <TD>162.21161</TD>
+      <TD>681.5111</TD>
+      <TD>12.16577</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>96338897684304287</TD>
+      <TD>9</TD>
+      <TD>3139.0827864233765</TD>
+      <TD>127090.29</TD>
+      <TD>81.72703</TD>
+      <TD>1555.0582</TD>
+      <TD>12.863434</TD>
+      <TD>3139.08312727342</TD>
+      <TD>60708.58</TD>
+      <TD>119.49552</TD>
+      <TD>508.04062</TD>
+      <TD>13.373214</TD>
+      <TD>3139.0832129814316</TD>
+      <TD>109099.18</TD>
+      <TD>157.88503</TD>
+      <TD>691.00397</TD>
+      <TD>12.180103</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 128 128 128 128 128 128 128 128 128 7680 7808</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>96348638514803696</TD>
+      <TD>9</TD>
+      <TD>3139.2589615086736</TD>
+      <TD>128698.65</TD>
+      <TD>116.32102</TD>
+      <TD>1106.4092</TD>
+      <TD>12.84978</TD>
+      <TD>3139.2593016071382</TD>
+      <TD>61346.008</TD>
+      <TD>121.55485</TD>
+      <TD>504.67758</TD>
+      <TD>13.361873</TD>
+      <TD>3139.2593910605824</TD>
+      <TD>110908.07</TD>
+      <TD>161.08989</TD>
+      <TD>688.4856</TD>
+      <TD>12.162249</TD>
+      <TD>8496</TD>
+      <TD>8756</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7744</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>98241375439975063</TD>
+      <TD>9</TD>
+      <TD>3173.4914508927313</TD>
+      <TD>128740.96</TD>
+      <TD>98.96316</TD>
+      <TD>1300.8978</TD>
+      <TD>12.849423</TD>
+      <TD>3173.4917909786523</TD>
+      <TD>61277.082</TD>
+      <TD>120.36345</TD>
+      <TD>509.1004</TD>
+      <TD>13.363093</TD>
+      <TD>3173.491880488824</TD>
+      <TD>110159.82</TD>
+      <TD>162.00967</TD>
+      <TD>679.9583</TD>
+      <TD>12.169599</TD>
+      <TD>8496</TD>
+      <TD>8756</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>98245467757667162</TD>
+      <TD>9</TD>
+      <TD>3173.5654650627134</TD>
+      <TD>128852.305</TD>
+      <TD>65.510666</TD>
+      <TD>1966.8905</TD>
+      <TD>12.848485</TD>
+      <TD>3173.5658052820104</TD>
+      <TD>61233.027</TD>
+      <TD>116.97197</TD>
+      <TD>523.4846</TD>
+      <TD>13.363874</TD>
+      <TD>3173.5658942843284</TD>
+      <TD>110345.484</TD>
+      <TD>159.40019</TD>
+      <TD>692.2544</TD>
+      <TD>12.16777</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>99144263077644109</TD>
+      <TD>8</TD>
+      <TD>3189.821048564049</TD>
+      <TD>128666.97</TD>
+      <TD>67.02004</TD>
+      <TD>1919.8282</TD>
+      <TD>12.850047</TD>
+      <TD>3189.8214172218663</TD>
+      <TD>61448.71</TD>
+      <TD>119.61124</TD>
+      <TD>513.73694</TD>
+      <TD>13.360057</TD>
+      <TD>3189.8215046924925</TD>
+      <TD>117721.19</TD>
+      <TD>166.79852</TD>
+      <TD>705.76874</TD>
+      <TD>12.09752</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3712</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>99154003949024508</TD>
+      <TD>9</TD>
+      <TD>3189.9972486655056</TD>
+      <TD>128733.97</TD>
+      <TD>96.028435</TD>
+      <TD>1340.5818</TD>
+      <TD>12.849483</TD>
+      <TD>3189.997588776066</TD>
+      <TD>61275.25</TD>
+      <TD>121.32231</TD>
+      <TD>505.06168</TD>
+      <TD>13.363126</TD>
+      <TD>3189.9976781632895</TD>
+      <TD>110779.16</TD>
+      <TD>161.72157</TD>
+      <TD>684.99927</TD>
+      <TD>12.163511</TD>
+      <TD>8240</TD>
+      <TD>8756</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104369790996476613</TD>
+      <TD>9</TD>
+      <TD>3284.3224465142794</TD>
+      <TD>129020.164</TD>
+      <TD>72.015495</TD>
+      <TD>1791.5612</TD>
+      <TD>12.847072</TD>
+      <TD>3284.3227865489926</TD>
+      <TD>61847.06</TD>
+      <TD>121.125854</TD>
+      <TD>510.60162</TD>
+      <TD>13.353041</TD>
+      <TD>3284.3228760437482</TD>
+      <TD>111200.05</TD>
+      <TD>162.1782</TD>
+      <TD>685.6658</TD>
+      <TD>12.159394</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104383624326964473</TD>
+      <TD>8</TD>
+      <TD>3284.5725693463246</TD>
+      <TD>128957.36</TD>
+      <TD>56.84885</TD>
+      <TD>2268.425</TD>
+      <TD>12.8476</TD>
+      <TD>3284.57293764527</TD>
+      <TD>61571.39</TD>
+      <TD>118.380104</TD>
+      <TD>520.116</TD>
+      <TD>13.357891</TD>
+      <TD>3284.5730265090365</TD>
+      <TD>110771.445</TD>
+      <TD>160.45212</TD>
+      <TD>690.3707</TD>
+      <TD>12.163588</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 66 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104387716664587561</TD>
+      <TD>9</TD>
+      <TD>3284.6466000389</TD>
+      <TD>129050.22</TD>
+      <TD>92.27893</TD>
+      <TD>1398.4797</TD>
+      <TD>12.846818</TD>
+      <TD>3284.64694011002</TD>
+      <TD>61712.055</TD>
+      <TD>119.625984</TD>
+      <TD>515.875</TD>
+      <TD>13.355413</TD>
+      <TD>3284.647029496086</TD>
+      <TD>111043.16</TD>
+      <TD>160.1614</TD>
+      <TD>693.3203</TD>
+      <TD>12.160928</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104397457574352190</TD>
+      <TD>8</TD>
+      <TD>3284.822767922478</TD>
+      <TD>128960.914</TD>
+      <TD>84.867355</TD>
+      <TD>1519.5586</TD>
+      <TD>12.84757</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 0 64 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104401549890741470</TD>
+      <TD>9</TD>
+      <TD>3284.896748997797</TD>
+      <TD>129046.52</TD>
+      <TD>35.18384</TD>
+      <TD>3667.778</TD>
+      <TD>12.846849</TD>
+      <TD>3284.8970891854015</TD>
+      <TD>61509.414</TD>
+      <TD>117.87368</TD>
+      <TD>521.8248</TD>
+      <TD>13.358985</TD>
+      <TD>3284.897178078065</TD>
+      <TD>110797.445</TD>
+      <TD>160.12077</TD>
+      <TD>691.96173</TD>
+      <TD>12.163333</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104411290756989836</TD>
+      <TD>8</TD>
+      <TD>3285.072866835606</TD>
+      <TD>129032.44</TD>
+      <TD>84.646835</TD>
+      <TD>1524.3622</TD>
+      <TD>12.846968</TD>
+      <TD>3285.0732353586677</TD>
+      <TD>61567.8</TD>
+      <TD>120.96129</TD>
+      <TD>508.98764</TD>
+      <TD>13.357954</TD>
+      <TD>3285.073323130905</TD>
+      <TD>110819.95</TD>
+      <TD>162.88246</TD>
+      <TD>680.3676</TD>
+      <TD>12.163112</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 64 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104438957000372744</TD>
+      <TD>9</TD>
+      <TD>3285.5731887456723</TD>
+      <TD>129035.58</TD>
+      <TD>71.34563</TD>
+      <TD>1808.5983</TD>
+      <TD>12.846942</TD>
+      <TD>3285.5735292515146</TD>
+      <TD>62534.094</TD>
+      <TD>120.375435</TD>
+      <TD>519.4921</TD>
+      <TD>13.341046</TD>
+      <TD>3285.5736164739724</TD>
+      <TD>110911.65</TD>
+      <TD>161.54353</TD>
+      <TD>686.57434</TD>
+      <TD>12.162214</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 64 64 64 0 0 0 3712 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104452790097424936</TD>
+      <TD>9</TD>
+      <TD>3285.823335089613</TD>
+      <TD>128918.44</TD>
+      <TD>49.316658</TD>
+      <TD>2614.0952</TD>
+      <TD>12.847928</TD>
+      <TD>3285.8236755972366</TD>
+      <TD>61362.95</TD>
+      <TD>118.92893</TD>
+      <TD>515.9632</TD>
+      <TD>13.361573</TD>
+      <TD>3285.823762809176</TD>
+      <TD>110780.914</TD>
+      <TD>161.39478</TD>
+      <TD>686.39716</TD>
+      <TD>12.163494</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104456882383017801</TD>
+      <TD>8</TD>
+      <TD>3285.897357693623</TD>
+      <TD>128983.61</TD>
+      <TD>36.417164</TD>
+      <TD>3541.8357</TD>
+      <TD>12.847379</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104466623202078770</TD>
+      <TD>9</TD>
+      <TD>3286.0734814786124</TD>
+      <TD>129024.305</TD>
+      <TD>67.31877</TD>
+      <TD>1916.6171</TD>
+      <TD>12.847036</TD>
+      <TD>3286.073821954652</TD>
+      <TD>61663.383</TD>
+      <TD>121.11554</TD>
+      <TD>509.12857</TD>
+      <TD>13.35627</TD>
+      <TD>3286.0739093428183</TD>
+      <TD>110620.516</TD>
+      <TD>161.74913</TD>
+      <TD>683.9018</TD>
+      <TD>12.165068</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 64 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104470715491996853</TD>
+      <TD>9</TD>
+      <TD>3286.147483065751</TD>
+      <TD>128826.59</TD>
+      <TD>108.72314</TD>
+      <TD>1184.905</TD>
+      <TD>12.8487015</TD>
+      <TD>3286.147823376552</TD>
+      <TD>61610.08</TD>
+      <TD>118.718925</TD>
+      <TD>518.9575</TD>
+      <TD>13.357209</TD>
+      <TD>3286.1479116949304</TD>
+      <TD>110860.266</TD>
+      <TD>159.85492</TD>
+      <TD>693.5055</TD>
+      <TD>12.162717</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104480456333214716</TD>
+      <TD>8</TD>
+      <TD>3286.323600174388</TD>
+      <TD>128955.41</TD>
+      <TD>74.39705</TD>
+      <TD>1733.3403</TD>
+      <TD>12.847616</TD>
+      <TD>3286.3239687034384</TD>
+      <TD>61515.383</TD>
+      <TD>120.690155</TD>
+      <TD>509.69678</TD>
+      <TD>13.358879</TD>
+      <TD>3286.3240564408334</TD>
+      <TD>110632.445</TD>
+      <TD>162.35466</TD>
+      <TD>681.4245</TD>
+      <TD>12.16495</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104494289513371050</TD>
+      <TD>8</TD>
+      <TD>3286.5737969868624</TD>
+      <TD>129027.96</TD>
+      <TD>43.194458</TD>
+      <TD>2987.1416</TD>
+      <TD>12.847006</TD>
+      <TD>3286.5741162068402</TD>
+      <TD>61443.215</TD>
+      <TD>119.81864</TD>
+      <TD>512.8018</TD>
+      <TD>13.360154</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD/>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 0 64 0 64 0 0 7680 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104498381832249608</TD>
+      <TD>9</TD>
+      <TD>3286.647777937388</TD>
+      <TD>129069.87</TD>
+      <TD>62.01825</TD>
+      <TD>2081.1594</TD>
+      <TD>12.846653</TD>
+      <TD>3286.6481180624805</TD>
+      <TD>61554.824</TD>
+      <TD>117.27385</TD>
+      <TD>524.8811</TD>
+      <TD>13.358183</TD>
+      <TD>3286.6482072154413</TD>
+      <TD>110425.555</TD>
+      <TD>159.00658</TD>
+      <TD>694.4716</TD>
+      <TD>12.166983</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3648 3648</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104508122757752106</TD>
+      <TD>9</TD>
+      <TD>3286.823924592559</TD>
+      <TD>128990.06</TD>
+      <TD>124.0984</TD>
+      <TD>1039.4176</TD>
+      <TD>12.847324</TD>
+      <TD>3286.8242647751363</TD>
+      <TD>62194.53</TD>
+      <TD>119.269005</TD>
+      <TD>521.46436</TD>
+      <TD>13.346958</TD>
+      <TD>3286.824353628462</TD>
+      <TD>110479.79</TD>
+      <TD>160.37105</TD>
+      <TD>688.90106</TD>
+      <TD>12.16645</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 64 64 64 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>104521956086936187</TD>
+      <TD>9</TD>
+      <TD>3287.074074744541</TD>
+      <TD>128966.734</TD>
+      <TD>59.96201</TD>
+      <TD>2150.8074</TD>
+      <TD>12.847521</TD>
+      <TD>3287.0744147728965</TD>
+      <TD>61352.625</TD>
+      <TD>119.95674</TD>
+      <TD>511.45624</TD>
+      <TD>13.361755</TD>
+      <TD>3287.0745042866224</TD>
+      <TD>110791.25</TD>
+      <TD>161.58736</TD>
+      <TD>685.64307</TD>
+      <TD>12.163393</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 64 64 64 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>106746017162728544</TD>
+      <TD>9</TD>
+      <TD>3327.2914001058602</TD>
+      <TD>128496.58</TD>
+      <TD>99.62251</TD>
+      <TD>1289.8347</TD>
+      <TD>12.851486</TD>
+      <TD>3327.2917409095094</TD>
+      <TD>61349.457</TD>
+      <TD>121.939514</TD>
+      <TD>503.11383</TD>
+      <TD>13.361812</TD>
+      <TD>3327.291826278646</TD>
+      <TD>110921.35</TD>
+      <TD>162.15002</TD>
+      <TD>684.0662</TD>
+      <TD>12.162119</TD>
+      <TD>8240</TD>
+      <TD>12852</TD>
+      <TD>64 64 64 64 64 64 64 64 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>108776836128056433</TD>
+      <TD>9</TD>
+      <TD>3364.0142240284254</TD>
+      <TD>128999.984</TD>
+      <TD>61.602615</TD>
+      <TD>2094.0667</TD>
+      <TD>12.847241</TD>
+      <TD>3364.014564704949</TD>
+      <TD>62439.133</TD>
+      <TD>120.31576</TD>
+      <TD>518.9606</TD>
+      <TD>13.342696</TD>
+      <TD>3364.014650943026</TD>
+      <TD>110559.2</TD>
+      <TD>162.34976</TD>
+      <TD>680.99396</TD>
+      <TD>12.165669</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7808 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>108780928422958888</TD>
+      <TD>8</TD>
+      <TD>3364.088246069602</TD>
+      <TD>128921.5</TD>
+      <TD>74.03203</TD>
+      <TD>1741.4287</TD>
+      <TD>12.847902</TD>
+      <TD>3364.0885653217965</TD>
+      <TD>61336.195</TD>
+      <TD>120.728355</TD>
+      <TD>508.05127</TD>
+      <TD>13.362046</TD>
+      <TD>3364.088653450475</TD>
+      <TD>110820.6</TD>
+      <TD>162.01012</TD>
+      <TD>684.0351</TD>
+      <TD>12.163106</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 72 0 0 0 0 64 64 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>108790669179904177</TD>
+      <TD>9</TD>
+      <TD>3364.264367014205</TD>
+      <TD>128844.71</TD>
+      <TD>78.028885</TD>
+      <TD>1651.2438</TD>
+      <TD>12.848549</TD>
+      <TD>3364.264707116608</TD>
+      <TD>61375.62</TD>
+      <TD>119.64701</TD>
+      <TD>512.9725</TD>
+      <TD>13.361349</TD>
+      <TD>3364.2647962661836</TD>
+      <TD>110601.234</TD>
+      <TD>161.21338</TD>
+      <TD>686.05493</TD>
+      <TD>12.1652565</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 64 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>109316253456557502</TD>
+      <TD>9</TD>
+      <TD>3373.768554074066</TD>
+      <TD>128935</TD>
+      <TD>91.52615</TD>
+      <TD>1408.723</TD>
+      <TD>12.847788</TD>
+      <TD>3373.768894260261</TD>
+      <TD>61474.11</TD>
+      <TD>118.83989</TD>
+      <TD>517.28516</TD>
+      <TD>13.359608</TD>
+      <TD>3373.7689830658487</TD>
+      <TD>111086.11</TD>
+      <TD>161.28119</TD>
+      <TD>688.7729</TD>
+      <TD>12.160507</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 64 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>109320345701901291</TD>
+      <TD>9</TD>
+      <TD>3373.842554923693</TD>
+      <TD>128959.81</TD>
+      <TD>67.5337</TD>
+      <TD>1909.5624</TD>
+      <TD>12.847579</TD>
+      <TD>3373.842895091314</TD>
+      <TD>61647.535</TD>
+      <TD>118.6991</TD>
+      <TD>519.35974</TD>
+      <TD>13.356549</TD>
+      <TD>3373.842984046102</TD>
+      <TD>110830.58</TD>
+      <TD>161.09608</TD>
+      <TD>687.9781</TD>
+      <TD>12.163008</TD>
+      <TD>8384</TD>
+      <TD>8756</TD>
+      <TD>0 0 0 0 64 0 0 0 64 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>109330086525412142</TD>
+      <TD>9</TD>
+      <TD>3374.018700084709</TD>
+      <TD>129126.336</TD>
+      <TD>91.69434</TD>
+      <TD>1408.2257</TD>
+      <TD>12.846178</TD>
+      <TD>3374.0190407477157</TD>
+      <TD>61357.957</TD>
+      <TD>119.57006</TD>
+      <TD>513.15485</TD>
+      <TD>13.361661</TD>
+      <TD>3374.019127098143</TD>
+      <TD>110627.63</TD>
+      <TD>162.23544</TD>
+      <TD>681.89557</TD>
+      <TD>12.164998</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>109334178839830958</TD>
+      <TD>9</TD>
+      <TD>3374.0927022307483</TD>
+      <TD>128987.13</TD>
+      <TD>81.21331</TD>
+      <TD>1588.2511</TD>
+      <TD>12.847349</TD>
+      <TD>3374.0930428999172</TD>
+      <TD>61489.543</TD>
+      <TD>120.9757</TD>
+      <TD>508.28012</TD>
+      <TD>13.359335</TD>
+      <TD>3374.0931293839667</TD>
+      <TD>110887.53</TD>
+      <TD>162.87431</TD>
+      <TD>680.8166</TD>
+      <TD>12.16245</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114452015197234192</TD>
+      <TD>9</TD>
+      <TD>3466.646060574279</TD>
+      <TD>128942.48</TD>
+      <TD>69.36423</TD>
+      <TD>1858.919</TD>
+      <TD>12.847725</TD>
+      <TD>3466.64640133015</TD>
+      <TD>61750.62</TD>
+      <TD>120.56772</TD>
+      <TD>512.16547</TD>
+      <TD>13.354735</TD>
+      <TD>3466.6464875986467</TD>
+      <TD>110536.08</TD>
+      <TD>162.13387</TD>
+      <TD>681.7581</TD>
+      <TD>12.165896</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114461756093772946</TD>
+      <TD>9</TD>
+      <TD>3466.822231791412</TD>
+      <TD>129004.69</TD>
+      <TD>68.028366</TD>
+      <TD>1896.3367</TD>
+      <TD>12.847201</TD>
+      <TD>3466.8225723857</TD>
+      <TD>61669.477</TD>
+      <TD>120.06875</TD>
+      <TD>513.61804</TD>
+      <TD>13.356163</TD>
+      <TD>3466.8226593924155</TD>
+      <TD>111067.23</TD>
+      <TD>161.95238</TD>
+      <TD>685.80176</TD>
+      <TD>12.160692</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 0 0 0 0 64 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114465848373072585</TD>
+      <TD>9</TD>
+      <TD>3466.8962436756524</TD>
+      <TD>129055.586</TD>
+      <TD>57.506535</TD>
+      <TD>2244.19</TD>
+      <TD>12.846773</TD>
+      <TD>3466.8965840022615</TD>
+      <TD>61507.848</TD>
+      <TD>119.14775</TD>
+      <TD>516.2317</TD>
+      <TD>13.359013</TD>
+      <TD>3466.89667248334</TD>
+      <TD>110827.9</TD>
+      <TD>161.31477</TD>
+      <TD>687.0288</TD>
+      <TD>12.163034</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114475589129888782</TD>
+      <TD>9</TD>
+      <TD>3467.0724124245844</TD>
+      <TD>128997.68</TD>
+      <TD>72.2133</TD>
+      <TD>1786.3423</TD>
+      <TD>12.84726</TD>
+      <TD>3467.072752628965</TD>
+      <TD>61372.58</TD>
+      <TD>118.77255</TD>
+      <TD>516.7236</TD>
+      <TD>13.3614025</TD>
+      <TD>3467.0728415710164</TD>
+      <TD>110754.06</TD>
+      <TD>161.3009</TD>
+      <TD>686.6301</TD>
+      <TD>12.163757</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 64 64 64 64 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114945867311239918</TD>
+      <TD>9</TD>
+      <TD>3475.57778139462</TD>
+      <TD>128906.586</TD>
+      <TD>93.07444</TD>
+      <TD>1384.9838</TD>
+      <TD>12.848027</TD>
+      <TD>3475.578121709627</TD>
+      <TD>61602.97</TD>
+      <TD>118.7943</TD>
+      <TD>518.5684</TD>
+      <TD>13.357334</TD>
+      <TD>3475.578210155086</TD>
+      <TD>111095.266</TD>
+      <TD>161.17775</TD>
+      <TD>689.2717</TD>
+      <TD>12.160418</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114949959571001622</TD>
+      <TD>9</TD>
+      <TD>3475.6517936430732</TD>
+      <TD>128770.516</TD>
+      <TD>65.560646</TD>
+      <TD>1964.1434</TD>
+      <TD>12.8491745</TD>
+      <TD>3475.6521339467786</TD>
+      <TD>61133.934</TD>
+      <TD>118.368164</TD>
+      <TD>516.4728</TD>
+      <TD>13.365633</TD>
+      <TD>3475.652222545765</TD>
+      <TD>110268.84</TD>
+      <TD>159.90152</TD>
+      <TD>689.60474</TD>
+      <TD>12.168525</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114959700422168745</TD>
+      <TD>9</TD>
+      <TD>3475.827965792601</TD>
+      <TD>128818.75</TD>
+      <TD>76.59851</TD>
+      <TD>1681.7396</TD>
+      <TD>12.848767</TD>
+      <TD>3475.828306592258</TD>
+      <TD>61486.74</TD>
+      <TD>121.75629</TD>
+      <TD>504.99847</TD>
+      <TD>13.359385</TD>
+      <TD>3475.828392397486</TD>
+      <TD>110533.625</TD>
+      <TD>161.16818</TD>
+      <TD>685.8278</TD>
+      <TD>12.165921</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>114963792748652341</TD>
+      <TD>9</TD>
+      <TD>3475.9019792675645</TD>
+      <TD>128783.12</TD>
+      <TD>56.50256</TD>
+      <TD>2279.244</TD>
+      <TD>12.849068</TD>
+      <TD>3475.9023200826505</TD>
+      <TD>61513.516</TD>
+      <TD>119.75923</TD>
+      <TD>513.6432</TD>
+      <TD>13.358912</TD>
+      <TD>3475.902406005767</TD>
+      <TD>110825.016</TD>
+      <TD>162.38858</TD>
+      <TD>682.468</TD>
+      <TD>12.163062</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 64 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>117011952686077199</TD>
+      <TD>9</TD>
+      <TD>3512.9453036001</TD>
+      <TD>129021.49</TD>
+      <TD>103.766624</TD>
+      <TD>1243.3815</TD>
+      <TD>12.84706</TD>
+      <TD>3512.945644477167</TD>
+      <TD>61829.156</TD>
+      <TD>123.09362</TD>
+      <TD>502.29376</TD>
+      <TD>13.353355</TD>
+      <TD>3512.945729833557</TD>
+      <TD>111777.766</TD>
+      <TD>163.04274</TD>
+      <TD>685.5734</TD>
+      <TD>12.153769</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>117016044969841252</TD>
+      <TD>9</TD>
+      <TD>3513.0193177898987</TD>
+      <TD>128968.85</TD>
+      <TD>64.69874</TD>
+      <TD>1993.3751</TD>
+      <TD>12.847503</TD>
+      <TD>3513.019658119253</TD>
+      <TD>61435.227</TD>
+      <TD>118.74695</TD>
+      <TD>517.36255</TD>
+      <TD>13.360295</TD>
+      <TD>3513.01974664347</TD>
+      <TD>110796.91</TD>
+      <TD>160.36525</TD>
+      <TD>690.90344</TD>
+      <TD>12.163338</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>119158769138286829</TD>
+      <TD>8</TD>
+      <TD>3551.7729408211785</TD>
+      <TD>126928.5</TD>
+      <TD>53.737305</TD>
+      <TD>2362.0183</TD>
+      <TD>12.864818</TD>
+      <TD>3551.7733093553757</TD>
+      <TD>60097.06</TD>
+      <TD>118.63233</TD>
+      <TD>506.58246</TD>
+      <TD>13.384206</TD>
+      <TD>3551.773397350089</TD>
+      <TD>108900.336</TD>
+      <TD>161.29614</TD>
+      <TD>675.1577</TD>
+      <TD>12.182084</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 128 128 128 128 128 128 64 128 0 7808 7808</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>119176694651196998</TD>
+      <TD>9</TD>
+      <TD>3552.0971682711224</TD>
+      <TD>129032.93</TD>
+      <TD>81.53832</TD>
+      <TD>1582.482</TD>
+      <TD>12.846964</TD>
+      <TD>3552.097509208405</TD>
+      <TD>61617.645</TD>
+      <TD>122.35803</TD>
+      <TD>503.5848</TD>
+      <TD>13.357076</TD>
+      <TD>3552.0975943682483</TD>
+      <TD>110838.016</TD>
+      <TD>161.26349</TD>
+      <TD>687.31006</TD>
+      <TD>12.162935</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 64 64 64 7680 7680</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>119642980300100944</TD>
+      <TD>9</TD>
+      <TD>3560.5303307010777</TD>
+      <TD>128873.04</TD>
+      <TD>58.15097</TD>
+      <TD>2216.1804</TD>
+      <TD>12.84831</TD>
+      <TD>3560.530671576765</TD>
+      <TD>61534.39</TD>
+      <TD>122.645096</TD>
+      <TD>501.7273</TD>
+      <TD>13.358543</TD>
+      <TD>3560.530756887612</TD>
+      <TD>110560.64</TD>
+      <TD>162.13885</TD>
+      <TD>681.8886</TD>
+      <TD>12.165655</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>119647072622129980</TD>
+      <TD>9</TD>
+      <TD>3560.6043433956283</TD>
+      <TD>128886.06</TD>
+      <TD>83.809845</TD>
+      <TD>1537.8391</TD>
+      <TD>12.8482</TD>
+      <TD>3560.6046840003046</TD>
+      <TD>61635.41</TD>
+      <TD>118.75338</TD>
+      <TD>519.02026</TD>
+      <TD>13.356763</TD>
+      <TD>3560.604771125956</TD>
+      <TD>110596.9</TD>
+      <TD>160.26494</TD>
+      <TD>690.08795</TD>
+      <TD>12.165299</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>119656813465715496</TD>
+      <TD>8</TD>
+      <TD>3560.7804855912636</TD>
+      <TD>128914.62</TD>
+      <TD>99.38028</TD>
+      <TD>1297.185</TD>
+      <TD>12.8479595</TD>
+      <TD>3560.780854154883</TD>
+      <TD>61441.035</TD>
+      <TD>119.68439</TD>
+      <TD>513.3588</TD>
+      <TD>13.360192</TD>
+      <TD>3560.7809419779837</TD>
+      <TD>110770.37</TD>
+      <TD>161.61993</TD>
+      <TD>685.3757</TD>
+      <TD>12.163598</TD>
+      <TD>8512</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>124581812988571719</TD>
+      <TD>9</TD>
+      <TD>3649.846546333954</TD>
+      <TD>128954.7</TD>
+      <TD>86.90422</TD>
+      <TD>1483.8716</TD>
+      <TD>12.847622</TD>
+      <TD>3649.8468863208623</TD>
+      <TD>61424.387</TD>
+      <TD>120.46938</TD>
+      <TD>509.8755</TD>
+      <TD>13.360486</TD>
+      <TD>3649.846975944955</TD>
+      <TD>112084.44</TD>
+      <TD>162.51553</TD>
+      <TD>689.68445</TD>
+      <TD>12.150794</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3712</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>124595645947332256</TD>
+      <TD>8</TD>
+      <TD>3650.0966623406844</TD>
+      <TD>128841.766</TD>
+      <TD>26.030485</TD>
+      <TD>4949.649</TD>
+      <TD>12.848574</TD>
+      <TD>3650.0970309117547</TD>
+      <TD>61452.61</TD>
+      <TD>120.508354</TD>
+      <TD>509.9448</TD>
+      <TD>13.359987</TD>
+      <TD>3650.0971184136474</TD>
+      <TD>110810.86</TD>
+      <TD>163.08098</TD>
+      <TD>679.48364</TD>
+      <TD>12.163201</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>124599738240386287</TD>
+      <TD>8</TD>
+      <TD>3650.1706640785837</TD>
+      <TD>128844.53</TD>
+      <TD>70.18005</TD>
+      <TD>1835.9138</TD>
+      <TD>12.84855</TD>
+      <TD>3650.1710326495195</TD>
+      <TD>61325.625</TD>
+      <TD>119.283134</TD>
+      <TD>514.11816</TD>
+      <TD>13.362233</TD>
+      <TD>3650.1711203018785</TD>
+      <TD>110932.96</TD>
+      <TD>161.20943</TD>
+      <TD>688.1295</TD>
+      <TD>12.162005</TD>
+      <TD>8256</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>125107539267692349</TD>
+      <TD>9</TD>
+      <TD>3659.3533058125754</TD>
+      <TD>129000.96</TD>
+      <TD>108.10308</TD>
+      <TD>1193.3143</TD>
+      <TD>12.847233</TD>
+      <TD>3659.3536465372163</TD>
+      <TD>61857.836</TD>
+      <TD>120.65678</TD>
+      <TD>512.676</TD>
+      <TD>13.352852</TD>
+      <TD>3659.353732484074</TD>
+      <TD>110629.29</TD>
+      <TD>163.00291</TD>
+      <TD>678.6951</TD>
+      <TD>12.164982</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 64 0 64 64 64 64 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>125111631572681296</TD>
+      <TD>8</TD>
+      <TD>3659.4272788566727</TD>
+      <TD>128999.98</TD>
+      <TD>45.11573</TD>
+      <TD>2859.3125</TD>
+      <TD>12.847241</TD>
+      <TD>3659.4276473735695</TD>
+      <TD>61220.848</TD>
+      <TD>119.69521</TD>
+      <TD>511.4728</TD>
+      <TD>13.36409</TD>
+      <TD>3659.4277352609</TD>
+      <TD>110549.77</TD>
+      <TD>161.06288</TD>
+      <TD>686.37646</TD>
+      <TD>12.165762</TD>
+      <TD>8384</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 0 64 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+     <TR>
+      <TD>125121372342870787</TD>
+      <TD>9</TD>
+      <TD>3659.6034492944896</TD>
+      <TD>128986.79</TD>
+      <TD>45.006382</TD>
+      <TD>2865.9666</TD>
+      <TD>12.847352</TD>
+      <TD>3659.603789433958</TD>
+      <TD>61718.062</TD>
+      <TD>118.752266</TD>
+      <TD>519.7211</TD>
+      <TD>13.355308</TD>
+      <TD>3659.603878434802</TD>
+      <TD>110543.08</TD>
+      <TD>161.01656</TD>
+      <TD>686.53235</TD>
+      <TD>12.165828</TD>
+      <TD>8640</TD>
+      <TD>564</TD>
+      <TD>0 0 0 0 0 64 0 0 0 0 3584 3584</TD>
+      <TD>0 0</TD>
+     </TR>
+    </TABLEDATA>
+   </DATA>
+  </TABLE>
+ </RESOURCE>
+</VOTABLE>

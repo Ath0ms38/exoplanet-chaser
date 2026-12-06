@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croisement Gaia DR4 ↔ TIC — {{ campaign }}</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; --chip:#f3f3f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --fg:#ececef; --muted:#9b9ba1; --line:#2c2c30; --ok:#4ac26b; --warn:#d4a72c; --bad:#ff6b6b; --chip:#232327; }
+  }
+  body { font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 2rem; max-width: 1200px; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  .muted { color: var(--muted); }
+  .tiles { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; min-width: 9rem; }
+  .tile b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .gate { padding: .75rem 1rem; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 1.5rem; }
+  .gate.pass { border-color: var(--ok); } .gate.fail { border-color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .flag { padding: .1rem .5rem; border-radius: 99px; background: var(--chip); font-size: .8rem; }
+  .unique { color: var(--ok); } .ambiguous { color: var(--warn); } .missing, .not_run { color: var(--bad); }
+  label { margin-right: 1rem; }
+</style>
+</head>
+<body>
+<h1>Croisement Gaia DR4 ↔ TIC</h1>
+<div class="muted">Campagne <code>{{ campaign }}</code> · généré le {{ generated_at }}</div>
+
+<div class="tiles">
+  <div class="tile"><span class="muted">Candidats</span><b>{{ total }}</b></div>
+  <div class="tile"><span class="muted unique">Unique</span><b>{{ counts.unique }}</b></div>
+  <div class="tile"><span class="muted ambiguous">Ambigu</span><b>{{ counts.ambiguous }}</b></div>
+  <div class="tile"><span class="muted missing">Absent</span><b>{{ counts.missing }}</b></div>
+  <div class="tile"><span class="muted not_run">Non traité</span><b>{{ counts.not_run }}</b></div>
+</div>
+
+{% set explicit = counts.unique + counts.ambiguous + counts.missing %}
+{% set gate_ok = counts.not_run == 0 and (expected is none or total == expected) %}
+<div class="gate {{ 'pass' if gate_ok else 'fail' }}">
+  <b>Porte de la phase 0 :</b> {{ explicit }} / {{ total }} candidats ont un statut explicite
+  {%- if expected is not none %} ({{ expected }} attendus){% endif %} —
+  {{ 'critère rempli' if gate_ok else 'critère non rempli' }}.
+</div>
+
+<p>
+  Filtrer :
+  {% for f in ['unique', 'ambiguous', 'missing', 'not_run'] %}
+  <label><input type="checkbox" class="filter" value="{{ f }}" checked> {{ f }}</label>
+  {% endfor %}
+</p>
+
+<table>
+  <thead>
+    <tr><th>Candidat</th><th>Gaia DR4</th><th>G</th><th>Statut</th><th>TIC</th><th>Voie</th><th>Séparation (″)</th><th>ΔG</th><th>Exécution</th></tr>
+  </thead>
+  <tbody>
+  {% for c in candidates %}
+    {% set n = c.matches | length if c.matches else 1 %}
+    {% if c.matches %}
+      {% for m in c.matches %}
+      <tr data-flag="{{ c.flag }}">
+        {% if loop.first %}
+        <td rowspan="{{ n }}">{{ c.cand_id }}</td>
+        <td rowspan="{{ n }}">{{ c.gaia_dr4_id }}</td>
+        <td rowspan="{{ n }}">{{ '%.2f' % c.gmag if c.gmag is not none else '—' }}</td>
+        <td rowspan="{{ n }}"><span class="flag {{ c.flag }}">{{ c.flag }}</span></td>
+        {% endif %}
+        <td>{{ m.tic_id if m.tic_id is not none else '—' }}</td>
+        <td>{{ m.method }}</td>
+        <td>{{ '%.2f' % m.sep_arcsec if m.sep_arcsec is not none else '—' }}</td>
+        <td>{{ '%+.2f' % m.delta_mag if m.delta_mag is not none else '—' }}</td>
+        {% if loop.first %}<td rowspan="{{ n }}" class="muted">{{ m.run_id }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    {% else %}
+      <tr data-flag="{{ c.flag }}">
+        <td>{{ c.cand_id }}</td><td>{{ c.gaia_dr4_id }}</td>
+        <td>{{ '%.2f' % c.gmag if c.gmag is not none else '—' }}</td>
+        <td><span class="flag {{ c.flag }}">{{ c.flag }}</span></td>
+        <td colspan="5" class="muted">croisement non exécuté</td>
+      </tr>
+    {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  document.querySelectorAll('.filter').forEach(function (box) {
+    box.addEventListener('change', function () {
+      var on = new Set(Array.from(document.querySelectorAll('.filter:checked')).map(function (b) { return b.value; }));
+      document.querySelectorAll('tbody tr').forEach(function (tr) {
+        tr.style.display = on.has(tr.dataset.flag) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

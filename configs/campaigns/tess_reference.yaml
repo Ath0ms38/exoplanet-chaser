@@ -1,0 +1,22 @@
+name: tess_reference
+kind: toi_reference
+description: >
+  Ensemble de référence pour le module 7 : TOI étiquetés par le TFOPWG (CP/KP = planète,
+  FP = faux positif), tirés au hasard (graine dans configs/default.yaml, section reference).
+source_ref: "ExoFOP TOI (instantané quotidien en cache)"
+expected_count: null
+# Date de l'instantané ExoFOP à réutiliser (null = celui du jour, téléchargé une seule fois).
+toi_snapshot: null
+query:
+  depth_unit: ppm
+# Noms des colonnes du CSV des TOI d'ExoFOP ; vérifiés à la lecture (erreur explicite sinon).
+toi_columns:
+  tic: TIC ID
+  toi: TOI
+  disposition: TFOPWG Disposition
+  ra: RA
+  dec: Dec
+  period: Period (days)
+  t0: Epoch (BJD)
+  duration_hours: Duration (hours)
+  depth_ppm: Depth (ppm)
