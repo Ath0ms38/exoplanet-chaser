@@ -41,6 +41,8 @@ vet_tess:
   triceratops_fpp_max: 0.015    # validation statistique (Giacalone 2021)
   triceratops_nfpp_max: 0.001
   triceratops_likely_fpp_max: 0.5
+  triceratops_nsamples: 20       # sous-échantillons par point pour intégrer le modèle sur la pose
+  triceratops_parallel: true     # calcul vectorisé des scénarios (beaucoup plus rapide)
 
 vet_gaia:
   min_in_transit_epochs: 3      # N_in en dessous → not_applicable

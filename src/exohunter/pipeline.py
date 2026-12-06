@@ -21,6 +21,7 @@ from typing import Any, TypeVar
 import duckdb
 import httpx
 import numpy as np
+import numpy.typing as npt
 from astropy.table import Table
 
 from exohunter.characterize import fit as charfit
@@ -484,6 +485,13 @@ def stage_tess(
 # --------------------------------------------------------------------------- module 3 : détection
 
 
+def pose_majoritaire(lcs: Sequence[LightCurve], sectors: npt.NDArray[np.int64]) -> float:
+    """Temps de pose (jours) de la majorité des points utilisés, d'après leur secteur."""
+    by_sector = {lc.sector: lc.exptime_d for lc in lcs}
+    poses = [by_sector[int(s)] for s in sectors if int(s) in by_sector]
+    return float(np.median(poses)) if poses else 2.0 / 1440.0
+
+
 def prepare(lcs: Sequence[LightCurve], eph: Eph | None, th: Thresholds) -> lcmod.Prepared:
     dur = eph.duration if eph else 0.1
     window = lcmod.window_length(dur, th.f("min_window_d"), th.f("window_durations"))
@@ -866,6 +874,7 @@ def stage_vet_tess(
                         gaia_epoch,
                         tic_epoch,
                         th,
+                        exptime_d=pose_majoritaire(lcs, prep.sector[near]),
                     )
                 )
         except DATA_ERRORS as exc:

@@ -96,6 +96,23 @@ def add_dr4_neighbours(
     return added, skipped
 
 
+def scenario_probs(probs: Any) -> dict[str, float]:
+    """Probabilité totale de chaque scénario TRICERATOPS (somme sur les étoiles).
+
+    TP : planète sur la cible ; EB, EBx2P : binaire à éclipses sur la cible ; PTP, PEB… :
+    compagnon lié non résolu ; STP, SEB… : compagnon lié, transit sur le compagnon ;
+    DTP, DEB… : étoile d'avant-plan non résolue ; BTP, BEB… : étoile de fond non résolue ;
+    NTP, NEB… : voisine connue (somme sur toutes les voisines).
+    """
+    if probs is None or not hasattr(probs, "groupby"):
+        return {}
+    try:
+        sums = probs.groupby("scenario")["prob"].sum()
+    except KeyError:
+        return {}
+    return {str(k): float(v) for k, v in sums.items()}
+
+
 def run(
     tic_id: int,
     sectors: Sequence[int],
@@ -110,7 +127,14 @@ def run(
     tic_epoch: float,
     th: Thresholds,
     factory: Callable[..., Any] | None = None,
+    exptime_d: float = 2.0 / 1440.0,
 ) -> TestResult:
+    """FPP et NFPP de TRICERATOPS.
+
+    `exptime_d` : temps de pose des points (jours). TRICERATOPS suppose 2 min par défaut ;
+    pour les FFI (10 ou 30 min, 200 s), le modèle doit être intégré sur la pose, sinon la
+    forme du transit (entrée, sortie) est mal comparée aux scénarios d'éclipse rasante.
+    """
     if factory is None:
         if offline():
             return not_applicable(
@@ -129,8 +153,18 @@ def run(
         tgt = factory(ID=int(tic_id), sectors=np.asarray(sectors))
         added, skipped = add_dr4_neighbours(tgt, neighbours, gaia_epoch, tic_epoch)
         tgt.calc_depths(tdepth=depth, all_ap_pixels=list(apertures))
-        tgt.calc_probs(time=phase_time, flux_0=flux, flux_err_0=flux_err, P_orb=period, verbose=0)
+        tgt.calc_probs(
+            time=phase_time,
+            flux_0=flux,
+            flux_err_0=flux_err,
+            P_orb=period,
+            verbose=0,
+            exptime=float(exptime_d),
+            nsamples=th.i("triceratops_nsamples"),
+            parallel=bool(th.raw("triceratops_parallel")),
+        )
         fpp, nfpp = float(tgt.FPP), float(tgt.NFPP)
+        by_scenario = scenario_probs(getattr(tgt, "probs", None))
     except Exception as exc:  # bibliothèque externe : toute erreur rend le test non concluant
         return inconclusive(MODULE, TEST, f"échec de TRICERATOPS : {exc}")
     if fpp < th.f("triceratops_fpp_max") and nfpp < th.f("triceratops_nfpp_max"):
@@ -147,6 +181,8 @@ def run(
             Value("NFPP", nfpp),
             Value("dr4_neighbours_added", float(added)),
             Value("dr4_neighbours_skipped", float(skipped)),
+            Value("exptime", float(exptime_d) * 1440.0, "min"),
+            *[Value(f"prob_{k}", v) for k, v in by_scenario.items()],
         ],
         verdict,
     )

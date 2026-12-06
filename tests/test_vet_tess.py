@@ -167,6 +167,7 @@ class FakeTarget:
 
     def calc_probs(self, **kw: object) -> None:
         self.calls.append("probs")
+        self.probs_kw = kw
 
 
 def test_triceratops_wrapper_places_dr4_neighbour() -> None:
@@ -197,10 +198,14 @@ def test_triceratops_wrapper_places_dr4_neighbour() -> None:
         2000.0,
         th,
         factory=factory,
+        exptime_d=30.0 / 1440.0,
     )
     assert res.verdict == "pass"
     tgt = holder["t"]
     assert tgt.calls == ["depths", "probs"]
+    # Pose des FFI (30 min) transmise : sinon TRICERATOPS suppose 2 min.
+    assert tgt.probs_kw["exptime"] == pytest.approx(30.0 / 1440.0)
+    assert tgt.probs_kw["parallel"] is True and tgt.probs_kw["nsamples"] == 20
     assert len(tgt.stars) == 5 and tgt.stars["ID"].iloc[-1] == "DR4-7"
     # 42″ à l'est → 2 pixels vers les colonnes décroissantes.
     assert tgt.pix_coords[0][-1] == pytest.approx([48.0, 60.0], abs=1e-6)
@@ -275,3 +280,16 @@ def test_psf_source_test_without_signal_is_inconclusive() -> None:
     res = centroid.source_test([pf], [(150.0, 20.0)], P, T0, DUR, 0.01, th, [_neighbour_offset(pf)])
     assert res.verdict == "inconclusive"
     assert centroid.source_test([], [], P, T0, DUR, 0.01, th).verdict == "not_applicable"
+
+
+def test_triceratops_scenario_breakdown_sums_over_stars() -> None:
+    probs = pd.DataFrame(
+        {
+            "ID": [42, 42, 7, 8],
+            "scenario": ["TP", "EB", "NEB", "NEB"],
+            "prob": [0.9, 0.06, 0.03, 0.01],
+        }
+    )
+    out = triceratops_dr4.scenario_probs(probs)
+    assert out == pytest.approx({"TP": 0.9, "EB": 0.06, "NEB": 0.04})
+    assert triceratops_dr4.scenario_probs(None) == {}
