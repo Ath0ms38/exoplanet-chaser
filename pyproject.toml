@@ -1,7 +1,7 @@
 [project]
 name = "exohunter"
 version = "0.1.0"
-description = "Vérificateur de candidats de transit TESS avec Gaia DR4"
+description = "Vetting TESS transit candidates with Gaia DR4"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
