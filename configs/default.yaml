@@ -1,7 +1,7 @@
-# Configuration générale d'exohunter.
-# Toute valeur marquée « À VÉRIFIER » vaut null tant qu'elle n'a pas été confirmée
-# sur le schéma réel de l'archive (`exohunter schema`, puis docs/gaia_dr4_schema.md).
-# Le code échoue explicitement si on en a besoin alors qu'elle vaut null (règle 2).
+# General exohunter configuration.
+# Any value marked "TO VERIFY" is null until it has been confirmed
+# against the archive's real schema (`exohunter schema`, then docs/gaia_dr4_schema.md).
+# The code fails explicitly if it needs such a value while it is null (rule 2).
 
 paths:
   data: data
@@ -15,70 +15,70 @@ gaia:
   source_table: gaiadr4.gaia_source
   source_id_column: source_id
   source_columns: [source_id, ra, dec, pmra, pmdec, parallax, phot_g_mean_mag]
-  # Origine des dates par époque, en JD (TCB barycentrique). Confirmé le 2026-12-05 :
-  # documentation DR4 (vari_planetary_transit.transit_reference_time et
-  # epoch_photometry.g_obs_time : « Barycentric JD in TCB − 2 455 197.5 (day) »).
+  # Origin of the per-epoch dates, as JD (barycentric TCB). Confirmed on 2026-12-05:
+  # DR4 documentation (vari_planetary_transit.transit_reference_time and
+  # epoch_photometry.g_obs_time: "Barycentric JD in TCB − 2 455 197.5 (day)").
   time_zero_point_jd: 2455197.5
   epoch_photometry:
-    # DR4 : la table TAP all_source_photometry ne contient que des statistiques par source ;
-    # les séries par époque sont servies par DataLink (produit EPOCH_PHOTOMETRY).
+    # DR4: the TAP table all_source_photometry only contains per-source statistics;
+    # the per-epoch series are served by DataLink (EPOCH_PHOTOMETRY product).
     access: datalink
     datalink_url: https://gea.esac.esa.int/data-server/data
     datalink_release: Gaia DR4
-    datalink_data_structure: DATAMODEL_STANDARD   # « INDIVIDUAL » est refusé (obsolète)
+    datalink_data_structure: DATAMODEL_STANDARD   # "INDIVIDUAL" is refused (deprecated)
     datalink_retrieval_type: EPOCH_PHOTOMETRY
-    # Utilisés seulement si access = tap :
+    # Used only if access = tap:
     table: null
     id_column: source_id
-    # wide : une ligne par passage, colonnes par bande (DR4) ; long : colonne de bande ;
-    # arrays : une ligne par source, tableaux par bande.
+    # wide: one row per pass, columns per band (DR4); long: band column;
+    # arrays: one row per source, arrays per band.
     layout: wide
     band: G
     columns:
-      time: g_obs_time    # BJD(TCB) − 2455197.5, en jours
-      mag: g_mag          # une mesure rejetée vaut NaN
+      time: g_obs_time    # BJD(TCB) − 2455197.5, in days
+      mag: g_mag          # a rejected measurement is NaN
       band: null
       reject: null
-    # Bandes utilisées par le test chromatique (disposition wide, documentation DR4).
+    # Bands used by the chromatic test (wide layout, DR4 documentation).
     bands:
       G: {time: g_obs_time, mag: g_mag}
       BP: {time: bp_obs_time, mag: bp_mag}
       RP: {time: rp_obs_time, mag: rp_mag}
-  # Astrométrie par époque (DataLink EPOCH_ASTROMETRY, page « epoch_astrometry » du modèle
-  # de données DR4, lue le 2026-12-05) : une ligne par passage, tableaux de 10 CCD (SM, AF1–AF9).
+  # Per-epoch astrometry (DataLink EPOCH_ASTROMETRY, "epoch_astrometry" page of the DR4
+  # data model, read on 2026-12-05): one row per pass, arrays over 10 CCDs (SM, AF1–AF9).
   epoch_astrometry:
     datalink_retrieval_type: EPOCH_ASTROMETRY
     columns:
-      time: obs_time_tcb              # ns depuis J2010.0 (TCB), par CCD
-      bary_corr: obs_time_bary_corr   # ns, correction barycentrique (CCD AF4)
-      pos_al: centroid_pos_al         # mas, coordonnée le long du balayage
+      time: obs_time_tcb              # ns since J2010.0 (TCB), per CCD
+      bary_corr: obs_time_bary_corr   # ns, barycentric correction (CCD AF4)
+      pos_al: centroid_pos_al         # mas, coordinate along the scan
       pos_err_al: centroid_pos_error_al
-      scan_angle: scan_pos_angle      # deg, par CCD
+      scan_angle: scan_pos_angle      # deg, per CCD
       parallax_factor: parallax_factor_al
-      used: used_by_agis_al           # booléen par CCD
+      used: used_by_agis_al           # boolean per CCD
       ra0: ra0
       dec0: dec0
-  # Vitesses radiales par époque (DataLink EPOCH_PARAMETERS_RVS_SINGLE, page
-  # « rvs_epoch_parameters_single », lue le 2026-12-05).
+  # Per-epoch radial velocities (DataLink EPOCH_PARAMETERS_RVS_SINGLE, "rvs_epoch_parameters_single"
+  # page, read on 2026-12-05).
   epoch_rv:
     datalink_retrieval_type: EPOCH_PARAMETERS_RVS_SINGLE
     columns:
-      time: obs_time_rv               # BJD(TCB) − 2455197.5, jours
+      time: obs_time_rv               # BJD(TCB) − 2455197.5, days
       rv: radial_velocity             # km/s
       rv_err: radial_velocity_error
-      valid: rv_validity_flag         # vrai = mesure valide (déduit de la documentation)
-  # Indicateurs par source (colonnes confirmées dans docs/gaia_dr4_schema.md).
+      valid: rv_validity_flag         # true = valid measurement (inferred from the documentation)
+  # Per-source indicators (columns confirmed in docs/gaia_dr4_schema.md).
   static_columns: [source_id, ruwe, ipd_frac_multi_peak, ipd_frac_odd_win, ipd_gof_harmonic_amplitude, fraction_double_lined, rv_renormalised_gof, bp_rp, phot_bp_mean_mag, phot_rp_mean_mag]
   nss_table: gaiadr4.nss_two_body_orbit
   nss_columns: [source_id, period, period_error, eccentricity, semi_amplitude_primary, significance]
-  # Paramètres stellaires (table ap_xp : GSP-Phot et FLAME).
-  datalink_concurrency: 3     # requêtes DataLink simultanées pour `fetch` (30 à 40 s chacune)
-  datalink_max_failures: 2   # disjoncteur : au-delà, les tests DataLink de l'étape sont non concluants
+  # Stellar parameters (ap_xp table: GSP-Phot and FLAME).
+  datalink_concurrency: 3     # simultaneous DataLink requests for `fetch` (30 to 40 s each)
+  datalink_max_failures: 2   # circuit breaker: beyond this, the step's DataLink tests are inconclusive
   ap_table: gaiadr4.ap_xp
   ap_columns: [source_id, teff_gspphot, logg_gspphot, mh_gspphot, radius_flame, radius_flame_lower, radius_flame_upper, mass_flame, mass_flame_lower, mass_flame_upper]
   neighbour_columns: [source_id, ra, dec, pmra, pmdec, phot_g_mean_mag, bp_rp]
-  min_interval_s: 1.0     # délai minimal entre deux requêtes
-  batch_size: 500         # identifiants par requête TAP
+  min_interval_s: 1.0     # minimum delay between two requests
+  batch_size: 500         # identifiers per TAP request
   max_retries: 4
 
 mast:
@@ -86,56 +86,56 @@ mast:
   max_retries: 4
 
 crossmatch:
-  gaia_epoch: 2017.5      # époque de référence DR4 (TCB)
-  tic_epoch: 2000.0       # époque des positions du TIC v8
+  gaia_epoch: 2017.5      # DR4 reference epoch (TCB)
+  tic_epoch: 2000.0       # epoch of the TIC v8 positions
   radius_arcsec: 3.0
   max_delta_mag: 1.0      # |G_DR4 − GAIAmag_TIC|
-  # Voie par identifiants : gaiadr4.dr3_neighbourhood (DR4 → DR3), puis
-  # gaiadr3.dr2_neighbourhood (DR3 → DR2) ; le TIC v8 stocke l'identifiant DR2.
-  # Si elle ne donne pas de correspondance unique, on passe à la voie par position.
+  # Identifier route: gaiadr4.dr3_neighbourhood (DR4 → DR3), then
+  # gaiadr3.dr2_neighbourhood (DR3 → DR2); TIC v8 stores the DR2 identifier.
+  # If it does not give a unique match, we fall back to the position route.
   id_route: true
   dr3_neighbourhood_table: gaiadr4.dr3_neighbourhood
   dr2_neighbourhood_table: gaiadr3.dr2_neighbourhood
 
 tess:
   authors: [SPOC, TESS-SPOC, QLP]
-  max_sectors: 30         # au-delà, on garde les secteurs les plus récents
+  max_sectors: 30         # beyond this, keep the most recent sectors
   download_tpf: true
-  # Sans fichier de pixels SPOC (étoile vue seulement dans les FFI) : imagette TESScut.
+  # Without a SPOC pixel file (star seen only in the FFIs): TESScut cutout.
   ffi_cutouts: true
-  cutout_size_px: 13              # 13 × 13 pixels TESS (≈ 4,5′ de côté)
-  cutout_aperture_radius_px: 1.5  # ouverture circulaire approchée (QLP/TESS-SPOC), pour TRICERATOPS
+  cutout_size_px: 13              # 13 × 13 TESS pixels (≈ 4.5′ on a side)
+  cutout_aperture_radius_px: 1.5  # approximate circular aperture (QLP/TESS-SPOC), for TRICERATOPS
 
 novelty:
   match_radius_arcsec: 21.0   # ~1 pixel TESS
   period_rel_tol: 0.01
   exofop_ctoi_url: https://exofop.ipac.caltech.edu/tess/download_ctoi.php?sort=ctoi&output=csv
-  # exoplanet.eu (Observatoire de Paris) à la place de la NASA Exoplanet Archive, qui renvoie une
-  # page Cloudflare (403) aux clients automatiques. HTTPS refusé par ce serveur le 6 décembre 2026.
+  # exoplanet.eu (Paris Observatory) instead of the NASA Exoplanet Archive, which returns a
+  # Cloudflare page (403) to automated clients. HTTPS refused by this server on 6 December 2026.
   exoplanet_eu_tap_url: http://voparis-tap-planeto.obspm.fr/tap/sync
   exoplanet_eu_table: exoplanet.epn_core
-  # Miroir officiel de VizieR : le site principal du CDS (vizier.cds.unistra.fr) répondait 404 à
-  # toutes les requêtes le 6 décembre 2026. Revenir à vizier.cds.unistra.fr quand il répond.
+  # Official VizieR mirror: the main CDS site (vizier.cds.unistra.fr) answered 404 to
+  # all requests on 6 December 2026. Go back to vizier.cds.unistra.fr when it responds.
   vizier_server: vizier.cfa.harvard.edu
   vizier_vsx: B/vsx/vsx
-  vizier_tess_eb: J/ApJS/258/16     # catalogue des binaires à éclipses TESS (Prša et al. 2022)
+  vizier_tess_eb: J/ApJS/258/16     # TESS eclipsing binary catalogue (Prša et al. 2022)
   simbad_radius_arcsec: 5.0
-  simbad_servers: [simbad.cds.unistra.fr, simbad.idia.ac.za]  # miroirs, dans l'ordre
+  simbad_servers: [simbad.cds.unistra.fr, simbad.idia.ac.za]  # mirrors, in order
 
 reference:
-  # Ensembles de référence pour le module 7 (étiquettes ExoFOP TFOPWG).
+  # Reference sets for module 7 (ExoFOP TFOPWG labels).
   positive_dispositions: [CP, KP]
   negative_dispositions: [FP]
   per_class: 150
   seed: 20261205
 
 gaia_period:
-  window_frac: 0.01       # recherche à ± 1 % de la période publiée
+  window_frac: 0.01       # search within ± 1 % of the published period
   n_periods: 20000
   durations_d: [0.03, 0.05, 0.08, 0.12, 0.16, 0.24]
 
-# Calcul en parallèle (characterize : 3 fois plus rapide sur 4 processus, essai réel) :
-# nombre de processus, 0 = moitié des cœurs. detect reste en série (TLS utilise déjà tous les cœurs).
-# La variable d'environnement EXOHUNTER_WORKERS l'emporte (les tests la mettent à 1).
+# Parallel computation (characterize: 3 times faster on 4 processes, real trial):
+# number of processes, 0 = half the cores. detect stays serial (TLS already uses all the cores).
+# The EXOHUNTER_WORKERS environment variable takes precedence (the tests set it to 1).
 compute:
   workers: 0

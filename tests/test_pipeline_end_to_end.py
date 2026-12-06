@@ -1,4 +1,4 @@
-"""Étapes 1 à 11 hors ligne : TESS simulé en cache, Gaia et catalogues absents (→ non concluant)."""
+"""Stages 1 to 11 offline: simulated TESS in cache, Gaia and catalogues absent (→ inconclusive)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ ZP = 2455197.5
 
 
 def _tess_fits(seed: int) -> bytes:
-    """Secteur simulé : transit de 1,8 % à la période et à l'époque Gaia de la source 101."""
+    """Simulated sector: 1.8 % transit at the Gaia period and epoch of source 101."""
     period = SOURCES[101][3]
     t0 = ZP + 1700.1
     rng = np.random.default_rng(seed)
@@ -53,7 +53,7 @@ def test_full_pipeline_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> 
         },
     )
     _edit_yaml(root / "configs/default.yaml", {"tess.download_tpf": False})
-    git(root, "commit", "-qam", "seuils de test")
+    git(root, "commit", "-qam", "test thresholds")
 
     cache = Cache(root / "data/raw")
     prods = Table(
@@ -88,7 +88,7 @@ def test_full_pipeline_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> 
     outputs = {}
     res = runner.invoke(app, ["fetch", "--campaign", "gaia_dr4_new_362"])
     assert res.exit_code == 0, res.output
-    assert "fetch terminé" in res.output and "TIC 9001 : 1 courbe(s)" in res.output
+    assert "fetch finished" in res.output and "TIC 9001: 1 light curve(s)" in res.output
     for cmd in ["tess", "detect", "vet-gaia", "vet-tess", "characterize", "novelty", "verdict"]:
         res = runner.invoke(app, [cmd, "--campaign", "gaia_dr4_new_362"])
         assert res.exit_code == 0, f"{cmd}\n{res.output}"
@@ -117,13 +117,13 @@ def test_full_pipeline_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> 
             "JOIN candidates c ON c.cand_id = v.cand_id JOIN stars s ON s.star_id = c.star_id"
         ).fetchall()
     )
-    # Sans score calibré, aucun candidat n'est « robuste » ; 102 et 103 n'ont pas de TIC unique.
+    # Without a calibrated score, no candidate is "robust"; 102 and 103 have no unique TIC.
     assert statuses[101] == "a_suivre"
     assert set(statuses) == {101, 102, 103}
     novelty = con.execute(
         "SELECT DISTINCT status FROM novelty_latest WHERE catalog = 'summary'"
     ).fetchall()
-    assert novelty == [("nouveau_incomplet",)]  # catalogues injoignables hors ligne
+    assert novelty == [("nouveau_incomplet",)]  # catalogues unreachable offline
     site = root / "site"
     assert (site / "index.html").exists()
     assert len(list((site / "candidates").glob("*.html"))) == 3
@@ -131,7 +131,7 @@ def test_full_pipeline_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 @pytest.mark.parametrize("period", [0.0, -1.0, float("nan"), None])
 def test_input_ephemeris_rejects_missing_period(period: float | None) -> None:
-    """Un TOI à transit unique a une période 0 sur ExoFOP : pas d'éphéméride (division par 0)."""
+    """A single-transit TOI has period 0 on ExoFOP: no ephemeris (division by 0)."""
     from exohunter.pipeline import Cand, input_ephemeris
 
     c = Cand("EH-1", "S-1", 1, 10.0, 20.0, None, None, 12.0, period, 2459000.0, 1000.0, 0.1)

@@ -45,8 +45,11 @@ def test_fit_recovers_injected_planet() -> None:
     assert vals["rp"].value == pytest.approx(rp, rel=0.05)
     assert vals["period"].value == pytest.approx(period, abs=1e-3)
     assert vals["Rp_rearth"].value == pytest.approx(rp * 109.1, rel=0.08)
+    true_t14 = float(fit.t14_hours(period, rp, b, fit.a_over_rs(rho, period)))
+    assert vals["t14"].unit == "h"
+    assert vals["t14"].value == pytest.approx(true_t14, rel=0.05)
     assert 0.1 < vals["acceptance"].value < 0.9  # type: ignore[operator]
-    # Reproductible : même graine → même chaîne.
+    # Reproducible: same seed → same chain.
     post2 = fit.fit_transit(
         t, flux, np.full_like(t, 5e-4), 10.0 / 1440, period, t0, 0.12, 0.01, th, 1.4
     )
@@ -67,3 +70,12 @@ def test_physical_checks() -> None:
     assert fit.period_alias(3.0, 4.1, th).verdict == "inconclusive"
     assert fit.mass_limit(None) == []
     assert fit.mass_limit(0.001)[0].value == pytest.approx(1.0476, rel=1e-3)
+
+
+def test_t14_matches_analytic_value() -> None:
+    # P = 3 d, k = 0.1, b = 0, a/R* = 10: T14 = P/π · arcsin(1.1/10) in hours.
+    expected = 3.0 / np.pi * np.arcsin(0.11) * 24.0
+    assert fit.t14_hours(3.0, 0.1, 0.0, 10.0) == pytest.approx(expected, rel=1e-12)
+    # Larger impact parameter → shorter transit; no transit if b > 1 + k.
+    assert fit.t14_hours(3.0, 0.1, 0.8, 10.0) < expected
+    assert np.isnan(fit.t14_hours(3.0, 0.1, 1.2, 10.0))

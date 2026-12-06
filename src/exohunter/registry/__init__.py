@@ -1,1 +1,1 @@
-"""Module 2 : registre des candidats et croisement Gaia DR4 ↔ TIC."""
+"""Module 2: candidate registry and Gaia DR4 <-> TIC cross-match."""

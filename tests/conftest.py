@@ -11,7 +11,7 @@ from astropy.table import Table
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Calcul dans le processus de test (les remplacements de fonctions des tests y restent actifs).
+# Computation inside the test process (function replacements made by the tests stay active there).
 os.environ["EXOHUNTER_WORKERS"] = "1"
 
 
@@ -22,7 +22,7 @@ def votable_bytes(table: Table) -> bytes:
 
 
 def schema_table(columns: dict[str, list[tuple[str, str]]]) -> Table:
-    """Table au format TAP_SCHEMA.columns : {table: [(colonne, unité), ...]}."""
+    """Table in the TAP_SCHEMA.columns format: {table: [(column, unit), ...]}."""
     rows = []
     for tname, cols in columns.items():
         for cname, unit in cols:
@@ -43,7 +43,7 @@ def git(cwd: Path, *args: str) -> None:
 
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
-    """Copie des configs dans un dépôt Git temporaire avec un commit."""
+    """Copy of the configs in a temporary Git repository with one commit."""
     root = tmp_path / "proj"
     root.mkdir()
     shutil.copytree(ROOT / "configs", root / "configs")

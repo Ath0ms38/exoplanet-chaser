@@ -66,7 +66,7 @@ def test_latest_views_and_old_schema_migration(tmp_path: Path) -> None:
         "input TEXT, output TEXT, duration_s DOUBLE, tokens INTEGER, called_at TIMESTAMP NOT NULL)"
     )
     raw.close()
-    con = connect(db)  # migration : colonne cand_id ajoutée à une table existante
+    con = connect(db)  # migration: cand_id column added to an existing table
     cols = {r[0] for r in con.execute("DESCRIBE agent_log").fetchall()}
     assert "cand_id" in cols
     for value in (1.0, 2.0):
@@ -75,7 +75,7 @@ def test_latest_views_and_old_schema_migration(tmp_path: Path) -> None:
         write_metrics(con, run, res.to_metrics("EH-1", "ST-1", "h"))
     rows = con.execute("SELECT name, value, notes FROM metrics_latest ORDER BY name").fetchall()
     assert rows == [("sigma", 2.0, "note"), ("verdict", 1.0, "note")]
-    assert con.execute("SELECT count(*) FROM metrics").fetchone()[0] == 4  # historique conservé
+    assert con.execute("SELECT count(*) FROM metrics").fetchone()[0] == 4  # history kept
 
 
 def test_empty_response_is_not_cached(tmp_path: Path) -> None:

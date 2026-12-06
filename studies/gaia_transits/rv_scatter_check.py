@@ -1,17 +1,17 @@
-"""Contrôle « dispersion des vitesses radiales Gaia DR4 » (idée reprise de shikharsehgal1, checks/gaia_rv.py).
+"""Check "scatter of Gaia DR4 radial velocities" (idea taken from shikharsehgal1, checks/gaia_rv.py).
 
-Un compagnon stellaire sur une orbite de quelques jours donne une semi-amplitude K de dizaines de
-km/s ; les vitesses par époque de Gaia, tirées à des phases quasi aléatoires, ont alors une
-dispersion ≈ K/√2. Ce contrôle n'utilise que les résumés de la série (service TAP, en marche quand
-le serveur de données par époque est en panne) : gaiadr4.all_source_rvs (écart-type robuste, erreur
-moyenne, nombre d'époques, p-valeur de constance, fraction double-raie) et l'orbite SB1 éventuelle.
+A stellar companion on an orbit of a few days gives a semi-amplitude K of tens of km/s; Gaia's
+per-epoch velocities, drawn at nearly random phases, then have a scatter of about K/√2. This check
+uses only the series summaries (TAP service, which works when the per-epoch data server is down):
+gaiadr4.all_source_rvs (robust standard deviation, mean error, number of epochs, constancy
+p-value, double-line fraction) and the SB1 orbit if there is one.
 
-Pour chaque étoile : dispersion intrinsèque (au-delà des erreurs), borne haute à 95 % (loi du χ²),
-puis masse maximale du compagnon à la période TESS (fonction de masse exacte, i = 90°) et masse
-d'un compagnon compatible avec l'excès mesuré.
+For each star: intrinsic scatter (beyond the errors), 95 % upper bound (χ² law), then the maximum
+companion mass at the TESS period (exact mass function, i = 90°) and the mass of a companion
+compatible with the measured excess.
 
-Contrôle positif : les 7 candidats retenus par shikharsehgal1 (leur résultat : 6 « excluent
-> ~0,1 M☉ », 1 « non contraignant »). Sortie : reports/gaia362_vitesses_gaia.csv.
+Positive control: the 7 candidates kept by shikharsehgal1 (their result: 6 "exclude
+> ~0.1 M☉", 1 "not constraining"). Output: reports/gaia362_gaia_rv_scatter.csv.
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ from common import CTX, adql
 
 from exohunter.vet_gaia import orbit
 
-OURS = CTX.root / "reports/gaia362_verification_rapide.csv"
-OUT = CTX.root / "reports/gaia362_vitesses_gaia.csv"
+OURS = CTX.root / "reports/gaia362_quick_tess_check.csv"
+OUT = CTX.root / "reports/gaia362_gaia_rv_scatter.csv"
 BORDERLINE = [48068132, 381019928, 466131082, 78685651, 287941186, 388560514, 379582440]
 THEIR_KEPT = [106734003, 67326516, 343804430, 210523180, 339045240, 445282089, 462737661]
 G_SI, MSUN, DAY = 6.674e-11, 1.989e30, 86400.0
@@ -46,14 +46,14 @@ def f(x: object) -> float:
 
 
 def k_of(m2_msun: float, m1: float, per_d: float) -> float:
-    """Semi-amplitude (km/s) de l'étoile, orbite circulaire vue par la tranche."""
+    """Star's semi-amplitude (km/s), circular orbit seen edge-on."""
     p = per_d * DAY
     m2, mt = m2_msun * MSUN, (m1 + m2_msun) * MSUN
     return (2 * math.pi * G_SI / p) ** (1 / 3) * m2 / mt ** (2 / 3) / 1e3
 
 
 def m2_of(k_kms: float, m1: float, per_d: float) -> float:
-    """Masse du compagnon (M☉) donnant la semi-amplitude k, ou inf au-delà de 3 M☉."""
+    """Companion mass (M☉) giving semi-amplitude k, or inf above 3 M☉."""
     if k_kms <= 0:
         return 0.0
     if k_of(3.0, m1, per_d) < k_kms:
@@ -97,9 +97,9 @@ def main() -> None:
         m1 = f(apd[s]["mass_flame"]) if s in apd else math.nan
         m1_src = "FLAME"
         if not m1 > 0:
-            m1, m1_src = 1.0, "supposée 1 M☉"
+            m1, m1_src = 1.0, "assumed 1 M☉"
         o: dict[str, object] = {
-            "group": "borderline" if t in BORDERLINE else "leurs 7",
+            "group": "borderline" if t in BORDERLINE else "their 7",
             "tic": t,
             "source_id": s,
             "period": per,
@@ -114,7 +114,7 @@ def main() -> None:
             else 0
         )
         if r is None or n < 3:
-            o["verdict"] = "pas de vitesses Gaia exploitables"
+            o["verdict"] = "no usable Gaia velocities"
             o["n_epochs"] = n
             rows.append(o)
             continue
@@ -136,13 +136,13 @@ def main() -> None:
             "k_for_0.1msun": k_star,
         }
         if m95 < 0.08:
-            o["verdict"] = f"exclut un compagnon > {m95 * MJ_PER_MSUN:.0f} MJ"
+            o["verdict"] = f"excludes a companion > {m95 * MJ_PER_MSUN:.0f} MJ"
         elif s_ex > 0 and f(r["rv_chisq_pvalue"]) < 1e-3:
             o["verdict"] = (
-                f"excès de dispersion : compagnon ~{m2_of(math.sqrt(2) * s_ex, m1, per) * MJ_PER_MSUN:.0f} MJ ?"
+                f"excess scatter: companion ~{m2_of(math.sqrt(2) * s_ex, m1, per) * MJ_PER_MSUN:.0f} MJ ?"
             )
         else:
-            o["verdict"] = f"non contraignant (borne {m95 * MJ_PER_MSUN:.0f} MJ)"
+            o["verdict"] = f"not constraining (bound {m95 * MJ_PER_MSUN:.0f} MJ)"
         rows.append(o)
     keys: list[str] = []
     for o in rows:
@@ -151,11 +151,11 @@ def main() -> None:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
-    print(f"écrit : {OUT.relative_to(CTX.root)}")
+    print(f"written: {OUT.relative_to(CTX.root)}")
     for o in rows:
         extra = (
             f"N={o['n_epochs']} σ={f(o.get('rv_std_robust')):.2f} err={f(o.get('rv_err_mean')):.2f} km/s "
-            f"p={f(o.get('rv_chisq_pvalue')):.2g} K95={f(o.get('k_95')):.1f} (0,1 M☉ → K={f(o.get('k_for_0.1msun')):.1f})"
+            f"p={f(o.get('rv_chisq_pvalue')):.2g} K95={f(o.get('k_95')):.1f} (0.1 M☉ → K={f(o.get('k_for_0.1msun')):.1f})"
             if "k_95" in o
             else f"N={o.get('n_epochs')}"
         )

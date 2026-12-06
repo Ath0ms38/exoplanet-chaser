@@ -1,4 +1,4 @@
-"""Contrôle 1 : le modèle à 5 paramètres sur les mesures par époque redonne le catalogue DR4."""
+"""Check 1: the 5-parameter model on the per-epoch measurements recovers the DR4 catalogue."""
 
 from __future__ import annotations
 
@@ -30,13 +30,13 @@ IDS = [
 
 
 def astrometry(sid: int) -> gep.AstroEpochs:
-    """Mesures par époque d'une source ; vérifie que le fichier reçu est bien celui de `sid`."""
+    """Per-epoch measurements of one source; checks that the file received is the one for `sid`."""
     s = CTX.settings
     table, cached = gaia.fetch_datalink_product(CTX.cache, s, "EPOCH_ASTROMETRY", int(sid))
     vot = parse(io.BytesIO(cached.read_bytes())).get_first_table()
     got = {int(p.value) for p in vot.params if p.name == "source_id"}
     if got != {int(sid)}:
-        raise ValueError(f"fichier DataLink pour {got}, demandé {sid}")
+        raise ValueError(f"DataLink file for {got}, requested {sid}")
     return gep.astrometry_epochs(table, s, s.require_float("gaia.time_zero_point_jd"))
 
 
@@ -51,7 +51,7 @@ def main(ids: list[int]) -> None:
     with ThreadPoolExecutor(3) as ex:
         eps = dict(zip(ids, ex.map(astrometry, ids), strict=True))
     print(
-        "| source_id | G | RUWE | N | χ²_réd | ϖ ajusté | ϖ DR4 | écart/σ | μα* écart/σ | μδ écart/σ |"
+        "| source_id | G | RUWE | N | reduced χ² | fitted ϖ | ϖ DR4 | offset/σ | μα* offset/σ | μδ offset/σ |"
     )
     print("|---|---|---|---|---|---|---|---|---|---|")
     for r in cat:

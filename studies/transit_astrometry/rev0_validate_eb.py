@@ -1,10 +1,10 @@
-"""Étude « inverse » 0 : les inclinaisons et les instants de conjonction des orbites astrométriques
-Gaia DR4 sont-ils fiables ? Test sur les binaires à éclipses TESS (Prša et al. 2022), vues par la
-tranche par construction et dont l'instant d'éclipse est mesuré.
+"""Reverse study 0: are the inclinations and conjunction times of the Gaia DR4 astrometric
+orbits reliable? Test on the TESS eclipsing binaries (Prša et al. 2022), edge-on by construction
+and with a measured eclipse time.
 
-- inclinaison : écart à 90° (ou à 90° modulo le sens de parcours) en unités de σ_i ;
-- instant : conjonction prédite par Gaia (t_periastron, P, e, ω ; deux orientations) comparée à
-  l'éclipse primaire TESS, ramenée au cycle le plus proche, en unités de σ propagé.
+- inclination: offset from 90° (or from 90° modulo the direction of motion) in units of σ_i;
+- time: conjunction predicted by Gaia (t_periastron, P, e, ω; two orientations) compared with the
+  TESS primary eclipse, brought to the nearest cycle, in units of the propagated σ.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ QUERY = (
     "ON n.source_id = g.source_id WHERE n.inclination IS NOT NULL AND n.period > 3 "
     "AND (n.solution_type LIKE 'Orbital%' OR n.solution_type LIKE 'AstroSpectro%')"
 )
-BATCH = 150  # cercles de 5″ par requête
+BATCH = 150  # 5″ circles per query
 
 
 def f(x: object) -> float:
@@ -57,7 +57,7 @@ def main() -> None:
         )
         parts.append(adql(QUERY + f" AND ({circles})", "study_rev0_orbits_eb"))
     orb = vstack([t for t in parts if len(t)])
-    print(f"orbites astrométriques DR4 (P > 3 j) près des binaires à éclipses TESS : {len(orb)}")
+    print(f"DR4 astrometric orbits (P > 3 d) near TESS eclipsing binaries: {len(orb)}")
     o_ra, o_dec = np.asarray(orb["ra"], float), np.asarray(orb["dec"], float)
     res = []
     for e in ebs:
@@ -108,7 +108,7 @@ def main() -> None:
                     "per": per,
                 }
             )
-    print(f"binaires à éclipses TESS avec orbite astrométrique DR4 (même période) : {len(res)}")
+    print(f"TESS eclipsing binaries with a DR4 astrometric orbit (same period): {len(res)}")
     if not res:
         return
     z_inc = np.array([r["z_inc"] for r in res])
@@ -116,22 +116,22 @@ def main() -> None:
     dph = np.array([abs(r["dphase"]) for r in res])
     rstd = lambda x: 1.4826 * float(np.median(np.abs(x - np.median(x))))  # noqa: E731
     print(
-        f"inclinaison : médiane {np.median([r['inc'] for r in res]):.1f}°, (i − 90)/σ : médiane "
-        f"{np.median(z_inc):+.2f}, dispersion robuste {rstd(z_inc):.2f} (1 si les erreurs sont justes) ; "
-        f"|z| < 2 : {np.mean(np.abs(z_inc) < 2):.0%}"
+        f"inclination: median {np.median([r['inc'] for r in res]):.1f}°, (i − 90)/σ: median "
+        f"{np.median(z_inc):+.2f}, robust scatter {rstd(z_inc):.2f} (1 if the errors are right); "
+        f"|z| < 2: {np.mean(np.abs(z_inc) < 2):.0%}"
     )
     print(
-        f"instant de conjonction : (prédit − observé)/σ : médiane {np.nanmedian(z_t):+.2f}, dispersion "
-        f"robuste {rstd(z_t[np.isfinite(z_t)]):.2f} ; |z| < 2 : {np.mean(np.abs(z_t) < 2):.0%} ; "
-        f"écart en phase : médiane {np.median(dph):.3f}, < 0,05 : {np.mean(dph < 0.05):.0%}"
+        f"conjunction time: (predicted − observed)/σ: median {np.nanmedian(z_t):+.2f}, scatter "
+        f"robust {rstd(z_t[np.isfinite(z_t)]):.2f}; |z| < 2: {np.mean(np.abs(z_t) < 2):.0%}; "
+        f"phase offset: median {np.median(dph):.3f}, < 0.05: {np.mean(dph < 0.05):.0%}"
     )
     print(
-        "(une orientation sur deux est fausse pour les orbites astrométriques : la plus proche est "
-        "retenue, ce qui favorise un peu l'accord ; les deux sont gardées dans le rendement)"
+        "(one orientation in two is wrong for astrometric orbits: the closest is "
+        "kept, which slightly favours agreement; both are kept in the yield)"
     )
     for r in sorted(res, key=lambda r: r["per"])[:40]:
         print(
-            f"  {r['type']:22s} P={r['per']:7.1f} i={r['inc']:6.1f}±{r['s_inc']:4.1f}  Δt={r['dt']:+7.2f} j "
+            f"  {r['type']:22s} P={r['per']:7.1f} i={r['inc']:6.1f}±{r['s_inc']:4.1f}  Δt={r['dt']:+7.2f} d "
             f"(σ={r['sig_t']:.2f}) Δphase={r['dphase']:+.3f}"
         )
 

@@ -1,5 +1,5 @@
-"""Recherches de transit : guidée (autour de la période d'entrée et de ses alias), complète (TLS)
-et monotransit. Chaque fonction est pure : mêmes entrées, même résultat."""
+"""Transit searches: guided (around the input period and its aliases), full (TLS)
+and monotransit. Each function is pure: same inputs, same result."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from astropy.timeseries import BoxLeastSquares
 
 from exohunter.detect.lightcurve import FloatArray, epoch_index, in_transit
 
-# Fils de calcul de TLS ; réduit dans les processus de calcul parallèle (pipeline.compute_map).
+# TLS compute threads; reduced in the parallel worker processes (pipeline.compute_map).
 TLS_THREADS: int | None = None
 
 
@@ -21,7 +21,7 @@ class Detection:
     period: float
     t0: float
     duration: float
-    depth: float  # fraction de flux
+    depth: float  # fraction of flux
     depth_err: float
     snr: float
     n_transits: int
@@ -30,7 +30,7 @@ class Detection:
 
 
 def noise(flux: FloatArray) -> float:
-    """Écart-type robuste (MAD)."""
+    """Robust standard deviation (MAD)."""
     return float(1.4826 * np.median(np.abs(flux - np.median(flux))))
 
 
@@ -42,7 +42,7 @@ def count_transits(time: FloatArray, period: float, t0: float, duration: float) 
 def box_stats(
     time: FloatArray, flux: FloatArray, period: float, t0: float, duration: float
 ) -> tuple[float, float, float, int]:
-    """Profondeur, erreur, SNR et nombre de points en transit pour une boîte donnée."""
+    """Depth, error, SNR and number of in-transit points for a given box."""
     sel = in_transit(time, period, t0, duration)
     n_in = int(sel.sum())
     if n_in == 0 or (~sel).sum() < 3:
@@ -79,7 +79,7 @@ def guided_search(
     window_frac: float,
     n_periods: int = 4000,
 ) -> list[Detection]:
-    """BLS restreint autour de chaque alias k × P (k dans `alias_factors`)."""
+    """BLS restricted around each alias k × P (k in `alias_factors`)."""
     base = duration_in if duration_in and duration_in > 0 else 0.1
     durations = sorted({base * f for f in (0.5, 0.75, 1.0, 1.5)})
     span = float(np.max(time) - np.min(time))
@@ -121,7 +121,7 @@ def tls_search(
     period_max: float,
     threads: int | None = None,
 ) -> Detection:
-    """Recherche complète Transit Least Squares (Hippke & Heller 2019), périodes ≤ period_max."""
+    """Full Transit Least Squares search (Hippke & Heller 2019), periods ≤ period_max."""
     import os
 
     from transitleastsquares import transitleastsquares
@@ -157,7 +157,7 @@ def bls_full_search(
     n_periods: int = 20000,
     period_max: float | None = None,
 ) -> Detection:
-    """Variante rapide de la recherche complète (BLS sur une grille en fréquence)."""
+    """Fast variant of the full search (BLS on a frequency grid)."""
     span = float(np.max(time) - np.min(time))
     p_max = max(p_min * 2, min(span / 2, period_max or np.inf))
     freqs = np.linspace(1 / p_max, 1 / p_min, n_periods)
@@ -170,7 +170,7 @@ def bls_full_search(
 def mono_search(
     time: FloatArray, flux: FloatArray, durations: Sequence[float], step_frac: float = 0.25
 ) -> Detection:
-    """Meilleur événement isolé : boîte glissante, SNR = profondeur / (σ / √n)."""
+    """Best isolated event: sliding box, SNR = depth / (σ / √n)."""
     sigma = noise(flux)
     med = float(np.median(flux))
     best_d = Detection("mono", float("nan"), float("nan"), float("nan"), 0.0, float("nan"), 0.0, 0)

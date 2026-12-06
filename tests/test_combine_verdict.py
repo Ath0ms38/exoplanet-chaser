@@ -26,15 +26,15 @@ def test_train_groups_disjoint_and_separates() -> None:
     y = rng.integers(0, 2, n).astype(float)
     x = np.column_stack([y + rng.normal(0, 0.7, n), rng.normal(0, 1, n)])
     x[rng.uniform(size=n) < 0.2, 1] = np.nan
-    groups = [f"star{i // 2}" for i in range(n)]  # deux candidats par étoile
+    groups = [f"star{i // 2}" for i in range(n)]  # two candidates per star
     m = train(x, y, groups, ["a", "b"], 0.25, 0.25, seed=3)
     assert m.report["groups_disjoint"] is True
-    assert m.report["auc"] > 0.7  # optimum théorique ≈ 0,84 (d′ = 1,43)
+    assert m.report["auc"] > 0.7  # theoretical optimum ≈ 0.84 (d′ = 1.43)
     p, lo, hi = m.predict(x[:5])
     assert np.all((lo <= hi) & (p >= 0) & (p <= 1))
     m2 = train(x, y, groups, ["a", "b"], 0.25, 0.25, seed=3)
     assert m2.version == m.version
-    with pytest.raises(ValueError, match="deux classes"):
+    with pytest.raises(ValueError, match="both classes"):
         train(x, np.zeros(n), groups, ["a", "b"], 0.25, 0.25, seed=3)
 
 

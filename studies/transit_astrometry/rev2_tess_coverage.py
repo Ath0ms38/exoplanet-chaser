@@ -1,12 +1,12 @@
-"""Étude « inverse » 2 : TESS a-t-il observé l'étoile au moment d'un transit prédit ?
+"""Reverse study 2: did TESS observe the star at the time of a predicted transit?
 
-Pour les candidats ASOI de rev1 (probabilité de transit ≥ P_MIN) : secteurs TESS couvrant l'étoile
-(service TESScut de MAST, mis en cache), dates des secteurs (tess_sectors.json, tiré des en-têtes
-TSTART/TSTOP des courbes en cache), puis probabilité qu'un instant de conjonction prédit tombe
-dans un secteur observé : loi normale de l'instant, incertitude propagée cycle par cycle
-(t_periastron, période, ω) ; ω à 180° près → deux instants possibles, poids ½ chacun.
+For the ASOI candidates of rev1 (transit probability ≥ P_MIN): TESS sectors covering the star
+(MAST TESScut service, cached), sector dates (tess_sectors.json, taken from the TSTART/TSTOP
+headers of the cached light curves), then the probability that a predicted conjunction time falls
+inside an observed sector: normal law of the time, uncertainty propagated cycle by cycle
+(t_periastron, period, ω); ω known to 180° → two possible times, weight ½ each.
 
-Rendement attendu : Σ P(transit) × P(observé). Sortie : reports/inverse_couverture_tess.csv.
+Expected yield: Σ P(transit) × P(observed). Output: reports/reverse_tess_coverage.csv.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from scipy.stats import norm
 
 from exohunter.ingest.tap import USER_AGENT
 
-IN = CTX.root / "reports/inverse_probabilites_transit.csv"
-OUT = CTX.root / "reports/inverse_couverture_tess.csv"
+IN = CTX.root / "reports/reverse_transit_probabilities.csv"
+OUT = CTX.root / "reports/reverse_tess_coverage.csv"
 SECTORS = json.loads((Path(__file__).parent / "tess_sectors.json").read_text())
 URL = "https://mast.stsci.edu/tesscut/api/v0.1/sector"
 
@@ -34,7 +34,7 @@ def sectors_for(ra: float, dec: float) -> list[int]:
     key = f"{ra:.5f}_{dec:+.5f}"
 
     def fetch() -> bytes:
-        time.sleep(1.0)  # politesse envers MAST
+        time.sleep(1.0)  # politeness towards MAST
         r = httpx.get(
             URL,
             params={"ra": f"{ra:.6f}", "dec": f"{dec:.6f}", "radius": "0m"},
@@ -75,13 +75,13 @@ def p_observed(r: dict[str, str], secs: list[int]) -> tuple[float, int]:
 
 def main(p_min: float) -> None:
     rows = [r for r in csv.DictReader(IN.open()) if float(r["p_transit"]) >= p_min]
-    print(f"candidats avec P(transit) ≥ {p_min} : {len(rows)}", flush=True)
+    print(f"candidates with P(transit) ≥ {p_min}: {len(rows)}", flush=True)
     out = []
     for k, r in enumerate(rows, 1):
         try:
             secs = sectors_for(float(r["ra"]), float(r["dec"]))
         except Exception as exc:
-            print(f"  {r['candidate']} : {type(exc).__name__}", flush=True)
+            print(f"  {r['candidate']}: {type(exc).__name__}", flush=True)
             continue
         p_obs, _n_win = p_observed(r, secs)
         out.append(
@@ -99,21 +99,21 @@ def main(p_min: float) -> None:
         w.writeheader()
         w.writerows(out)
     y = sum(float(o["p_yield"]) for o in out)
-    print(f"\nécrit : {OUT.relative_to(CTX.root)}")
-    print(f"transits attendus dans les données TESS (Σ P(transit) × P(observé)) : {y:.1f}")
-    for lab, lo, hi in (("planète", 0, 13), ("naine brune", 13, 80), ("étoile", 80, 1e9)):
+    print(f"\nwritten: {OUT.relative_to(CTX.root)}")
+    print(f"transits expected in the TESS data (Σ P(transit) × P(observed)): {y:.1f}")
+    for lab, lo, hi in (("planet", 0, 13), ("brown dwarf", 13, 80), ("star", 80, 1e9)):
         sel = [o for o in out if lo <= float(o["m2_mj"]) < hi]
         print(
-            f"  {lab:12s} {sum(float(o['p_yield']) for o in sel):5.1f} (sur {len(sel)} candidats)"
+            f"  {lab:12s} {sum(float(o['p_yield']) for o in sel):5.1f} (out of {len(sel)} candidates)"
         )
-    print("\nmeilleurs candidats :")
+    print("\nbest candidates:")
     for o in sorted(out, key=lambda o: -float(o["p_yield"]))[:25]:
         print(
-            f"  {o['candidate']} G={float(o['g_mag']):.1f} P={float(o['period']):.0f} j "
+            f"  {o['candidate']} G={float(o['g_mag']):.1f} P={float(o['period']):.0f} d "
             f"i={float(o['inclination']):.1f}±{float(o['inclination_error']):.1f}° "
-            f"m2={float(o['m2_mj']):.0f} MJ prof.={float(o['depth']) * 100:.1f} % "
-            f"durée={float(o['duration_h']):.0f} h σ_tc={float(o['sigma_tc_2021_d']):.1f} j "
-            f"secteurs={o['n_sectors']} P_tr={float(o['p_transit']):.2f} P_obs={float(o['p_observed']):.2f} "
+            f"m2={float(o['m2_mj']):.0f} MJ depth={float(o['depth']) * 100:.1f} % "
+            f"duration={float(o['duration_h']):.0f} h σ_tc={float(o['sigma_tc_2021_d']):.1f} d "
+            f"sectors={o['n_sectors']} P_tr={float(o['p_transit']):.2f} P_obs={float(o['p_observed']):.2f} "
             f"→ {float(o['p_yield']):.3f} {o['known_system']} {o['toi']}"
         )
 

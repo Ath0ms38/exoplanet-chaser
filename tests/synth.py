@@ -1,4 +1,4 @@
-"""Données synthétiques communes aux tests (aucun accès réseau)."""
+"""Synthetic data shared by the tests (no network access)."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def lightcurve(
 ) -> LightCurve:
     rng = np.random.default_rng(seed)
     t = np.arange(T_START, T_START + days, cadence)
-    t = t[~((t > T_START + 13.0) & (t < T_START + 14.0))]  # trou de transfert de données
+    t = t[~((t > T_START + 13.0) & (t < T_START + 14.0))]  # data-downlink gap
     flux = np.ones_like(t)
     intr = in_transit(t, period, t0, duration)
     ep = epoch_index(t, period, t0)
@@ -57,7 +57,7 @@ def wcs(ra: float = 150.0, dec: float = 20.0, crpix: float = 5.0) -> WCS:
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
     w.wcs.crval = [ra, dec]
-    w.wcs.crpix = [crpix + 1, crpix + 1]  # 1-indexé
+    w.wcs.crpix = [crpix + 1, crpix + 1]  # 1-indexed
     w.wcs.cdelt = [-21.0 / 3600, 21.0 / 3600]
     return w
 
@@ -71,8 +71,8 @@ def pixelfile(
     n: int = 11,
     seed: int = 0,
 ) -> PixelFile:
-    """Imagette 11×11 : cible au centre (5, 5), voisine à +3 px ; le transit est porté par la
-    cible (source_dx = 0) ou par la voisine (source_dx = 3)."""
+    """11×11 cutout: target at the centre (5, 5), neighbour at +3 px; the transit is carried by the
+    target (source_dx = 0) or by the neighbour (source_dx = 3)."""
     rng = np.random.default_rng(seed)
     t = np.arange(T_START, T_START + 27.0, 10.0 / 1440)
     yy, xx = np.mgrid[0:n, 0:n]
@@ -93,7 +93,7 @@ def pixelfile(
 
 
 def seeded_db(path: object) -> object:
-    """Base DuckDB avec un candidat complet (métriques, score, verdict, nouveauté)."""
+    """DuckDB database with a complete candidate (metrics, score, verdict, novelty)."""
     from pathlib import Path
 
     from exohunter.store import connect, start_run, utcnow, write_metrics

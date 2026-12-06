@@ -1,5 +1,5 @@
-"""Périodogramme astrométrique : Δχ² d'une orbite circulaire libre (4 coefficients de
-Thiele-Innes) en fonction de la période, sur les mesures par époque d'une source DR4."""
+"""Astrometric periodogram: Δχ² of a free circular orbit (4 Thiele-Innes coefficients) as a
+function of period, on the per-epoch measurements of a DR4 source."""
 
 from __future__ import annotations
 
@@ -41,12 +41,12 @@ def main(ids: list[int]) -> None:
             if len(peaks) == 5:
                 break
         span = ep.t_bjd.max() - ep.t_bjd.min()
-        print(f"== {sid} : {len(ep.w)} époques sur {span:.0f} j ; Δχ² médian {np.median(d):.1f}")
+        print(f"== {sid} : {len(ep.w)} epochs over {span:.0f} d; median Δχ² {np.median(d):.1f}")
         for i in peaks:
             res = orbit.fit_orbit(ep, ref, orbit.thiele_innes_columns(ep, periods[i], 0.0, ref))
             a, b, f, g = res.orbit_coef
             print(
-                f"   P = {periods[i]:8.1f} j  Δχ² = {d[i]:5.1f}  a₀ = {orbit.thiele_innes_semi_major(a, b, f, g):.3f} mas  (χ²_réd modèle complet {res.noise_scale**2:.2f}, {res.n_used}/{res.n_total} mesures)"
+                f"   P = {periods[i]:8.1f} d  Δχ² = {d[i]:5.1f}  a₀ = {orbit.thiele_innes_semi_major(a, b, f, g):.3f} mas  (reduced χ² full model {res.noise_scale**2:.2f}, {res.n_used}/{res.n_total} measurements)"
             )
 
 

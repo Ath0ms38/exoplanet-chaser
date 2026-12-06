@@ -1,7 +1,7 @@
-"""Serveur MCP local (stdio), en lecture seule sur la base exohunter.
+"""Local MCP server (stdio), read-only on the exohunter database.
 
-Lancement : `uv run exohunter mcp`. Les outils sont les mêmes que ceux des agents
-(exohunter.agents.tools) ; aucun outil n'écrit dans la base ni n'accède au réseau.
+Start it with `uv run exohunter mcp`. The tools are the same as those of the agents
+(exohunter.agents.tools); no tool writes to the database or accesses the network.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ def build_server(db_path: Path) -> Any:
     server = MCPServer(
         "exohunter",
         instructions=(
-            "Lecture seule des résultats exohunter. Pour citer une valeur, utiliser le marqueur "
-            "{{metric:<metric_id>}} ; ne jamais recopier un chiffre."
+            "Read-only access to the exohunter results. To cite a value, use the marker "
+            "{{metric:<metric_id>}}; never copy a number."
         ),
     )
 

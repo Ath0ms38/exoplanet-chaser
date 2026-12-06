@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ c.cand_id }} — dossier exohunter</title>
+<title>{{ c.cand_id }} — exohunter dossier</title>
 {% include "_style.html.j2" %}
 {% if figures %}<script src="../plotly.min.js"></script>{% endif %}
 </head>
 <body>
-<p><a href="../index.html">← tableau de bord</a></p>
-<h1>{{ c.cand_id }} <span class="chip {{ c.final_status }}">{{ c.final_status or 'statut non calculé' }}</span></h1>
+<p><a href="../index.html">← dashboard</a></p>
+<h1>{{ c.cand_id }} <span class="chip {{ c.final_status }}">{{ label(c.final_status or 'non_calcule') }}</span></h1>
 <div class="muted">
-  Gaia DR4 {{ c.gaia_dr4_id }} · étoile {{ c.star_id }} · campagne <code>{{ c.campaign }}</code>
-  {% if c.tic_id %} · TIC {{ c.tic_id }} ({{ c.xm_flag }}){% endif %} · généré le {{ generated_at }}
+  Gaia DR4 {{ c.gaia_dr4_id }} · star {{ c.star_id }} · campaign <code>{{ c.campaign }}</code>
+  {% if c.tic_id %} · TIC {{ c.tic_id }} ({{ c.xm_flag }}){% endif %} · generated on {{ generated_at }}
 </div>
 
 <div class="tiles">
-  <div class="tile"><span class="muted">Période d'entrée</span><b>{{ fmt(c.period_in) }}</b><span class="muted">jours</span></div>
-  <div class="tile"><span class="muted">p(planète)</span><b>{{ fmt(c.p_planet, 2) }}</b>
-    <span class="muted">{% if c.p_lo is not none %}intervalle {{ fmt(c.p_lo, 2) }}–{{ fmt(c.p_hi, 2) }}{% else %}non calculée{% endif %}</span></div>
-  <div class="tile"><span class="muted">Nouveauté</span><b class="{{ c.novelty }}" style="font-size:1.1rem">{{ c.novelty or '—' }}</b></div>
-  <div class="tile"><span class="muted">Règle</span><b style="font-size:1rem">{{ c.rule_version or '—' }}</b></div>
+  <div class="tile"><span class="muted">Input period</span><b>{{ fmt(c.period_in) }}</b><span class="muted">days</span></div>
+  <div class="tile"><span class="muted">p(planet)</span><b>{{ fmt(c.p_planet, 2) }}</b>
+    <span class="muted">{% if c.p_lo is not none %}interval {{ fmt(c.p_lo, 2) }}–{{ fmt(c.p_hi, 2) }}{% else %}not computed{% endif %}</span></div>
+  <div class="tile"><span class="muted">Novelty</span><b class="{{ c.novelty }}" style="font-size:1.1rem">{{ label(c.novelty) }}</b></div>
+  <div class="tile"><span class="muted">Rule</span><b style="font-size:1rem">{{ c.rule_version or '—' }}</b></div>
 </div>
 
 {% for a in agents %}
 <div class="box {{ '' if a.verified else 'rejected' }}">
-  <b>{{ 'Synthèse (agent rédacteur)' if a.agent == 'orchestrator' else 'Contre-expertise (agent sceptique)' }}</b>
+  <b>{{ 'Summary (writer agent)' if a.agent == 'orchestrator' else 'Second opinion (skeptic agent)' }}</b>
   {% if a.verified %}
   <div style="white-space: pre-wrap">{{ a.rendered }}</div>
-  <div class="notes">Texte vérifié : toutes les valeurs viennent de la base. Modèle {{ a.model }}.</div>
+  <div class="notes">Verified text: all values come from the database. Model {{ a.model }}.</div>
   {% else %}
-  <div class="notes">Texte REJETÉ par le vérificateur de chiffres, non affiché :<br>{{ a.problems }}</div>
+  <div class="notes">Text REJECTED by the number checker, not displayed:<br>{{ a.problems }}</div>
   {% endif %}
 </div>
 {% endfor %}
@@ -44,7 +44,7 @@
 {% for module, tests in modules %}
 <h2>{{ module_names.get(module, module) }}</h2>
 <table>
-  <thead><tr><th>Test</th><th>Verdict</th><th>Valeurs</th><th>Remarque</th></tr></thead>
+  <thead><tr><th>Test</th><th>Verdict</th><th>Values</th><th>Note</th></tr></thead>
   <tbody>
   {% for t in tests %}
   <tr>
@@ -58,18 +58,18 @@
 </table>
 {% endfor %}
 
-<h2>Catalogues consultés</h2>
+<h2>Catalogues consulted</h2>
 <table>
-  <thead><tr><th>Catalogue</th><th>Résultat</th><th>Identifiant</th><th>Séparation (″)</th><th>Détail</th></tr></thead>
+  <thead><tr><th>Catalogue</th><th>Result</th><th>Identifier</th><th>Separation (″)</th><th>Detail</th></tr></thead>
   <tbody>
   {% for n in novelty %}
   <tr><td>{{ n.catalog }}</td><td>{{ n.status }}</td><td>{{ n.match_id or '' }}</td><td>{{ fmt(n.separation_arcsec, 2) }}</td><td class="notes">{{ n.detail or '' }}</td></tr>
   {% else %}
-  <tr><td colspan="5" class="muted">Recherche de nouveauté non lancée.</td></tr>
+  <tr><td colspan="5" class="muted">Novelty search not run.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 
-<p class="notes">Chaque valeur provient de la table <code>metrics</code> (vue <code>metrics_latest</code>) ; exécutions : {{ runs | join(', ') }}.</p>
+<p class="notes">Every value comes from the <code>metrics</code> table (view <code>metrics_latest</code>); runs: {{ runs | join(', ') }}.</p>
 </body>
 </html>

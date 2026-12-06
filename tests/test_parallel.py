@@ -1,4 +1,4 @@
-"""Calcul en parallèle : ordre des résultats et erreurs de données remontées."""
+"""Parallel computation: result order and data errors being reported."""
 
 from __future__ import annotations
 

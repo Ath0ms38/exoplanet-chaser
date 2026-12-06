@@ -23,27 +23,27 @@ def test_tools_read_db(tmp_path: Path) -> None:
     )
     assert {m["metric_id"] for m in metrics} == {MID, "M-EH-000001-transit_fit-verdict"}
     assert tools.get_score(con, "EH-000001")["cite_as"] == "{{score:EH-000001}}"
-    assert tools.get_candidate(con, "EH-9")["error"].startswith("candidat inconnu")
+    assert tools.get_candidate(con, "EH-9")["error"].startswith("unknown candidate")
     with pytest.raises(KeyError):
         tools.call(con, "drop_table", {})
 
 
 def test_verifier_rejects_any_written_number(tmp_path: Path) -> None:
     con: Any = seeded_db(tmp_path / "t.duckdb")
-    ok = f"Le candidat EH-000001 (TIC 12345, Gaia DR4) a un rayon de {{{{metric:{MID}}}}}."
+    ok = f"Candidate EH-000001 (TIC 12345, Gaia DR4) has a radius of {{{{metric:{MID}}}}}."
     assert verifier.check(ok, [MID], ["EH-000001"]).ok
-    bad = "Le rayon vaut 2,3 rayons terrestres."
+    bad = "The radius is 2.3 Earth radii."
     res = verifier.check(bad, [MID])
-    assert not res.ok and "2,3" in res.problems[0]
+    assert not res.ok and "2.3" in res.problems[0]
     unknown = verifier.check("{{metric:M-EH-000001-x-y}}", [MID])
-    assert not unknown.ok and "inconnue" in unknown.problems[0]
+    assert not unknown.ok and "unknown" in unknown.problems[0]
     rendered = verifier.render(ok + " Score {{score:EH-000001}}.", con)
-    assert "2.31 (−0.1 / +0.12) Rearth" in rendered and "0.82 (intervalle 0.75–0.88)" in rendered
+    assert "2.31 (−0.1 / +0.12) Rearth" in rendered and "0.82 (interval 0.75–0.88)" in rendered
     assert "pass" in verifier.render("{{metric:M-EH-000001-odd_even-verdict}}", con)
 
 
 class FakeClient:
-    """Simule client.beta.messages.create : un appel d'outil puis une réponse texte."""
+    """Simulates client.beta.messages.create: one tool call, then a text reply."""
 
     def __init__(self, replies: list[SimpleNamespace]) -> None:
         self.replies = replies
@@ -76,7 +76,7 @@ def test_agent_loop_runs_tools_and_logs(tmp_path: Path) -> None:
                     }
                 ],
             ),
-            _reply("end_turn", [{"type": "text", "text": f"Rayon : {{{{metric:{MID}}}}}."}]),
+            _reply("end_turn", [{"type": "text", "text": f"Radius: {{{{metric:{MID}}}}}."}]),
         ]
     )
     th = thresholds("agents")
@@ -86,20 +86,20 @@ def test_agent_loop_runs_tools_and_logs(tmp_path: Path) -> None:
     assert first["model"] == "claude-opus-5-5"
     assert first["thinking"] == {"type": "adaptive"}
     assert first["fallbacks"] == "default" and first["betas"] == [llm.FALLBACK_BETA]
-    # La liste des messages est partagée : on cherche le tour « user » qui porte le résultat.
+    # The message list is shared: look for the "user" turn that carries the result.
     msgs = client.calls[1]["messages"]
     tool_result = next(m for m in msgs if m["role"] == "user" and isinstance(m["content"], list))[
         "content"
     ][0]
     assert tool_result["tool_use_id"] == "tu1" and MID in tool_result["content"]
     n_log = con.execute("SELECT count(*) FROM agent_log WHERE cand_id = 'EH-000001'").fetchone()[0]
-    assert n_log == 3  # deux requêtes + un appel d'outil
+    assert n_log == 3  # two requests + one tool call
 
 
 def test_agent_stops_on_refusal_and_budget(tmp_path: Path) -> None:
     con: Any = seeded_db(tmp_path / "t.duckdb")
     th = thresholds("agents")
-    with pytest.raises(llm.AgentError, match="refus"):
+    with pytest.raises(llm.AgentError, match="refusal"):
         llm.write_summary(FakeClient([_reply("refusal", [])]), con, "EH-000001", th)
     with pytest.raises(llm.AgentError, match="budget"):
         llm.write_summary(FakeClient([_reply("end_turn", [], tokens=10**6)]), con, "EH-000001", th)
@@ -118,7 +118,7 @@ def test_agent_stops_on_refusal_and_budget(tmp_path: Path) -> None:
         )
         for i in range(20)
     ]
-    with pytest.raises(llm.AgentError, match="itérations"):
+    with pytest.raises(llm.AgentError, match="iterations"):
         llm.write_summary(
             FakeClient(loop), con, "EH-000001", thresholds("agents", max_iterations=3)
         )
@@ -129,13 +129,13 @@ def test_skeptic_json_to_text_goes_through_verifier() -> None:
         {
             "objections": [
                 {
-                    "severity": "majeure",
-                    "claim": "Contamination possible",
-                    "alternative": "binaire voisine",
+                    "severity": "high",
+                    "claim": "Possible contamination",
+                    "alternative": "neighbouring binary",
                     "metric_ids": [MID],
                 }
             ],
-            "overall": "À confirmer.",
+            "overall": "To be confirmed.",
         }
     )
     text = llm.skeptic_to_text(raw)

@@ -1,4 +1,4 @@
-"""Point d'entrée `exohunter`."""
+"""`exohunter` entry point."""
 
 from __future__ import annotations
 
@@ -20,32 +20,30 @@ from exohunter.report import crossmatch as xm_report
 from exohunter.store import Metric, connect, write_metrics
 from exohunter.timescales import gaia_to_bjd_tdb
 
-app = typer.Typer(
-    help="Vérificateur de candidats de transit TESS avec Gaia DR4.", no_args_is_help=True
-)
-report_app = typer.Typer(help="Rapports HTML.", no_args_is_help=True)
+app = typer.Typer(help="Vetting of TESS transit candidates with Gaia DR4.", no_args_is_help=True)
+report_app = typer.Typer(help="HTML reports.", no_args_is_help=True)
 app.add_typer(report_app, name="report")
 
 AllowDirty = Annotated[
     bool,
-    typer.Option("--allow-dirty", help="Accepter un dépôt Git modifié (résultats marqués -dirty)."),
+    typer.Option("--allow-dirty", help="Accept a modified Git repository (results marked -dirty)."),
 ]
 CampaignOpt = Annotated[
-    str, typer.Option("--campaign", "-c", help="Nom de la campagne (configs/campaigns).")
+    str, typer.Option("--campaign", "-c", help="Campaign name (configs/campaigns).")
 ]
 
 
 @app.command()
 @handled
 def schema() -> None:
-    """Découvre le schéma réel de Gaia DR4 et l'écrit dans docs/gaia_dr4_schema.md."""
+    """Discover the real Gaia DR4 schema and write it to docs/gaia_dr4_schema.md."""
     ctx = Ctx.build(allow_dirty=True, need_version=False)
     tap = ctx.tap()
     prefix = ctx.settings.require_str("gaia.schema_prefix")
     found, cached = gaia.fetch_schema(tap, ctx.cache, prefix)
     out = ctx.root / ctx.settings.require_str("paths.docs") / "gaia_dr4_schema.md"
     gaia.write_schema_markdown(found, cached, out)
-    typer.echo(f"{len(found.tables)} tables écrites dans {out}")
+    typer.echo(f"{len(found.tables)} tables written to {out}")
     wanted = [
         ctx.settings.get("gaia.source_table"),
         ctx.settings.get("gaia.epoch_photometry.table"),
@@ -53,23 +51,19 @@ def schema() -> None:
         "gaiadr4.gaia_exoplanet_candidates",
     ]
     for t in [w for w in wanted if w]:
-        mark = "présente" if t.lower() in found.tables else "ABSENTE"
-        typer.echo(f"  {t} : {mark}")
+        mark = "present" if t.lower() in found.tables else "MISSING"
+        typer.echo(f"  {t}: {mark}")
 
 
 @app.command()
 @handled
 def ingest(
     campaign: CampaignOpt,
-    limit: Annotated[
-        int | None, typer.Option(help="Ne traiter que les N premières sources.")
-    ] = None,
-    epochs: Annotated[
-        bool, typer.Option(help="Télécharger aussi la photométrie par époque.")
-    ] = True,
+    limit: Annotated[int | None, typer.Option(help="Only process the first N sources.")] = None,
+    epochs: Annotated[bool, typer.Option(help="Also download the per-epoch photometry.")] = True,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Télécharge (ou relit du cache) la liste, gaia_source et les séries ; remplit le registre."""
+    """Download (or re-read from cache) the list, gaia_source and the series; fill the registry."""
     ctx = Ctx.build(allow_dirty)
     camp = load_campaign(campaign, ctx.root)
     tap = ctx.tap()
@@ -79,7 +73,7 @@ def ingest(
             added = pipeline.stage_reference_ingest(
                 ctx, con, run, camp, tap, sch, limit, typer.echo
             )
-        typer.echo(f"Registre : {added} candidat(s) de référence ajouté(s) pour {campaign}")
+        typer.echo(f"Registry: {added} reference candidate(s) added for {campaign}")
         return
     cand_list, list_file = gaia.fetch_campaign_list(tap, ctx.cache, camp, sch, ctx.root)
     cols = gaia.campaign_columns(camp)
@@ -87,18 +81,17 @@ def ingest(
         cand_list = cand_list[:limit]
     ids = [int(v) for v in cand_list[cols.id_column]]
     typer.echo(
-        f"Liste : {len(ids)} sources "
-        f"(fichier {list_file.path.name}, sha256 {list_file.sha256[:12]})"
+        f"List: {len(ids)} sources (file {list_file.path.name}, sha256 {list_file.sha256[:12]})"
     )
 
     sources, files = gaia.fetch_sources(tap, ctx.cache, ctx.settings, sch, ids)
-    typer.echo(f"gaia_source : {len(sources)} lignes en {len(files)} lot(s)")
+    typer.echo(f"gaia_source: {len(sources)} rows in {len(files)} batch(es)")
 
     if epochs:
         for n, sid in enumerate(ids, 1):
             table, cached = gaia.fetch_epoch_photometry(tap, ctx.cache, ctx.settings, sch, sid)
             typer.echo(
-                f"  [{n}/{len(ids)}] {sid} : {len(table)} ligne(s), sha256 {cached.sha256[:12]}"
+                f"  [{n}/{len(ids)}] {sid}: {len(table)} row(s), sha256 {cached.sha256[:12]}"
             )
 
     with ctx.run("ingest", camp) as (con, _run):
@@ -114,19 +107,19 @@ def ingest(
             sch,
             lambda: ctx.settings.require_float("gaia.time_zero_point_jd"),
         )
-    typer.echo(f"Registre : {added} nouveau(x) candidat(s) pour {campaign}")
+    typer.echo(f"Registry: {added} new candidate(s) for {campaign}")
 
 
 @app.command()
 @handled
 def crossmatch(campaign: CampaignOpt, allow_dirty: AllowDirty = False) -> None:
-    """Croise les étoiles de la campagne avec le TIC : par identifiants (DR4 → DR3 → DR2),
-    puis par position si la première voie ne donne pas de correspondance unique."""
+    """Cross-match the campaign stars with the TIC: by identifiers (DR4 → DR3 → DR2),
+    then by position if the first route does not give a unique match."""
     ctx = Ctx.build(allow_dirty)
     camp = load_campaign(campaign, ctx.root)
     if camp.get("kind") == "toi_reference":
         typer.echo(
-            "Campagne de référence : la cible TIC vient de la table des TOI (déjà enregistrée)."
+            "Reference campaign: the TIC target comes from the TOI table (already recorded)."
         )
         return
     s = ctx.settings
@@ -149,7 +142,7 @@ def crossmatch(campaign: CampaignOpt, allow_dirty: AllowDirty = False) -> None:
                 for row in load.tic_rows(table):
                     if row.gaia_dr2_id is not None:
                         by_dr2.setdefault(row.gaia_dr2_id, []).append(row)
-            typer.echo(f"Voie par identifiants : {len(dr2)}/{len(stars)} étoiles reliées à DR2")
+            typer.echo(f"Identifier route: {len(dr2)}/{len(stars)} stars linked to DR2")
         for n, star in enumerate(stars, 1):
             matches: list[xm.Match] = []
             if star.gaia_dr4_id in dr2:
@@ -166,7 +159,7 @@ def crossmatch(campaign: CampaignOpt, allow_dirty: AllowDirty = False) -> None:
             counts[key] = counts.get(key, 0) + 1
             if n % 25 == 0 or n == len(stars):
                 typer.echo(f"  {n}/{len(stars)}")
-    typer.echo("Statuts : " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    typer.echo("Statuses: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
 
 
 @app.command("gaia-period")
@@ -174,12 +167,12 @@ def crossmatch(campaign: CampaignOpt, allow_dirty: AllowDirty = False) -> None:
 def gaia_period(
     campaign: CampaignOpt,
     cand: Annotated[
-        list[str] | None, typer.Option("--cand", help="Identifiant EH-… (répétable).")
+        list[str] | None, typer.Option("--cand", help="EH-… identifier (repeatable).")
     ] = None,
-    n: Annotated[int, typer.Option(help="Sinon, les N premiers candidats de la campagne.")] = 3,
+    n: Annotated[int, typer.Option(help="Otherwise, the first N candidates of the campaign.")] = 3,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Retrouve la période publiée par BLS sur la photométrie G par époque (porte de la phase 0)."""
+    """Recover the published period with BLS on the per-epoch G photometry (phase 0 gate)."""
     ctx = Ctx.build(allow_dirty)
     camp = load_campaign(campaign, ctx.root)
     s = ctx.settings
@@ -201,13 +194,11 @@ def gaia_period(
         if not cand:
             rows = rows[:n]
         if not rows:
-            raise ConfigError("Aucun candidat : lancer d'abord exohunter ingest")
+            raise ConfigError("No candidate: run exohunter ingest first")
         passed = 0
         for cand_id, star_id, gid, period in rows:
             if period is None:
-                raise ConfigError(
-                    f"{cand_id} n'a pas de période d'entrée : renseigner query.columns.period"
-                )
+                raise ConfigError(f"{cand_id} has no input period: set query.columns.period")
             table, cached = gaia.fetch_epoch_photometry(tap, ctx.cache, s, sch, int(gid))
             series = gaia.extract_series(table, s, int(gid), cached.sha256)
             t_bjd = gaia_to_bjd_tdb(series.t_gaia, zero_point)
@@ -238,15 +229,15 @@ def gaia_period(
                 ],
             )
             typer.echo(
-                f"{cand_id} (Gaia {gid}) : P_pub = {period:.6f} j, "
-                f"P_bls = {res.best_period:.6f} j, écart = {res.rel_diff:.2e}, "
-                f"{res.n_in_transit}/{res.n_points} époques en transit → {verdict}"
+                f"{cand_id} (Gaia {gid}): P_pub = {period:.6f} d, "
+                f"P_bls = {res.best_period:.6f} d, difference = {res.rel_diff:.2e}, "
+                f"{res.n_in_transit}/{res.n_points} epochs in transit → {verdict}"
             )
-    typer.echo(f"{passed}/{len(rows)} périodes retrouvées à {tol:.1%} près")
+    typer.echo(f"{passed}/{len(rows)} periods recovered within {tol:.1%}")
 
 
-CandOpt = Annotated[list[str] | None, typer.Option("--cand", help="Identifiant EH-… (répétable).")]
-LimitOpt = Annotated[int | None, typer.Option(help="Ne traiter que les N premiers candidats.")]
+CandOpt = Annotated[list[str] | None, typer.Option("--cand", help="EH-… identifier (repeatable).")]
+LimitOpt = Annotated[int | None, typer.Option(help="Only process the first N candidates.")]
 
 
 def _stage(
@@ -262,7 +253,7 @@ def _stage(
     depth_unit = camp.require_str("query.depth_unit")
     with ctx.run(name, camp) as (con, run):
         cands = pipeline.candidates(con, campaign, cand, limit)
-        typer.echo(f"{name} : {len(cands)} candidat(s), exécution {run.run_id}")
+        typer.echo(f"{name}: {len(cands)} candidate(s), run {run.run_id}")
         return fn(ctx, con, run, cands, depth_unit)
 
 
@@ -272,25 +263,25 @@ def fetch(
     campaign: CampaignOpt,
     cand: CandOpt = None,
     limit: LimitOpt = None,
-    tess_files: Annotated[bool, typer.Option("--tess/--no-tess", help="Fichiers TESS")] = True,
+    tess_files: Annotated[bool, typer.Option("--tess/--no-tess", help="TESS files")] = True,
     gaia_files: Annotated[
-        bool, typer.Option("--gaia/--no-gaia", help="Séries Gaia par époque (DataLink)")
+        bool, typer.Option("--gaia/--no-gaia", help="Per-epoch Gaia series (DataLink)")
     ] = True,
 ) -> None:
-    """Téléchargement seul : remplit le cache sans garder la base ouverte.
+    """Download only: fill the cache without keeping the database open.
 
-    Les autres commandes peuvent tourner pendant ce temps ; les étapes tess et vet-gaia relisent
-    ensuite le cache en quelques secondes. N'écrit aucun résultat.
+    Other commands can run in the meantime; the tess and vet-gaia stages then re-read
+    the cache in a few seconds. Writes no result.
     """
     ctx = Ctx.build(allow_dirty=True, need_version=False)
     targets = pipeline.fetch_targets(ctx.db_path, campaign, cand, limit)
-    typer.echo(f"fetch : {len(targets)} cible(s) ; base refermée")
+    typer.echo(f"fetch: {len(targets)} target(s); database closed")
     failures = 0
     if tess_files:
         failures += pipeline.fetch_tess(ctx, targets, typer.echo)
     if gaia_files:
         failures += pipeline.fetch_gaia(ctx, targets, typer.echo)
-    typer.echo(f"fetch terminé : {failures} échec(s)")
+    typer.echo(f"fetch finished: {failures} failure(s)")
 
 
 @app.command()
@@ -301,7 +292,7 @@ def tess(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 1 : télécharge (ou relit) les courbes TESS et fichiers de pixels de chaque cible TIC."""
+    """Module 1: download (or re-read) the TESS light curves and pixel files of each TIC target."""
     _stage(
         "tess",
         campaign,
@@ -320,7 +311,7 @@ def detect(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 3 : recherche guidée (période d'entrée et alias), recherche complète, monotransit."""
+    """Module 3: guided search (input period and aliases), full search, monotransit."""
     _stage(
         "detect",
         campaign,
@@ -345,7 +336,7 @@ def vet_gaia(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 5 : indicateurs statiques, vitesses radiales, photocentre, chromatisme, voisins."""
+    """Module 5: static indicators, radial velocities, photocentre, chromaticity, neighbours."""
 
     def fn(ctx: Ctx, con: Any, run: Any, cands: Any, u: str) -> None:
         tap, sch, stars = _stars(ctx, cands)
@@ -360,10 +351,10 @@ def vet_tess(
     campaign: CampaignOpt,
     cand: CandOpt = None,
     limit: LimitOpt = None,
-    triceratops: Annotated[bool, typer.Option(help="Lancer TRICERATOPS (réseau, lent).")] = False,
+    triceratops: Annotated[bool, typer.Option(help="Run TRICERATOPS (network, slow).")] = False,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 4 : pair/impair, éclipse secondaire, forme en V, centroïde, LEO-Vetter, TRICERATOPS."""
+    """Module 4: odd/even, secondary eclipse, V shape, centroid, LEO-Vetter, TRICERATOPS."""
 
     def fn(ctx: Ctx, con: Any, run: Any, cands: Any, u: str) -> None:
         tap, sch, stars = _stars(ctx, cands)
@@ -388,7 +379,7 @@ def characterize(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 6 : ajustement batman + emcee, rayon, densité, température, tests de cohérence."""
+    """Module 6: batman + emcee fit, radius, density, temperature, consistency tests."""
 
     def fn(ctx: Ctx, con: Any, run: Any, cands: Any, u: str) -> None:
         _, _, stars = _stars(ctx, cands)
@@ -405,7 +396,7 @@ def novelty(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 10 : recherche dans ExoFOP (TOI, CTOI), exoplanet.eu, Gaia DR4, SIMBAD, VSX, binaires TESS."""
+    """Module 10: search in ExoFOP (TOI, CTOI), exoplanet.eu, Gaia DR4, SIMBAD, VSX, TESS binaries."""
 
     def fn(ctx: Ctx, con: Any, run: Any, cands: Any, u: str) -> None:
         tap = ctx.tap()
@@ -418,12 +409,10 @@ def novelty(
 @handled
 def combine(
     campaign: CampaignOpt,
-    reference: Annotated[
-        str, typer.Option(help="Campagne de référence étiquetée.")
-    ] = "tess_reference",
+    reference: Annotated[str, typer.Option(help="Labelled reference campaign.")] = "tess_reference",
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Module 7 : apprend sur la référence (découpage par étoile), calibre, note la campagne."""
+    """Module 7: train on the reference (split by star), calibrate, score the campaign."""
     _stage(
         "combine",
         campaign,
@@ -439,7 +428,7 @@ def combine(
 @app.command()
 @handled
 def verdict(campaign: CampaignOpt, allow_dirty: AllowDirty = False) -> None:
-    """Statut final de chaque candidat selon la règle versionnée de thresholds.yaml."""
+    """Final status of each candidate according to the versioned rule in thresholds.yaml."""
     _stage(
         "verdict",
         campaign,
@@ -458,7 +447,7 @@ def agents(
     limit: LimitOpt = None,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Modules 8 et 9 : synthèse et contre-expertise par Claude (API payante ; textes vérifiés)."""
+    """Modules 8 and 9: summary and second opinion by Claude (paid API; texts verified)."""
     from exohunter.agents.llm import AgentError, make_client
 
     try:
@@ -479,7 +468,7 @@ def agents(
 
 @app.command()
 def mcp() -> None:
-    """Serveur MCP local (stdio), en lecture seule sur la base."""
+    """Local MCP server (stdio), read-only on the database."""
     ctx = Ctx.build(allow_dirty=True, need_version=False)
     from exohunter.agents.mcp_server import build_server
 
@@ -491,16 +480,14 @@ def mcp() -> None:
 def run(
     campaign: CampaignOpt,
     limit: LimitOpt = None,
-    reference: Annotated[
-        str | None, typer.Option(help="Campagne de référence pour le module 7.")
-    ] = None,
+    reference: Annotated[str | None, typer.Option(help="Reference campaign for module 7.")] = None,
     with_agents: Annotated[
-        bool, typer.Option("--agents", help="Lancer aussi les agents (payant).")
+        bool, typer.Option("--agents", help="Also run the agents (paid).")
     ] = False,
-    triceratops: Annotated[bool, typer.Option(help="Lancer TRICERATOPS.")] = False,
+    triceratops: Annotated[bool, typer.Option(help="Run TRICERATOPS.")] = False,
     allow_dirty: AllowDirty = False,
 ) -> None:
-    """Toutes les étapes dans l'ordre, chacune avec sa propre exécution."""
+    """All stages in order, each with its own run."""
     steps: list[tuple[str, Any]] = [
         (
             "ingest",
@@ -561,7 +548,7 @@ def run(
 @report_app.command("crossmatch")
 @handled
 def report_crossmatch(campaign: CampaignOpt) -> None:
-    """Écrit reports/crossmatch_<campagne>.html."""
+    """Write reports/crossmatch_<campaign>.html."""
     ctx = Ctx.build(allow_dirty=True, need_version=False)
     camp = load_campaign(campaign, ctx.root)
     out = ctx.root / ctx.settings.require_str("paths.reports") / f"crossmatch_{campaign}.html"
@@ -572,15 +559,15 @@ def report_crossmatch(campaign: CampaignOpt) -> None:
         con.close()
     c = data["counts"]
     typer.echo(
-        f"{out} : {data['total']} candidats — unique {c['unique']}, ambigu {c['ambiguous']}, "
-        f"absent {c['missing']}, non traité {c['not_run']}"
+        f"{out}: {data['total']} candidates — unique {c['unique']}, ambiguous {c['ambiguous']}, "
+        f"missing {c['missing']}, not run {c['not_run']}"
     )
 
 
 @report_app.command("site")
 @handled
 def report_site(campaign: CampaignOpt) -> None:
-    """Module 11 : site/index.html, dossiers par candidat, exports (catalog, ctoi_draft, note)."""
+    """Module 11: site/index.html, one dossier per candidate, exports (catalog, ctoi_draft, note)."""
     from exohunter.report.site import write_site
 
     ctx = Ctx.build(allow_dirty=True, need_version=False)
@@ -591,12 +578,12 @@ def report_site(campaign: CampaignOpt) -> None:
     finally:
         con.close()
     typer.echo(
-        f"site/index.html : {info['n']} candidats — "
+        f"site/index.html: {info['n']} candidates — "
         + ", ".join(f"{k} {v}" for k, v in sorted(info["counts"].items()))
     )
 
 
-validate_app = typer.Typer(help="Rapports de validation.", no_args_is_help=True)
+validate_app = typer.Typer(help="Validation reports.", no_args_is_help=True)
 app.add_typer(validate_app, name="validate")
 
 
@@ -604,10 +591,10 @@ app.add_typer(validate_app, name="validate")
 @handled
 def validate_injection(
     campaign: CampaignOpt,
-    n_stars: Annotated[int, typer.Option(help="Étoiles (courbes en cache) utilisées.")] = 10,
-    n_per_cell: Annotated[int, typer.Option(help="Injections par case.")] = 10,
+    n_stars: Annotated[int, typer.Option(help="Stars used (light curves in cache).")] = 10,
+    n_per_cell: Annotated[int, typer.Option(help="Injections per cell.")] = 10,
 ) -> None:
-    """Injection-récupération de transits dans de vraies courbes TESS (en cache)."""
+    """Injection-recovery of transits in real TESS light curves (in cache)."""
     from exohunter import validate
     from exohunter.vetting import Thresholds
 
@@ -630,7 +617,7 @@ def validate_injection(
     finally:
         con.close()
     if not stars:
-        raise ConfigError("Aucune courbe TESS en cache : lancer d'abord exohunter tess")
+        raise ConfigError("No TESS light curve in cache: run exohunter tess first")
     th = Thresholds(ctx.thresholds, "detect")
     periods, radii = [1.0, 3.0, 10.0, 30.0], [0.01, 0.02, 0.05, 0.1]
     cells = validate.injection_recovery(
@@ -643,18 +630,18 @@ def validate_injection(
     out = ctx.path("paths.reports") / f"injection_{campaign}.html"
     validate.render(
         out,
-        "Injection-récupération TESS",
+        "TESS injection-recovery",
         [
-            f"{len(stars)} étoiles réelles (courbes en cache), {n_per_cell} injections par case, recherche guidée à la période injectée."
+            f"{len(stars)} real stars (light curves in cache), {n_per_cell} injections per cell, guided search at the injected period."
         ],
         [
             {
-                "title": "Taux de récupération",
-                "headers": ["Période (j)", "Rp/R*", "Récupérés", "Taux"],
+                "title": "Recovery rate",
+                "headers": ["Period (d)", "Rp/R*", "Recovered", "Rate"],
                 "rows": rows,
             }
         ],
-        "voir runs",
+        "see runs",
     )
     typer.echo(f"{out}")
 
@@ -662,9 +649,9 @@ def validate_injection(
 @validate_app.command("gaia")
 @handled
 def validate_gaia(
-    n_trials: Annotated[int, typer.Option(help="Tirages par configuration.")] = 50,
+    n_trials: Annotated[int, typer.Option(help="Draws per configuration.")] = 50,
 ) -> None:
-    """Puissance et fausses alarmes des tests photocentre et vitesses radiales (simulations)."""
+    """Power and false alarms of the photocentre and radial-velocity tests (simulations)."""
     from dataclasses import replace
 
     import numpy as np
@@ -678,7 +665,7 @@ def validate_gaia(
     seed = th.i("seed")
     rng = np.random.default_rng(seed)
     base = validate.synthetic_astrometry(rng, 70, 0.5)
-    # Moins de permutations pour la simulation (indiqué dans le rapport).
+    # Fewer permutations for the simulation (stated in the report).
     th_fast.cfg = type(ctx.thresholds)(
         {
             **ctx.thresholds.as_dict(),
@@ -693,22 +680,22 @@ def validate_gaia(
         )
         tables.append(
             {
-                "title": f"Photocentre — P = {period:g} j, durée {duration * 24:.1f} h",
-                "note": "Échantillonnage synthétique (70 passages, 0,5 mas par passage, 200 permutations) : vraies époques DataLink non vérifiées.",
+                "title": f"Photocentre — P = {period:g} d, duration {duration * 24:.1f} h",
+                "note": "Synthetic sampling (70 scans, 0.5 mas per scan, 200 permutations): real DataLink epochs not checked.",
                 "headers": [
-                    "Déplacement pendant le transit (mas)",
-                    "Taux de « fail »",
-                    "Époques en transit",
+                    "Shift during transit (mas)",
+                    '"fail" rate',
+                    "Epochs in transit",
                 ],
                 "rows": [[f"{s:g}", f"{f:.0%}", n] for s, f, n in res],
             }
         )
-    for mc, label in [(0.3, "binaire (0,3 M☉)"), (0.001, "planète (≈ 1 MJ)")]:
+    for mc, label in [(0.3, "binary (0.3 M☉)"), (0.001, "planet (≈ 1 MJ)")]:
         res_rv = validate.rv_power([2, 4, 6, 10, 20], mc, 1.0, 3.0, 1.0, n_trials, th, seed)
         tables.append(
             {
-                "title": f"Vitesses radiales — compagnon {label}, P = 3 j, σ = 1 km/s",
-                "headers": ["Époques valides", "pass", "fail", "inconclusive", "not_applicable"],
+                "title": f"Radial velocities — {label} companion, P = 3 d, σ = 1 km/s",
+                "headers": ["Valid epochs", "pass", "fail", "inconclusive", "not_applicable"],
                 "rows": [
                     [
                         n,
@@ -724,13 +711,13 @@ def validate_gaia(
     out = ctx.path("paths.reports") / "gaia_power.html"
     validate.render(
         out,
-        "Puissance des tests Gaia (simulations)",
+        "Power of the Gaia tests (simulations)",
         [
-            "Fraction des tirages classés « fail » selon le signal injecté ; la ligne à 0 mas donne le taux de fausses alarmes.",
-            "Le test RV n'est applicable qu'au-delà de rv_min_valid_epochs époques valides (Blomme et al. 2026 : le plus souvent 2).",
+            'Fraction of draws classified "fail" depending on the injected signal; the 0 mas row gives the false-alarm rate.',
+            "The RV test is only applicable beyond rv_min_valid_epochs valid epochs (Blomme et al. 2026: most often 2).",
         ],
         tables,
-        "voir runs",
+        "see runs",
     )
     typer.echo(f"{out}")
 
@@ -738,7 +725,7 @@ def validate_gaia(
 @validate_app.command("calibration")
 @handled
 def validate_calibration(reference: Annotated[str, typer.Option()] = "tess_reference") -> None:
-    """Courbe de fiabilité et scores du modèle du module 7 (après exohunter combine)."""
+    """Reliability curve and scores of the module 7 model (after exohunter combine)."""
     import json
 
     from exohunter import validate
@@ -746,22 +733,22 @@ def validate_calibration(reference: Annotated[str, typer.Option()] = "tess_refer
     ctx = Ctx.build(allow_dirty=True, need_version=False)
     src = ctx.path("paths.reports") / f"calibration_{reference}.json"
     if not src.exists():
-        raise ConfigError(f"{src} absent : lancer d'abord exohunter combine")
+        raise ConfigError(f"{src} not found: run exohunter combine first")
     rep = json.loads(src.read_text())
     out = src.with_suffix(".html")
     validate.render(
         out,
-        f"Calibration — modèle {rep['model_version']}",
+        f"Calibration — model {rep['model_version']}",
         [
-            f"Apprentissage {rep['n_train']}, calibration {rep['n_calibration']}, test {rep['n_test']} candidats ; "
-            f"étoiles disjointes entre les trois : {'oui' if rep['groups_disjoint'] else 'NON'}.",
-            f"Score de Brier {rep['brier']:.3f} ; AUC {rep['auc'] if rep['auc'] is None else round(rep['auc'], 3)} ; "
-            f"largeur moyenne de l'intervalle de Venn-Abers {rep['interval_width_mean']:.3f}.",
+            f"Training {rep['n_train']}, calibration {rep['n_calibration']}, test {rep['n_test']} candidates; "
+            f"stars disjoint across the three: {'yes' if rep['groups_disjoint'] else 'NO'}.",
+            f"Brier score {rep['brier']:.3f}; AUC {rep['auc'] if rep['auc'] is None else round(rep['auc'], 3)}; "
+            f"mean width of the Venn-Abers interval {rep['interval_width_mean']:.3f}.",
         ],
         [
             {
-                "title": "Fiabilité (échantillon de test)",
-                "headers": ["p prédite (moyenne)", "fraction de planètes", "candidats"],
+                "title": "Reliability (test sample)",
+                "headers": ["predicted p (mean)", "fraction of planets", "candidates"],
                 "rows": [
                     [f"{b['p_mean']:.2f}", f"{b['frac_pos']:.2f}", int(b["n"])]
                     for b in rep["reliability"]

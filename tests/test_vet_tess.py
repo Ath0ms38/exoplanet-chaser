@@ -29,7 +29,7 @@ def test_odd_even() -> None:
 
 
 def test_odd_even_ignores_depth_changes_between_sectors() -> None:
-    """Cas TOI-5330 : profondeur différente d'un secteur à l'autre, pas entre pairs et impairs."""
+    """TOI-5330 case: depth differs from one sector to another, not between even and odd."""
     th = thresholds("vet_tess")
     rng = np.random.default_rng(5)
 
@@ -38,7 +38,7 @@ def test_odd_even_ignores_depth_changes_between_sectors() -> None:
         f = 1 - depth * (np.abs(t - T0 - np.round((t - T0) / P) * P) < DUR / 2)
         return t, f + rng.normal(0, 3e-4, len(t))
 
-    # Secteur 1 (profondeur 0,8 %) : surtout des impairs ; secteur 2 (1,2 %) : surtout des pairs.
+    # Sector 1 (depth 0.8%): mostly odd; sector 2 (1.2%): mostly even.
     t1, f1 = sector([1, 3, 5, 7, 9, 2], 0.008)
     t2, f2 = sector([40, 42, 44, 46, 48, 41], 0.012)
     t, f = np.concatenate([t1, t2]), np.concatenate([f1, f2])
@@ -47,7 +47,7 @@ def test_odd_even_ignores_depth_changes_between_sectors() -> None:
     within = photometric.odd_even(t, f, P, T0, DUR, th, sec)
     assert within.verdict == "pass", within.values
     assert next(v.value for v in within.values if v.name == "n_sectors") == 2
-    # Une vraie binaire (impairs plus profonds dans chaque secteur) reste détectée.
+    # A real binary (odd transits deeper in each sector) is still detected.
     t3, f3 = sector([1, 3, 5, 7, 9, 2, 4, 6, 8], 0.0)
     ep = np.round((t3 - T0) / P).astype(int)
     f3 -= np.where(ep % 2 == 1, 0.012, 0.006) * (np.abs(t3 - T0 - ep * P) < DUR / 2)
@@ -64,8 +64,8 @@ def test_secondary_eclipse() -> None:
 
 
 def test_secondary_eclipse_at_any_phase() -> None:
-    """Orbite excentrique : éclipse secondaire à la phase 0,73 (cas réel TOI-1635.01 : 0,75),
-    invisible pour le test à la phase 0,5, vue par la recherche à toutes les phases."""
+    """Eccentric orbit: secondary eclipse at phase 0.73 (real case TOI-1635.01: 0.75),
+    invisible to the test at phase 0.5, seen by the search at all phases."""
     th = thresholds("vet_tess")
     t, f = _flat()
     sec = lcmod.in_transit(t, P, T0 + 0.73 * P, 0.6 * DUR)
@@ -74,15 +74,15 @@ def test_secondary_eclipse_at_any_phase() -> None:
     res = photometric.secondary_eclipse(t, f2, P, T0, DUR, th)
     vals = {v.name: v.value for v in res.values}
     assert res.verdict == "fail"
-    assert vals["sigma"] < th.f("secondary_max_sigma")  # rien à la phase 0,5
+    assert vals["sigma"] < th.f("secondary_max_sigma")  # nothing at phase 0.5
     assert vals["scan_phase"] == pytest.approx(0.73, abs=0.01)
     assert vals["scan_depth"] == pytest.approx(0.003, rel=0.3)
     assert photometric.secondary_eclipse(t, f, P, T0, DUR, th).verdict == "pass"
 
 
 def test_secondary_scan_ignores_single_dip() -> None:
-    """Un creux isolé (une seule orbite : transit d'une autre planète, défaut) n'est pas une
-    éclipse secondaire : la médiane par orbite l'écarte."""
+    """An isolated dip (a single orbit: transit of another planet, defect) is not a
+    secondary eclipse: the per-orbit median rejects it."""
     th = thresholds("vet_tess")
     t, f = _flat()
     one = np.abs(t - (T0 + 4 * P + 0.4 * P)) < DUR / 2
@@ -138,11 +138,11 @@ def test_tess_mag_relation() -> None:
 
 
 class FakeTarget:
-    """Imite l'objet `target` de TRICERATOPS (tableau `stars`, `pix_coords`, `add_star`)."""
+    """Mimic TRICERATOPS' `target` object (`stars` table, `pix_coords`, `add_star`)."""
 
     def __init__(self, ID: int, sectors: np.ndarray) -> None:
         ra0, dec0 = 150.0, 20.0
-        offsets = [(0, 0), (30, 0), (0, 40), (-25, -25)]  # secondes d'arc
+        offsets = [(0, 0), (30, 0), (0, 40), (-25, -25)]  # arcseconds
         self.stars = pd.DataFrame(
             {
                 "ID": [str(ID), "a", "b", "c"],
@@ -151,7 +151,7 @@ class FakeTarget:
                 "dec": [dec0 + dy / 3600 for _, dy in offsets],
             }
         )
-        # 1 pixel = 21″, colonne = −RA (est à gauche), ligne = +Dec.
+        # 1 pixel = 21″, column = −RA (east on the left), row = +Dec.
         self.pix_coords = [np.array([[50 - dx / 21, 60 + dy / 21] for dx, dy in offsets])]
         self.calls: list[str] = []
         self.FPP, self.NFPP = 0.004, 0.0001
@@ -203,17 +203,17 @@ def test_triceratops_wrapper_places_dr4_neighbour() -> None:
     assert res.verdict == "pass"
     tgt = holder["t"]
     assert tgt.calls == ["depths", "probs"]
-    # Pose des FFI (30 min) transmise : sinon TRICERATOPS suppose 2 min.
+    # FFI exposure time (30 min) passed on: otherwise TRICERATOPS assumes 2 min.
     assert tgt.probs_kw["exptime"] == pytest.approx(30.0 / 1440.0)
     assert tgt.probs_kw["parallel"] is True and tgt.probs_kw["nsamples"] == 20
     assert len(tgt.stars) == 5 and tgt.stars["ID"].iloc[-1] == "DR4-7"
-    # 42″ à l'est → 2 pixels vers les colonnes décroissantes.
+    # 42″ east → 2 pixels toward decreasing columns.
     assert tgt.pix_coords[0][-1] == pytest.approx([48.0, 60.0], abs=1e-6)
 
 
 def test_triceratops_failure_is_inconclusive() -> None:
     def broken(**kw: object) -> SimpleNamespace:
-        raise RuntimeError("TIC indisponible")
+        raise RuntimeError("TIC unavailable")
 
     res = triceratops_dr4.run(
         1,
@@ -230,17 +230,19 @@ def test_triceratops_failure_is_inconclusive() -> None:
         thresholds("vet_tess"),
         factory=broken,
     )
-    assert res.verdict == "inconclusive" and "TIC indisponible" in res.notes
+    assert res.verdict == "inconclusive" and "TIC unavailable" in res.notes
 
 
 def test_centroid_shift_toward_brighter_neighbour_is_inconclusive() -> None:
-    """Cas réel TOI-5330 : décalage de 13″ vers le sud-ouest, voisine G = 9,6 (ΔG = −3,25) à 45″."""
+    """Real case TOI-5330: 13″ offset toward the south-west, neighbour G = 9.6 (ΔG = −3.25) at 45″."""
     th = thresholds("vet_tess")
     off = np.array([-9.0, -9.3])
     sw = (-31.1, -32.9, -3.25)
     assert centroid.toward_bright(off, [sw], th) == sw
-    assert centroid.toward_bright(off, [(-4.0, 8.6, 5.58)], th) is None  # faible et au nord-ouest
-    assert centroid.toward_bright(off, [(31.1, 32.9, -3.25)], th) is None  # direction opposée
+    assert (
+        centroid.toward_bright(off, [(-4.0, 8.6, 5.58)], th) is None
+    )  # faint and to the north-west
+    assert centroid.toward_bright(off, [(31.1, 32.9, -3.25)], th) is None  # opposite direction
     pf = pixelfile(P, T0, DUR, 0.01, source_dx=3)
     plain = centroid.centroid_offset([pf], [(150.0, 20.0)], P, T0, DUR, th)
     east = next(v.value for v in plain.values if v.name == "offset_east")
@@ -249,11 +251,11 @@ def test_centroid_shift_toward_brighter_neighbour_is_inconclusive() -> None:
         [pf], [(150.0, 20.0)], P, T0, DUR, th, [(2 * east, 2 * north, -1.0)]
     )
     assert plain.verdict == "fail" and flagged.verdict == "inconclusive"
-    assert "voisine plus brillante" in flagged.notes
+    assert "brighter neighbour" in flagged.notes
 
 
 def _neighbour_offset(pf: object) -> tuple[float, float, float]:
-    """Voisine de l'imagette simulée (pixel 8, 5), en (est, nord) secondes d'arc, ΔG ≈ +1."""
+    """Neighbour in the simulated cutout (pixel 8, 5), in (east, north) arcseconds, ΔG ≈ +1."""
     from astropy.coordinates import SkyCoord
 
     w = pf.wcs.pixel_to_world(8, 5)  # type: ignore[attr-defined]
@@ -271,7 +273,7 @@ def test_psf_source_test_finds_the_varying_star() -> None:
     on_neighbour = centroid.source_test([pf], [(150.0, 20.0)], P, T0, DUR, 0.01, th, [nb])
     values = {v.name: v.value for v in on_neighbour.values}
     assert on_neighbour.verdict == "fail" and values["best_is_target"] == 0.0
-    assert "voisine" in on_neighbour.notes
+    assert "neighbour" in on_neighbour.notes
 
 
 def test_psf_source_test_without_signal_is_inconclusive() -> None:

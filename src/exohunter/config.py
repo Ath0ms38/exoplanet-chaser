@@ -1,7 +1,7 @@
-"""Lecture des fichiers YAML de configuration.
+"""Reading the YAML configuration files.
 
-Une valeur `null` signifie « À VÉRIFIER » : la lire avec `require*` lève
-`UnverifiedValueError` au lieu de deviner (règle 2 de la spécification).
+A `null` value means "TO VERIFY": reading it with `require*` raises
+`UnverifiedValueError` instead of guessing (rule 2 of the specification).
 """
 
 from __future__ import annotations
@@ -15,18 +15,18 @@ import yaml
 
 
 class ConfigError(Exception):
-    """Configuration invalide ou incomplète."""
+    """Invalid or incomplete configuration."""
 
 
 class UnverifiedValueError(ConfigError):
-    """Valeur requise encore marquée « À VÉRIFIER » (null) dans la configuration."""
+    """Required value still marked "TO VERIFY" (null) in the configuration."""
 
 
 _MISSING = object()
 
 
 class Config:
-    """Vue en lecture seule sur un dictionnaire YAML, avec accès par chemin pointé."""
+    """Read-only view of a YAML dictionary, with dotted-path access."""
 
     def __init__(self, data: dict[str, Any], source: str) -> None:
         self._data = data
@@ -37,7 +37,7 @@ class Config:
         with path.open(encoding="utf-8") as fh:
             data = yaml.safe_load(fh) or {}
         if not isinstance(data, dict):
-            raise ConfigError(f"{path} : la racine doit être un dictionnaire")
+            raise ConfigError(f"{path}: the root must be a dictionary")
         return cls(data, str(path))
 
     def _lookup(self, dotted: str) -> Any:
@@ -55,30 +55,30 @@ class Config:
     def require(self, dotted: str) -> Any:
         value = self._lookup(dotted)
         if value is _MISSING:
-            raise ConfigError(f"{self.source} : clé absente « {dotted} »")
+            raise ConfigError(f'{self.source}: missing key "{dotted}"')
         if value is None:
             raise UnverifiedValueError(
-                f"{self.source} : « {dotted} » vaut null (À VÉRIFIER). Confirmez la valeur "
-                "sur le schéma réel (exohunter schema, docs/gaia_dr4_schema.md) avant de continuer."
+                f'{self.source}: "{dotted}" is null (TO VERIFY). Confirm the value '
+                "against the real schema (exohunter schema, docs/gaia_dr4_schema.md) before continuing."
             )
         return value
 
     def require_str(self, dotted: str) -> str:
         value = self.require(dotted)
         if not isinstance(value, str):
-            raise ConfigError(f"{self.source} : « {dotted} » doit être une chaîne")
+            raise ConfigError(f'{self.source}: "{dotted}" must be a string')
         return value
 
     def require_float(self, dotted: str) -> float:
         value = self.require(dotted)
         if isinstance(value, bool) or not isinstance(value, int | float):
-            raise ConfigError(f"{self.source} : « {dotted} » doit être un nombre")
+            raise ConfigError(f'{self.source}: "{dotted}" must be a number')
         return float(value)
 
     def require_int(self, dotted: str) -> int:
         value = self.require(dotted)
         if isinstance(value, bool) or not isinstance(value, int):
-            raise ConfigError(f"{self.source} : « {dotted} » doit être un entier")
+            raise ConfigError(f'{self.source}: "{dotted}" must be an integer')
         return value
 
     def as_dict(self) -> dict[str, Any]:
@@ -90,7 +90,7 @@ class Config:
 
 
 def project_root() -> Path:
-    """Racine du dépôt : premier parent contenant pyproject.toml, sinon le dossier courant."""
+    """Repository root: first parent containing pyproject.toml, otherwise the current folder."""
     here = Path.cwd().resolve()
     for candidate in (here, *here.parents):
         if (candidate / "pyproject.toml").exists() and (candidate / "configs").is_dir():
@@ -112,10 +112,10 @@ def load_campaign(name: str, root: Path | None = None) -> Config:
     root = root or project_root()
     path = root / "configs" / "campaigns" / f"{name}.yaml"
     if not path.exists():
-        raise ConfigError(f"Campagne inconnue : {name} ({path} absent)")
+        raise ConfigError(f"Unknown campaign: {name} ({path} not found)")
     cfg = Config.load(path)
     if cfg.require_str("name") != name:
-        raise ConfigError(f"{path} : le champ name ne correspond pas au nom du fichier")
+        raise ConfigError(f"{path}: the name field does not match the file name")
     return cfg
 
 

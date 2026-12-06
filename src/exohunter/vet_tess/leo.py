@@ -1,7 +1,7 @@
-"""Enveloppe facultative de LEO-Vetter (Kunimoto et al. 2025, AJ 170, 280 ; licence GPL-3.0).
+"""Optional wrapper around LEO-Vetter (Kunimoto et al. 2025, AJ 170, 280; GPL-3.0 licence).
 
-Paquet installé seulement avec l'extra `vetting`. Sans lui, le test vaut not_applicable.
-Seuls les tests sur le flux sont utilisés (les tests pixels demandent transit-diffImage).
+The package is installed only with the `vetting` extra. Without it, the test is not_applicable.
+Only the flux-based tests are used (the pixel tests need transit-diffImage).
 """
 
 from __future__ import annotations
@@ -47,13 +47,13 @@ def run(
     star: dict[str, float] | None,
 ) -> list[TestResult]:
     if not available():
-        reason = "LEO-Vetter non installé (uv sync --extra vetting)"
+        reason = "LEO-Vetter not installed (uv sync --extra vetting)"
         return [
             not_applicable(MODULE, "leo_false_alarm", reason),
             not_applicable(MODULE, "leo_false_positive", reason),
         ]
     if star is None or any(not np.isfinite(v) for v in star.values()):
-        reason = "paramètres stellaires incomplets"
+        reason = "incomplete stellar parameters"
         return [
             inconclusive(MODULE, "leo_false_alarm", reason),
             inconclusive(MODULE, "leo_false_positive", reason),

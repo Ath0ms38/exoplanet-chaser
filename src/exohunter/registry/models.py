@@ -1,4 +1,4 @@
-"""Objets du registre (module 2)."""
+"""Registry objects (module 2)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from dataclasses import dataclass
 class Star:
     star_id: str
     gaia_dr4_id: int
-    ra: float  # degrés, J2017.5
+    ra: float  # degrees, J2017.5
     dec: float
-    pmra: float | None  # mas/an, inclut cos(dec)
+    pmra: float | None  # mas/yr, includes cos(dec)
     pmdec: float | None
     parallax: float | None
     phot_g_mean_mag: float | None
@@ -19,10 +19,10 @@ class Star:
 
 @dataclass(frozen=True)
 class Ephemeris:
-    period: float | None  # jours
+    period: float | None  # days
     t0: float | None  # BJD_TDB
     depth: float | None
-    duration: float | None  # jours
+    duration: float | None  # days
 
 
 @dataclass(frozen=True)

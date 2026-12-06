@@ -1,4 +1,4 @@
-# Données téléchargées et résultats bruts (régénérables) ; seule la liste de référence est publiée.
+# Downloaded data and raw results (regenerable); only the reference list is published.
 data/*
 !data/reference/
 site/
@@ -8,5 +8,5 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
-# Populations stellaires simulées (TRILEGAL) écrites par TRICERATOPS dans le dossier courant
+# Simulated stellar populations (TRILEGAL) written by TRICERATOPS in the current folder
 *_gaia_background.csv

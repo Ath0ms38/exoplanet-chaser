@@ -1,8 +1,8 @@
-"""Module 10 : le candidat est-il déjà connu ?
+"""Module 10: is the candidate already known?
 
-Catalogues interrogés (réponses brutes en cache) : TOI et CTOI d'ExoFOP,
+Catalogues queried (raw answers cached): ExoFOP TOI and CTOI,
 exoplanet.eu (TAP), Gaia DR4 (gaia_exoplanet_candidates.known_system), SIMBAD, VSX,
-catalogue des binaires à éclipses TESS. Les fonctions de correspondance sont pures.
+the TESS eclipsing-binary catalogue. The matching functions are pure.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ INFO_ONLY = {"simbad"}
 class Target:
     cand_id: str
     tic_id: int | None
-    ra: float  # J2000 (époque des catalogues)
+    ra: float  # J2000 (catalogue epoch)
     dec: float
     period: float | None
 
@@ -81,7 +81,7 @@ def match_table(
     period_cols: Sequence[str] = (),
     extra_cols: Sequence[str] = (),
 ) -> list[Hit]:
-    """Correspondances par identifiant TIC (si possible) ou par position, avec contrôle de période."""
+    """Matches by TIC identifier (if possible) or by position, with a period check."""
     id_c = _col(table, *id_cols)
     tic_c = _col(table, *tic_cols) if tic_cols else None
     ra_c, dec_c = _col(table, *ra_cols), _col(table, *dec_cols)
@@ -105,18 +105,18 @@ def match_table(
         status = "period_match" if period_compatible(per, target.period, period_tol) else "match"
         detail = "; ".join(f"{c}={row[c]}" for c in extra)
         if per is not None:
-            detail = f"P={per:.6g} j" + (f"; {detail}" if detail else "")
+            detail = f"P={per:.6g} d" + (f"; {detail}" if detail else "")
         hits.append(Hit(catalog, str(row[id_c]) if id_c else None, sep, status, detail))
     return hits or [Hit(catalog, None, None, "no_match")]
 
 
 def summarise(hits: Sequence[Hit]) -> str:
-    """Statut de nouveauté : connu, deja_signale, variable_connue, nouveau (ou incomplet)."""
-    # Seules les vraies correspondances comptent (ni « error » ni « info », cf. SIMBAD).
+    """Novelty status: connu, deja_signale, variable_connue, nouveau (or incomplete)."""
+    # Only real matches count (neither "error" nor "info", cf. SIMBAD).
     by = {h.catalog: h for h in hits if h.status in MATCHED}
-    # SIMBAD n'est qu'informatif : sa panne ne rend pas le résultat incomplet.
+    # SIMBAD is informative only: its outage does not make the result incomplete.
     incomplete = any(h.status == "error" and h.catalog not in INFO_ONLY for h in hits)
-    # VSX type EP = étoile hôte d'une exoplanète en transit connue.
+    # VSX type EP = host star of a known transiting exoplanet.
     vsx_planet = any(
         h.catalog == "vsx" and h.status in MATCHED and "Type=EP" in h.detail for h in hits
     )
@@ -129,7 +129,7 @@ def summarise(hits: Sequence[Hit]) -> str:
     return "nouveau_incomplet" if incomplete else "nouveau"
 
 
-# --------------------------------------------------------------------------- accès aux catalogues
+# --------------------------------------------------------------------------- catalogue access
 
 
 class NoveltyClient:
@@ -158,9 +158,7 @@ class NoveltyClient:
                 follow_redirects=True,
             )
             if r.status_code == 403 and "cloudflare" in r.text.lower():
-                raise RuntimeError(
-                    f"{source} refuse les accès automatiques (page Cloudflare, HTTP 403)"
-                )
+                raise RuntimeError(f"{source} refuses automated access (Cloudflare page, HTTP 403)")
             r.raise_for_status()
             return r.content
 
@@ -178,8 +176,8 @@ class NoveltyClient:
     def exoplanet_eu_cone(
         self, ra: float, dec: float, radius_arcsec: float
     ) -> tuple[Table, CachedFile]:
-        """Encyclopédie des planètes extrasolaires (exoplanet.eu), service TAP de l'Observatoire de
-        Paris. Remplace la NASA Exoplanet Archive, qui refuse les clients automatiques."""
+        """Extrasolar Planets Encyclopaedia (exoplanet.eu), TAP service of the Paris
+        Observatory. Replaces the NASA Exoplanet Archive, which refuses automated clients."""
         adql = (
             "SELECT target_name, star_name, ra, dec, period, detection_type, publication_status "
             f"FROM {self.s.require_str('novelty.exoplanet_eu_table')} WHERE 1 = CONTAINS("
@@ -255,20 +253,22 @@ class NoveltyClient:
             from astropy.coordinates import SkyCoord
             from astroquery.simbad import Simbad
 
-            # Miroirs essayés dans l'ordre (le CDS était en panne le 6 décembre 2026 ;
-            # simbad.idia.ac.za répondait).
+            # Mirrors tried in order (the CDS was down on 6 December 2026;
+            # simbad.idia.ac.za was answering).
             servers = self.s.get("novelty.simbad_servers", None) or [None]
             last: Exception | None = None
             for server in servers:
                 s = Simbad()
                 if server:
                     s.server = str(server)
-                s.add_votable_fields("otype")
                 try:
+                    # add_votable_fields already queries the server: keep it inside the try,
+                    # otherwise an outage of the first server prevents trying the mirrors.
+                    s.add_votable_fields("otype")
                     return s.query_region(
                         SkyCoord(ra * u.deg, dec * u.deg), radius=radius_arcsec * u.arcsec
                     )
-                except Exception as exc:  # serveur indisponible : miroir suivant
+                except Exception as exc:  # server unavailable: next mirror
                     last = exc
             assert last is not None
             raise last
@@ -281,7 +281,7 @@ class NoveltyClient:
 
 def _need(table: Table | None, err: str | None) -> Table:
     if table is None:
-        raise RuntimeError(err or "catalogue indisponible")
+        raise RuntimeError(err or "catalogue unavailable")
     return table
 
 
@@ -293,7 +293,7 @@ def check(
     gaia_known_system: str | None,
     errors: Mapping[str, str | None] | None = None,
 ) -> list[Hit]:
-    """`toi`/`ctoi` à None (avec message dans `errors`) : catalogue injoignable → statut error."""
+    """`toi`/`ctoi` set to None (with a message in `errors`): catalogue unreachable → error status."""
     errors = errors or {}
     s = client.s
     radius = s.require_float("novelty.match_radius_arcsec")
@@ -303,7 +303,7 @@ def check(
     def guarded(name: str, fn: Callable[[], list[Hit]]) -> None:
         try:
             hits.extend(fn())
-        except Exception as exc:  # un catalogue en panne ne doit pas bloquer les autres
+        except Exception as exc:  # a catalogue that is down must not block the others
             hits.append(Hit(name, None, None, "error", str(exc)[:200]))
 
     guarded(
@@ -399,7 +399,7 @@ def check(
             period_cols=["Per", "Period"],
         ),
     )
-    # SIMBAD : on ne garde que l'objet lui-même (pas une détection de nouveauté).
+    # SIMBAD: we only keep the object itself (not a novelty detection).
     return [
         h
         if h.catalog != "simbad"
@@ -415,7 +415,7 @@ def check(
 
 
 def known_systems(table: Table) -> dict[int, str]:
-    """source_id → known_system (chaîne vide = inconnu, cf. vérification du 2026-12-05)."""
+    """source_id → known_system (empty string = unknown, cf. check of 2026-12-05)."""
     out: dict[int, str] = {}
     for row in table:
         ks = row["known_system"]

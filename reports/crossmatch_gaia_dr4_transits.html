@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Croisement Gaia DR4 ↔ TIC — gaia_dr4_transits</title>
+<title>Gaia DR4 ↔ TIC crossmatch — gaia_dr4_transits</title>
 <style>
   :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; --chip:#f3f3f5; }
   @media (prefers-color-scheme: dark) {
@@ -26,26 +26,26 @@
 </style>
 </head>
 <body>
-<h1>Croisement Gaia DR4 ↔ TIC</h1>
-<div class="muted">Campagne <code>gaia_dr4_transits</code> · généré le 2026-12-05 20:38 UTC</div>
+<h1>Gaia DR4 ↔ TIC crossmatch</h1>
+<div class="muted">Campaign <code>gaia_dr4_transits</code> · generated on 2026-12-06 22:28 UTC</div>
 
 <div class="tiles">
-  <div class="tile"><span class="muted">Candidats</span><b>10</b></div>
+  <div class="tile"><span class="muted">Candidates</span><b>10</b></div>
   <div class="tile"><span class="muted unique">Unique</span><b>10</b></div>
-  <div class="tile"><span class="muted ambiguous">Ambigu</span><b>0</b></div>
-  <div class="tile"><span class="muted missing">Absent</span><b>0</b></div>
-  <div class="tile"><span class="muted not_run">Non traité</span><b>0</b></div>
+  <div class="tile"><span class="muted ambiguous">Ambiguous</span><b>0</b></div>
+  <div class="tile"><span class="muted missing">Missing</span><b>0</b></div>
+  <div class="tile"><span class="muted not_run">Not run</span><b>0</b></div>
 </div>
 
 
 
 <div class="gate fail">
-  <b>Porte de la phase 0 :</b> 10 / 10 candidats ont un statut explicite (1007 attendus) —
-  critère non rempli.
+  <b>Phase 0 gate:</b> 10 / 10 candidates have an explicit status (1007 expected) —
+  criterion not met.
 </div>
 
 <p>
-  Filtrer :
+  Filter:
   
   <label><input type="checkbox" class="filter" value="unique" checked> unique</label>
   
@@ -59,7 +59,7 @@
 
 <table>
   <thead>
-    <tr><th>Candidat</th><th>Gaia DR4</th><th>G</th><th>Statut</th><th>TIC</th><th>Voie</th><th>Séparation (″)</th><th>ΔG</th><th>Exécution</th></tr>
+    <tr><th>Candidate</th><th>Gaia DR4</th><th>G</th><th>Status</th><th>TIC</th><th>Route</th><th>Separation (″)</th><th>ΔG</th><th>Run</th></tr>
   </thead>
   <tbody>
   
@@ -112,10 +112,10 @@
         <td rowspan="1"><span class="flag unique">unique</span></td>
         
         <td>238329483</td>
-        <td>position</td>
+        <td>id</td>
         <td>0.00</td>
         <td>+0.00</td>
-        <td rowspan="1" class="muted">R-20261205T203812-9f7233</td>
+        <td rowspan="1" class="muted">R-20261206T184408-a1d728</td>
       </tr>
       
     

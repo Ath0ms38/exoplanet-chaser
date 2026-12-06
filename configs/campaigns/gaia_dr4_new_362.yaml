@@ -1,21 +1,21 @@
 name: gaia_dr4_new_362
-description: Nouveaux candidats de transit Gaia DR4 (Binnenfeld et al. 2026), population P1.
+description: New Gaia DR4 transit candidates (Binnenfeld et al. 2026), population P1.
 source_ref: "Binnenfeld et al. 2026, A&A, doi:10.1051/0004-6361/202662746 ; gaiadr4.vari_planetary_transit"
 expected_count: 362
 query:
   table: gaiadr4.vari_planetary_transit
   id_column: source_id
-  # La liste des 362 ne se déduit pas des seules colonnes de l'archive (vérifié le 2026-12-05).
-  # Reconstituée le 2026-12-06 depuis la source LaTeX de l'article (data/raw/arxiv/2612.03385/) :
-  # vari_planetary_transit (1 007) − tab:master_df_summary (791, dont 559 dans la table)
-  # − tab:false_positives (86) = 362 ; tous les comptes intermédiaires de l'article sont retrouvés
-  # (script : studies/make_list_362.py).
+  # The list of 362 cannot be derived from the archive's columns alone (checked on 2026-12-05).
+  # Rebuilt on 2026-12-06 from the paper's LaTeX source (data/raw/arxiv/2612.03385/):
+  # vari_planetary_transit (1,007) − tab:master_df_summary (791, of which 559 in the table)
+  # − tab:false_positives (86) = 362; all the paper's intermediate counts are reproduced
+  # (script: studies/make_list_362.py).
   id_list: data/reference/gaia_dr4_new_362.csv
   where: null
   require_where: true
-  columns:              # confirmés sur le schéma DR4 le 2026-12-05
+  columns:              # confirmed on the DR4 schema on 2026-12-05
     period: transit_period            # d
-    t0: transit_reference_time        # BJD(TCB) − 2455197.5, converti en BJD_TDB à l'ingestion
+    t0: transit_reference_time        # BJD(TCB) − 2455197.5, converted to BJD_TDB at ingestion
     depth: transit_depth              # mmag
     duration: transit_duration        # d
-  depth_unit: mmag      # unité de la colonne depth (transit_depth : mmag, confirmé sur le schéma)
+  depth_unit: mmag      # unit of the depth column (transit_depth: mmag, confirmed on the schema)

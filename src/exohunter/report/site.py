@@ -1,7 +1,7 @@
-"""Module 11 : dossiers par candidat, tableau de bord et exports (fichiers statiques, sans serveur).
+"""Module 11: per-candidate dossiers, dashboard and exports (static files, no server).
 
-Toutes les valeurs affichées viennent de la base ; les textes d'agents ne sont montrés que
-s'ils ont passé le vérificateur de chiffres, et leurs marqueurs sont remplacés par le code.
+All displayed values come from the database; agent texts are only shown
+if they passed the number checker, and their markers are replaced by the code.
 """
 
 from __future__ import annotations
@@ -20,13 +20,33 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from exohunter.agents import verifier
 
 MODULE_NAMES = {
-    "ingest": "Données",
-    "detect": "Détection dans TESS (module 3)",
-    "vet_tess": "Tests TESS (module 4)",
-    "vet_gaia": "Tests Gaia DR4 (module 5)",
-    "characterize": "Caractérisation (module 6)",
+    "ingest": "Data",
+    "detect": "Detection in TESS (module 3)",
+    "vet_tess": "TESS tests (module 4)",
+    "vet_gaia": "Gaia DR4 tests (module 5)",
+    "characterize": "Characterization (module 6)",
     "phase0": "Phase 0",
 }
+# Display labels for the status codes stored in the database (the codes themselves stay as they are).
+STATUS_LABELS = {
+    "candidat_robuste": "robust candidate",
+    "faux_positif_probable": "probable false positive",
+    "a_suivre": "to follow up",
+    "non_detecte_tess": "not detected in TESS",
+    "non_calcule": "not computed",
+    "nouveau": "new",
+    "nouveau_incomplet": "new (incomplete check)",
+    "deja_signale": "already reported",
+    "variable_connue": "known variable",
+    "connu": "known",
+}
+
+
+def label(code: str | None) -> str:
+    """English label of a status or novelty code (unknown codes are shown as they are)."""
+    return "—" if not code else STATUS_LABELS.get(code, code)
+
+
 MODULE_ORDER = ["ingest", "detect", "vet_tess", "vet_gaia", "characterize", "phase0"]
 KEY_TESTS = [
     "guided_search",
@@ -60,7 +80,7 @@ def _env() -> Environment:
         loader=PackageLoader("exohunter.report", "templates"),
         autoescape=select_autoescape(["html", "j2"]),
     )
-    env.globals.update(fmt=fmt, fmt_value=fmt_value, module_names=MODULE_NAMES)
+    env.globals.update(fmt=fmt, fmt_value=fmt_value, module_names=MODULE_NAMES, label=label)
     return env
 
 
@@ -131,8 +151,8 @@ def figure_specs(
     root: Path, modules: list[tuple[str, list[dict[str, Any]]]]
 ) -> list[dict[str, Any]]:
     titles = {
-        "tess_fold": "Courbe TESS repliée (détendancée)",
-        "gaia_fold": "Photométrie G de Gaia repliée",
+        "tess_fold": "Folded TESS light curve (detrended)",
+        "gaia_fold": "Folded Gaia G photometry",
     }
     out = []
     for _, tests in modules:
@@ -149,7 +169,7 @@ def figure_specs(
                     "y": d["y"],
                     "mode": "markers",
                     "type": "scattergl",
-                    "name": "mesures",
+                    "name": "measurements",
                     "marker": {"size": 3, "opacity": 0.35},
                 },
                 {
@@ -157,12 +177,12 @@ def figure_specs(
                     "y": d["by"],
                     "mode": "lines+markers",
                     "type": "scatter",
-                    "name": "médiane par classe",
+                    "name": "median per bin",
                 },
             ]
             layout = {
-                "xaxis": {"title": "heures depuis le milieu du transit"},
-                "yaxis": {"title": "flux relatif"},
+                "xaxis": {"title": "hours since mid-transit"},
+                "yaxis": {"title": "relative flux"},
                 "margin": {"t": 20, "r": 10},
                 "paper_bgcolor": "rgba(0,0,0,0)",
                 "plot_bgcolor": "rgba(0,0,0,0)",
@@ -291,7 +311,7 @@ def write_exports(
     robust = [r for r in rows if r["status"] == "candidat_robuste" and r["novelty"] == "nouveau"]
     with (out / "ctoi_draft.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
-        # Format de dépôt ExoFOP CTOI : À VÉRIFIER sur le modèle officiel avant tout envoi manuel.
+        # ExoFOP CTOI submission format: TO VERIFY against the official template before any manual submission.
         w.writerow(
             [
                 "tic_id",
@@ -333,29 +353,29 @@ def write_exports(
                     dur * 24 if dur is not None else None,
                     r["rp"],
                     cid,
-                    "exohunter Gaia DR4 x TESS; brouillon non soumis",
+                    "exohunter Gaia DR4 x TESS; draft, not submitted",
                 ]
             )
     counts: dict[str, int] = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     lines = [
-        "# Brouillon de note de recherche — exohunter",
+        "# Draft research note — exohunter",
         "",
-        "> BROUILLON à relire par une personne. Aucune soumission automatique (ExoFOP, arXiv, Zenodo).",
-        "> Tous les chiffres ci-dessous sont lus dans la base par le code ; aucun n'est rédigé par un modèle de langage.",
+        "> DRAFT to be reviewed by a person. No automatic submission (ExoFOP, arXiv, Zenodo).",
+        "> All the numbers below are read from the database by the code; none is written by a language model.",
         "",
-        f"Campagne : `{campaign}` — généré le {now}.",
+        f"Campaign: `{campaign}` — generated on {now}.",
         "",
-        "## Bilan",
+        "## Summary",
         "",
-        "| Statut | Nombre |",
+        "| Status | Count |",
         "| --- | --- |",
         *[f"| {k} | {v} |" for k, v in sorted(counts.items())],
         "",
-        "## Candidats robustes et nouveaux",
+        "## Robust and new candidates",
         "",
-        "| Candidat | TIC | Gaia DR4 | Période (j) | Rp (R⊕) | p(planète) [intervalle] |",
+        "| Candidate | TIC | Gaia DR4 | Period (d) | Rp (R⊕) | p(planet) [interval] |",
         "| --- | --- | --- | --- | --- | --- |",
         *[
             f"| {r['cand_id']} | {r['row']['tic_id']} | {r['row']['gaia_dr4_id']} | {fmt(r['period'])} | {fmt(r['rp'], 3)} | "
@@ -363,16 +383,16 @@ def write_exports(
             for r in robust
         ],
         "",
-        "## Méthode (à compléter)",
+        "## Method (to be completed)",
         "",
-        "Pipeline exohunter : détection guidée dans TESS, tests de faux positifs TESS et Gaia DR4, ajustement",
-        "batman + emcee, probabilité calibrée (gradient boosting, calibration isotone, intervalles de Venn-Abers).",
-        "Les seuils sont ceux de `configs/thresholds.yaml` (version et empreinte dans la colonne `rule_version`).",
+        "exohunter pipeline: guided detection in TESS, TESS and Gaia DR4 false-positive tests, batman",
+        "+ emcee fit, calibrated probability (gradient boosting, isotonic calibration, Venn-Abers intervals).",
+        "The thresholds are those of `configs/thresholds.yaml` (version and fingerprint in the `rule_version` column).",
     ]
     (out / "note_draft.md").write_text("\n".join(lines) + "\n")
-    (out / "ctoi_draft_LISEZMOI.txt").write_text(
-        "ctoi_draft.csv est un BROUILLON.\n"
-        "Format des colonnes : À VÉRIFIER sur le modèle officiel ExoFOP CTOI avant tout dépôt.\n"
-        "Rien n'est envoyé automatiquement : le dépôt se fait à la main, après relecture.\n"
-        "Lignes : candidats « candidat_robuste » dont la nouveauté vaut « nouveau ».\n"
+    (out / "ctoi_draft_README.txt").write_text(
+        "ctoi_draft.csv is a DRAFT.\n"
+        "Column format: TO VERIFY against the official ExoFOP CTOI template before any submission.\n"
+        "Nothing is sent automatically: submission is done by hand, after review.\n"
+        'Rows: "candidat_robuste" (robust candidate) candidates whose novelty is "nouveau" (new).\n'
     )

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>{{ title }}</h1>
-<div class="muted">Généré le {{ generated_at }} · version du code {{ code_version }}</div>
+<div class="muted">Generated on {{ generated_at }} · code version {{ code_version }}</div>
 {% for p in intro %}<p>{{ p }}</p>{% endfor %}
 {% for t in tables %}
 <h2>{{ t.title }}</h2>

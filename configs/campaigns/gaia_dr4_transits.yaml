@@ -1,16 +1,16 @@
 name: gaia_dr4_transits
-description: Tous les candidats de transit Gaia DR4, population P2.
+description: All Gaia DR4 transit candidates, population P2.
 source_ref: "Binnenfeld et al. 2026 ; gaiadr4.vari_planetary_transit"
-expected_count: 1007   # vérifié sur l'archive le 2026-12-05
+expected_count: 1007   # checked on the archive on 2026-12-05
 query:
   table: gaiadr4.vari_planetary_transit
   id_column: source_id
   id_list: null
   where: null
   require_where: false
-  columns:              # confirmés sur le schéma DR4 le 2026-12-05
+  columns:              # confirmed on the DR4 schema on 2026-12-05
     period: transit_period            # d
     t0: transit_reference_time        # BJD(TCB) − 2455197.5
     depth: transit_depth              # mmag
     duration: transit_duration        # d
-  depth_unit: mmag      # unité de la colonne depth (transit_depth : mmag, confirmé sur le schéma)
+  depth_unit: mmag      # unit of the depth column (transit_depth: mmag, confirmed on the schema)

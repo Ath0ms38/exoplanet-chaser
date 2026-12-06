@@ -1,8 +1,8 @@
-"""Tests sur de vraies données (tests/fixtures/real, provenance dans provenance.json).
+"""Tests on real data (tests/fixtures/real, provenance in provenance.json).
 
-HAT-P-25 b (planète confirmée, P = 3,65281 j), TOI-5330 (candidat ExoFOP) et la source
-Gaia DR4 87821330900896256 (variable par rotation dans VSX, aucun transit dans TESS).
-Les valeurs attendues sont celles observées lors de l'essai réel des 5 et 6 décembre 2026.
+HAT-P-25 b (confirmed planet, P = 3.65281 d), TOI-5330 (ExoFOP candidate) and the source
+Gaia DR4 87821330900896256 (rotational variable in VSX, no transit in TESS).
+The expected values are those observed in the real trial of 5 and 6 December 2026.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ FIX = Path(__file__).parent / "fixtures" / "real"
 SETTINGS = load_settings(ROOT)
 TH = load_thresholds(ROOT)
 ZP = SETTINGS.require_float("gaia.time_zero_point_jd")
-HATP25 = (3.65278, 2458793.1393, 0.115)  # éphéméride TESS (ajustement du pipeline)
+HATP25 = (3.65278, 2458793.1393, 0.115)  # TESS ephemeris (pipeline fit)
 
 
 def _lightcurves(name: str) -> list[LightCurve]:
@@ -55,7 +55,7 @@ def _gaia(product: str) -> object:
 
 
 def test_real_datalink_formats() -> None:
-    """Colonnes réelles des produits DataLink DR4 (DATA_STRUCTURE=DATAMODEL_STANDARD)."""
+    """Real columns of the DataLink DR4 products (DATA_STRUCTURE=DATAMODEL_STANDARD)."""
     ph = _gaia("photometry")
     counts = {
         b: len(gaia.band_series(ph, c["time"], c["mag"])[0])  # type: ignore[arg-type]
@@ -74,11 +74,11 @@ def test_real_gaia_tests_hatp25() -> None:
     th = Thresholds(TH, "vet_gaia")
     p, t0, dur = HATP25
     rv = gt.rv_fold(gep.rv_epochs(_gaia("rv"), SETTINGS, ZP), p, t0, 1.0, th)  # type: ignore[arg-type]
-    assert rv.verdict == "pass"  # compagnon stellaire exclu
+    assert rv.verdict == "pass"  # stellar companion excluded
     m95 = next(v.value for v in rv.values if v.name == "M_companion_95")
-    assert m95 is not None and m95 < 0.01  # Msun ; HAT-P-25 b ≈ 0,0005 Msun
+    assert m95 is not None and m95 < 0.01  # Msun; HAT-P-25 b ≈ 0.0005 Msun
     astro = gep.astrometry_epochs(_gaia("astrometry"), SETTINGS, ZP)  # type: ignore[arg-type]
-    assert gt.photocenter_fold(astro, p, t0, dur, th).verdict == "not_applicable"  # 2 époques
+    assert gt.photocenter_fold(astro, p, t0, dur, th).verdict == "not_applicable"  # 2 epochs
     ph = _gaia("photometry")
     bands = {}
     for b, c in SETTINGS.require("gaia.epoch_photometry.bands").items():
@@ -91,7 +91,7 @@ def test_real_gaia_tests_hatp25() -> None:
 
 
 def test_real_gaia_alias_resolved_by_tess() -> None:
-    """HAT-P-25 : période Gaia DR4 0,65926 j (alias), vraie période 3,65281 j."""
+    """HAT-P-25: Gaia DR4 period 0.65926 d (alias), true period 3.65281 d."""
     thd = Thresholds(TH, "detect")
     prep = prepare(_lightcurves("hatp25"), None, thd)
     dets = search.guided_search(
@@ -104,7 +104,7 @@ def test_real_gaia_alias_resolved_by_tess() -> None:
         thd.f("alias_window_frac"),
     )
     guided = search.best(dets)
-    assert guided is not None and guided.snr > thd.f("min_snr")  # faux succès à un alias
+    assert guided is not None and guided.snr > thd.f("min_snr")  # false success at an alias
     full = search.tls_search(prep.time, prep.flux, prep.flux_err, 40.0)
     results = [TestResult("guided_search", "detect", [], "pass")]
     eph = reconcile(

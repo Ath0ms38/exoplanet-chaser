@@ -11,7 +11,7 @@ from exohunter.timescales import (
     julian_year_to_jd,
 )
 
-ZP = 2455197.5  # origine DR3 (J2010.0 TCB), utilisée ici seulement comme valeur de test
+ZP = 2455197.5  # DR3 origin (J2010.0 TCB), used here only as a test value
 
 
 def test_tdb_minus_tcb_is_about_minus_20_seconds_in_2017() -> None:
@@ -24,7 +24,7 @@ def test_tdb_minus_tcb_is_about_minus_20_seconds_in_2017() -> None:
 def test_offset_grows_with_time() -> None:
     t = np.array([julian_year_to_jd(2014.6), julian_year_to_jd(2020.0)]) - ZP
     off = (gaia_to_bjd_tdb(t, ZP) - (ZP + t)) * 86400.0
-    assert off[1] < off[0]  # TDB − TCB devient plus négatif (≈ −0,49 s/an)
+    assert off[1] < off[0]  # TDB − TCB becomes more negative (≈ −0.49 s/yr)
     assert abs((off[1] - off[0]) / 5.4 + 0.489) < 0.01
 
 

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_null_value_is_unverified() -> None:
     cfg = Config({"a": {"b": None, "c": 2}}, "t")
-    with pytest.raises(UnverifiedValueError, match="À VÉRIFIER"):
+    with pytest.raises(UnverifiedValueError, match="TO VERIFY"):
         cfg.require("a.b")
     assert cfg.require_int("a.c") == 2
     assert cfg.get("a.b", "x") is None
@@ -39,6 +39,6 @@ def test_digest_is_order_independent() -> None:
 def test_shipped_configs_load() -> None:
     camp = load_campaign("gaia_dr4_new_362", ROOT)
     assert camp.require_int("expected_count") == 362
-    # Le filtre des 362 n'est pas encore confirmé : il doit rester null jusqu'à vérification.
+    # The filter of the 362 is not confirmed yet: it must stay null until verified.
     with pytest.raises(UnverifiedValueError):
         camp.require("query.where")

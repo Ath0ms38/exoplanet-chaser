@@ -1,1 +1,1 @@
-"""Module 4 : tests de vérification sur les données TESS."""
+"""Module 4: vetting tests on the TESS data."""

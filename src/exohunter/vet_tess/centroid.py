@@ -1,4 +1,4 @@
-"""Centroïde de l'image de différence (hors transit − en transit) sur les fichiers de pixels TESS."""
+"""Centroid of the difference image (out of transit − in transit) on the TESS pixel files."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ TESS_PIXEL_ARCSEC = 21.0
 def centroid(
     image: FloatArray, around: tuple[float, float] | None = None, half: int = 2
 ) -> tuple[float, float]:
-    """Centroïde pondéré par le flux (valeurs positives) ; (x = colonne, y = ligne)."""
+    """Flux-weighted centroid (positive values); (x = column, y = row)."""
     img = np.where(np.isfinite(image), image, 0.0)
     ny, nx = img.shape
     if around is None:
@@ -42,7 +42,7 @@ def centroid(
 def difference_images(
     pf: PixelFile, period: float, t0: float, duration: float
 ) -> list[tuple[FloatArray, FloatArray]]:
-    """(image de différence, image hors transit) pour chaque transit observé."""
+    """(difference image, out-of-transit image) for each observed transit."""
     out = []
     t = pf.time
     intr = in_transit(t, period, t0, duration)
@@ -65,10 +65,10 @@ def target_pixel(pf: PixelFile, ra: float, dec: float) -> tuple[float, float]:
 
 
 def sky_offset(pf: PixelFile, ra: float, dec: float, cx: float, cy: float) -> tuple[float, float]:
-    """Décalage (est, nord) en secondes d'arc entre le centroïde (pixels) et la cible.
+    """Offset (east, north) in arcseconds between the centroid (pixels) and the target.
 
-    Les décalages se combinent sur le ciel : l'orientation des pixels change d'un secteur
-    à l'autre, et une moyenne en pixels n'aurait pas de sens.
+    Offsets combine on the sky: the pixel orientation changes from one sector
+    to the next, so an average in pixels would be meaningless.
     """
     w = pf.wcs.pixel_to_world(cx, cy)
     target = SkyCoord(ra, dec, unit="deg")
@@ -85,35 +85,35 @@ def centroid_offset(
     th: Thresholds,
     bright: Sequence[tuple[float, float, float]] = (),
 ) -> TestResult:
-    """Décalage entre le centroïde de l'image de différence et la position Gaia de la cible.
+    """Offset between the difference-image centroid and the target's Gaia position.
 
-    `positions` : (ra, dec) de la cible propagés à l'époque de chaque fichier de pixels.
-    Chaque décalage est converti en (est, nord) sur le ciel avant la moyenne ; l'incertitude
-    vient de la dispersion transit par transit.
+    `positions`: (ra, dec) of the target propagated to the epoch of each pixel file.
+    Each offset is converted to (east, north) on the sky before averaging; the uncertainty
+    comes from the transit-to-transit scatter.
 
-    `bright` : voisines (est, nord en secondes d'arc, ΔG par rapport à la cible). Un décalage
-    significatif dirigé vers une voisine plus brillante, plus loin que le décalage lui-même,
-    est le biais connu du centroïde pondéré par le flux (cas réel TOI-5330, voisine G = 9,6 à
-    45″) : le verdict est alors « inconclusive » au lieu de « fail ».
+    `bright`: neighbours (east, north in arcseconds, ΔG relative to the target). A
+    significant offset pointing toward a brighter neighbour, farther away than the offset
+    itself, is the known bias of the flux-weighted centroid (real case TOI-5330, neighbour
+    G = 9.6 at 45″): the verdict is then "inconclusive" instead of "fail".
     """
     offsets: list[tuple[float, float]] = []
     for pf, (ra, dec) in zip(pixelfiles, positions, strict=True):
         for diff, _ in difference_images(pf, period, t0, duration):
-            # Fenêtre centrée sur le pic de l'image de différence (pas sur la cible) :
-            # sinon un décalage de plus de deux pixels serait tronqué.
+            # Window centred on the peak of the difference image (not on the target):
+            # otherwise an offset of more than two pixels would be truncated.
             cx, cy = centroid(diff)
             if np.isfinite(cx):
                 offsets.append(sky_offset(pf, ra, dec, cx, cy))
     if not pixelfiles:
-        return not_applicable(MODULE, "centroid_offset", "aucun fichier de pixels")
+        return not_applicable(MODULE, "centroid_offset", "no pixel file")
     if len(offsets) < 2:
         return inconclusive(
             MODULE,
             "centroid_offset",
-            "moins de deux transits exploitables",
+            "fewer than two usable transits",
             n_transits=float(len(offsets)),
         )
-    arr = np.asarray(offsets)  # déjà en secondes d'arc (est, nord)
+    arr = np.asarray(offsets)  # already in arcseconds (east, north)
     mean = arr.mean(axis=0)
     err = arr.std(axis=0, ddof=1) / np.sqrt(len(arr))
     off = float(np.hypot(*mean))
@@ -127,9 +127,9 @@ def centroid_offset(
         if culprit is not None:
             verdict = "inconclusive"
             note = (
-                f"décalage dirigé vers une voisine plus brillante (ΔG = {culprit[2]:+.2f}, "
-                f"à {float(np.hypot(culprit[0], culprit[1])):.0f}″) : biais probable du centroïde ; "
-                "à confirmer par un ajustement de PSF"
+                f"offset pointing toward a brighter neighbour (ΔG = {culprit[2]:+.2f}, "
+                f"at {float(np.hypot(culprit[0], culprit[1])):.0f}″): probable centroid bias; "
+                "to be confirmed by a PSF fit"
             )
     return TestResult(
         "centroid_offset",
@@ -150,7 +150,7 @@ def centroid_offset(
 def toward_bright(
     offset: npt.NDArray[np.float64], bright: Sequence[tuple[float, float, float]], th: Thresholds
 ) -> tuple[float, float, float] | None:
-    """Voisine plus brillante dans la direction du décalage, au-delà de celui-ci, ou None."""
+    """Brighter neighbour in the direction of the offset, beyond it, or None."""
     off = float(np.hypot(*offset))
     if off == 0:
         return None
@@ -165,12 +165,12 @@ def toward_bright(
     return None
 
 
-# --------------------------------------------------------------------------- quelle étoile varie ?
+# --------------------------------------------------------------------------- which star varies?
 
 
 @dataclass(frozen=True)
 class SectorStack:
-    """Images moyennes d'un secteur : différence (hors − en transit), hors transit, bruit."""
+    """Mean images of a sector: difference (out − in transit), out of transit, noise."""
 
     diff: FloatArray
     out: FloatArray
@@ -202,7 +202,7 @@ def sector_stack(pf: PixelFile, period: float, t0: float, duration: float) -> Se
 
 
 def gaussian_psf(shape: tuple[int, int], x0: float, y0: float, sigma: float) -> FloatArray:
-    """Profil gaussien intégré à 1 (approximation de la PSF TESS, largeur mesurée par secteur)."""
+    """Gaussian profile integrating to 1 (approximation of the TESS PSF, width measured per sector)."""
     yy, xx = np.mgrid[0 : shape[0], 0 : shape[1]]
     g = np.exp(-((xx - x0) ** 2 + (yy - y0) ** 2) / (2.0 * sigma**2))
     return np.asarray(g / (2.0 * np.pi * sigma**2), dtype=np.float64)
@@ -211,7 +211,7 @@ def gaussian_psf(shape: tuple[int, int], x0: float, y0: float, sigma: float) -> 
 def _lsq(
     columns: Sequence[FloatArray], data: FloatArray, w: FloatArray
 ) -> tuple[FloatArray, FloatArray, float]:
-    """Moindres carrés pondérés ; rend (coefficients, erreurs, χ²). Un fond constant est inclus."""
+    """Weighted least squares; returns (coefficients, errors, χ²). A constant background is included."""
     ok = np.isfinite(data) & np.isfinite(w) & (w > 0)
     a = np.stack([np.ones(ok.sum()), *[c[ok] for c in columns]], axis=1) * w[ok][:, None]
     b = data[ok] * w[ok]
@@ -224,8 +224,8 @@ def _lsq(
 def psf_width(
     stack: SectorStack, stars_xy: Sequence[tuple[float, float]], grid: FloatArray
 ) -> float:
-    """Largeur gaussienne (pixels) qui décrit le mieux l'image hors transit avec toutes les étoiles."""
-    w = 1.0 / np.maximum(np.sqrt(np.abs(stack.out)), 1e-9)  # pondération de type Poisson
+    """Gaussian width (pixels) that best describes the out-of-transit image with all the stars."""
+    w = 1.0 / np.maximum(np.sqrt(np.abs(stack.out)), 1e-9)  # Poisson-type weighting
     shape = stack.out.shape
     chi = [
         _lsq(
@@ -248,21 +248,21 @@ def source_test(
     th: Thresholds,
     neighbours: Sequence[tuple[float, float, float]] = (),
 ) -> TestResult:
-    """Quelle étoile produit la baisse de flux ? Comparaison d'hypothèses sur l'image de différence.
+    """Which star produces the flux drop? Comparison of hypotheses on the difference image.
 
-    Pour la cible et chaque voisine Gaia (est, nord en secondes d'arc, ΔG) assez brillante pour
-    produire la profondeur observée en s'éclipsant entièrement, l'image de différence est
-    ajustée par une PSF gaussienne placée à la position de cette étoile (amplitude et fond
-    libres, par secteur). La largeur de la PSF est mesurée sur l'image hors transit du même
-    secteur. Les χ² s'additionnent sur les secteurs ; ils sont divisés par le χ² réduit du
-    meilleur modèle quand il dépasse 1 (bruit sous-estimé, PSF imparfaite).
+    For the target and each Gaia neighbour (east, north in arcseconds, ΔG) bright enough to
+    produce the observed depth by being fully eclipsed, the difference image is
+    fitted by a Gaussian PSF placed at that star's position (free amplitude and background,
+    per sector). The PSF width is measured on the out-of-transit image of the same
+    sector. The χ² add up over the sectors; they are divided by the reduced χ² of the
+    best model when it exceeds 1 (underestimated noise, imperfect PSF).
 
-    Ne remplace pas le test du centroïde : il le complète là où une voisine brillante biaise
-    le centroïde pondéré par le flux.
+    Does not replace the centroid test: it complements it where a bright neighbour biases
+    the flux-weighted centroid.
     """
     test = "source_psf"
     if not pixelfiles:
-        return not_applicable(MODULE, test, "aucun fichier de pixels")
+        return not_applicable(MODULE, test, "no pixel file")
     dmax = th.f("psf_neighbour_max_dmag")
     if depth is not None and 0 < depth < 1:
         dmax = min(dmax, -2.5 * float(np.log10(depth)) + 0.5)
@@ -272,7 +272,7 @@ def source_test(
     chi2 = np.zeros(len(stars))
     npix = 0
     n_tr = 0
-    amps: list[list[tuple[float, float]]] = [[] for _ in stars]  # (amplitude, erreur) par secteur
+    amps: list[list[tuple[float, float]]] = [[] for _ in stars]  # (amplitude, error) per sector
     for pf, (ra, dec) in zip(pixelfiles, positions, strict=True):
         st = sector_stack(pf, period, t0, duration)
         if st is None:
@@ -294,15 +294,15 @@ def source_test(
         npix += int(np.isfinite(st.diff).sum())
         n_tr += st.n_transits
     if not amps[0]:
-        return inconclusive(MODULE, test, "aucun transit exploitable dans les fichiers de pixels")
+        return inconclusive(MODULE, test, "no usable transit in the pixel files")
     dof = max(npix - 2 * len(amps[0]), 1)
     scale = max(float(np.min(chi2)) / dof, 1.0)
-    dchi = (chi2 - chi2[0]) / scale  # < 0 : l'étoile k explique mieux que la cible
+    dchi = (chi2 - chi2[0]) / scale  # < 0: star k explains it better than the target
     best = int(np.argmin(dchi))
     margin = (
         float(-dchi[best]) if best else float(np.sort(dchi)[1]) if len(dchi) > 1 else float("inf")
     )
-    a = np.asarray(amps[best])  # baisse de l'étoile retenue, par secteur
+    a = np.asarray(amps[best])  # drop of the selected star, per sector
     wa = 1.0 / a[:, 1] ** 2
     snr = float((a[:, 0] * wa).sum() / np.sqrt(wa.sum()))
     values = [
@@ -327,21 +327,26 @@ def source_test(
     }
     if snr < th.f("psf_min_snr"):
         return TestResult(
-            test, MODULE, values, "inconclusive", "baisse trop faible dans les pixels", extra=extra
+            test, MODULE, values, "inconclusive", "drop too weak in the pixels", extra=extra
         )
     if best and margin >= th.f("psf_dchi2_fail"):
         e, n, dg = stars[best]
-        note = f"la baisse vient de la voisine à {np.hypot(e, n):.0f}″ (ΔG = {dg:+.2f})"
+        note = f"the drop comes from the neighbour at {np.hypot(e, n):.0f}″ (ΔG = {dg:+.2f})"
         return TestResult(test, MODULE, values, "fail", note, extra=extra)
     if best:
         return TestResult(
-            test, MODULE, values, "inconclusive", "cible et voisine peu distinguées", extra=extra
+            test,
+            MODULE,
+            values,
+            "inconclusive",
+            "target and neighbour barely distinguished",
+            extra=extra,
         )
-    note = "" if len(stars) > 1 else "aucune voisine assez brillante"
+    note = "" if len(stars) > 1 else "no neighbour bright enough"
     return TestResult(test, MODULE, values, "pass", note, extra=extra)
 
 
 def aperture_pixels(pf: PixelFile) -> npt.NDArray[np.int64]:
-    """Pixels de l'ouverture en coordonnées CCD absolues [colonne, ligne] (format TRICERATOPS)."""
+    """Aperture pixels in absolute CCD coordinates [column, row] (TRICERATOPS format)."""
     ys, xs = np.nonzero(pf.aperture)
     return np.stack([xs + pf.col0, ys + pf.row0], axis=1).astype(np.int64)

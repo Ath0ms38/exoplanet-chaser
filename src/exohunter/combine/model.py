@@ -1,7 +1,7 @@
-"""Gradient boosting + calibration isotone + intervalles de Venn-Abers (prédicteur conforme).
+"""Gradient boosting + isotonic calibration + Venn-Abers intervals (conformal predictor).
 
-Découpage par étoile (GroupShuffleSplit) : un même système n'apparaît jamais à la fois dans
-l'apprentissage, la calibration et le test.
+Split by star (GroupShuffleSplit): the same system never appears in more than one of
+training, calibration and test.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ FloatArray = npt.NDArray[np.float64]
 def venn_abers(
     cal_scores: FloatArray, cal_labels: FloatArray, scores: FloatArray
 ) -> tuple[FloatArray, FloatArray]:
-    """Prédicteur de Venn-Abers inductif : (p0, p1) pour chaque score (Vovk & Petej 2014)."""
+    """Inductive Venn-Abers predictor: (p0, p1) for each score (Vovk & Petej 2014)."""
     p0 = np.empty(len(scores))
     p1 = np.empty(len(scores))
     for i, s in enumerate(scores):
@@ -48,7 +48,7 @@ class TrainedModel:
     report: dict[str, Any] = field(default_factory=dict)
 
     def predict(self, x: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
-        """(p_planète calibrée, borne basse, borne haute)."""
+        """(calibrated p_planet, lower bound, upper bound)."""
         s = self.clf.predict_proba(x)[:, 1]
         p = np.asarray(self.iso.predict(s), dtype=np.float64)
         p0, p1 = venn_abers(self.cal_scores, self.cal_labels, s)
@@ -81,7 +81,7 @@ def train(
     seed: int,
 ) -> TrainedModel:
     if len(set(y.tolist())) < 2:
-        raise ValueError("Il faut des exemples des deux classes (planètes et faux positifs)")
+        raise ValueError("Examples of both classes are needed (planets and false positives)")
     g = np.asarray(groups)
     outer = GroupShuffleSplit(n_splits=1, test_size=test_fraction, random_state=seed)
     fit_idx, test_idx = next(outer.split(x, y, g))

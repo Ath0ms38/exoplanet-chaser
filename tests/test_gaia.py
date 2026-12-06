@@ -42,10 +42,10 @@ def test_schema_require_columns_and_units() -> None:
     sch.require_columns("GAIADR4.GAIA_SOURCE", ["SOURCE_ID", "ra"])
     with pytest.raises(MissingColumnError, match="dec"):
         sch.require_columns("gaiadr4.gaia_source", ["dec"])
-    with pytest.raises(MissingColumnError, match="Table absente"):
+    with pytest.raises(MissingColumnError, match="Table missing"):
         sch.require_table("gaiadr4.nope")
     sch.require_unit("gaiadr4.vari_planetary_transit", "period", ["d", "day"])
-    with pytest.raises(MissingColumnError, match="Unité"):
+    with pytest.raises(MissingColumnError, match="Unexpected unit"):
         sch.require_unit("gaiadr4.gaia_source", "ra", ["d"])
 
 
@@ -104,7 +104,7 @@ def test_extract_series_long_layout() -> None:
         }
     )
     s = gaia.extract_series(table, epoch_settings("long", "rej"), 7, "sha")
-    assert list(s.t_gaia) == [1.0, 3.0]  # trié, bande G seulement, NaN retiré
+    assert list(s.t_gaia) == [1.0, 3.0]  # sorted, G band only, NaN removed
     assert list(s.mag) == [12.1, 12.0]
 
 

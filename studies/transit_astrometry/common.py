@@ -1,4 +1,4 @@
-"""Outils communs de l'étude de faisabilité « astrométrie Gaia DR4 guidée par le transit »."""
+"""Shared tools for the feasibility study "transit-guided Gaia DR4 astrometry"."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ def tap() -> TapClient | None:
 
 
 def adql(query: str, product: str) -> Table:
-    """Requête ADQL mise en cache (data/raw/gaia/<product>/), réponse brute conservée."""
+    """Cached ADQL query (data/raw/gaia/<product>/), raw response kept."""
     client = tap()
     key = hashlib.sha256(query.encode()).hexdigest()[:16]
 
     def fetch() -> bytes:
         if client is None:
-            raise RuntimeError("réseau requis")
+            raise RuntimeError("network required")
         return client.run_async(query, "votable")
 
     cached = CTX.cache.get_or_fetch("gaia", product, key, "vot", fetch, {"adql": query})
@@ -40,7 +40,7 @@ EU_URL = "http://voparis-tap-planeto.obspm.fr/tap/sync"
 
 
 def eu_query(query: str, product: str) -> Table:
-    """Requête ADQL à exoplanet.eu (service TAP de l'Observatoire de Paris), mise en cache."""
+    """Cached ADQL query to exoplanet.eu (Paris Observatory TAP service)."""
     key = hashlib.sha256(query.encode()).hexdigest()[:16]
 
     def fetch() -> bytes:

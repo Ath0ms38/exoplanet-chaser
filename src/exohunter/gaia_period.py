@@ -1,7 +1,7 @@
-"""Recherche de période minimale sur la photométrie G par époque (porte de la phase 0).
+"""Minimal period search on the per-epoch G photometry (phase 0 gate).
 
-Ce n'est pas le module 5 : on vérifie seulement que les séries ingérées et la
-conversion des dates permettent de retrouver la période publiée.
+This is not module 5: we only check that the ingested series and the
+date conversion allow the published period to be recovered.
 """
 
 from __future__ import annotations
@@ -35,19 +35,19 @@ def bls_period_check(
     n_periods: int,
     durations_d: Sequence[float],
 ) -> PeriodCheck:
-    """BLS sur une fenêtre de ± `window_frac` autour de la période publiée."""
+    """BLS on a window of ± `window_frac` around the published period."""
     if published_period <= 0:
-        raise ValueError("Période publiée invalide")
+        raise ValueError("Invalid published period")
     ok = np.isfinite(t_bjd) & np.isfinite(mag)
     t, m = t_bjd[ok], mag[ok]
     if len(t) < 10:
-        raise ValueError(f"Trop peu d'époques valides ({len(t)})")
+        raise ValueError(f"Too few valid epochs ({len(t)})")
     flux = 10.0 ** (-0.4 * (m - np.median(m)))
     p_min = published_period * (1 - window_frac)
     p_max = published_period * (1 + window_frac)
     durations = [d for d in durations_d if d < 0.5 * p_min]
     if not durations:
-        raise ValueError("Aucune durée de transit compatible avec la période")
+        raise ValueError("No transit duration compatible with the period")
     periods = np.linspace(p_min, p_max, n_periods)
     bls = BoxLeastSquares(t, flux)
     res = bls.power(periods, durations, objective="likelihood")

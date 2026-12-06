@@ -1,1 +1,1 @@
-"""Module 1 : ingestion et cache."""
+"""Module 1: ingestion and cache."""

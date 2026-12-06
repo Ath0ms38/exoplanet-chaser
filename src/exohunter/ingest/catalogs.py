@@ -1,4 +1,4 @@
-"""Catalogues externes : TIC (MAST) et table des TOI d'ExoFOP."""
+"""External catalogues: TIC (MAST) and the ExoFOP TOI table."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _read(cached: CachedFile) -> Table:
 
 
 class TicClient:
-    """Requêtes TIC via astroquery.mast, mises en cache (format VOTable re-sérialisé)."""
+    """TIC queries through astroquery.mast, cached (re-serialised VOTable format)."""
 
     def __init__(self, cache: Cache, min_interval_s: float = 0.5) -> None:
         self.cache = cache
@@ -91,7 +91,7 @@ class TicClient:
 
 
 def fetch_exofop_toi(cache: Cache, snapshot: dt.date | None = None) -> tuple[Table, CachedFile]:
-    """Instantané quotidien de la table des TOI d'ExoFOP (CSV public)."""
+    """Daily snapshot of the ExoFOP TOI table (public CSV)."""
     day = (snapshot or dt.datetime.now(dt.UTC).date()).isoformat()
 
     def fetch() -> bytes:

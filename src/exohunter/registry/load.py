@@ -1,4 +1,4 @@
-"""Écriture du registre en base : étoiles, candidats et correspondances TIC."""
+"""Writing the registry to the database: stars, candidates and TIC matches."""
 
 from __future__ import annotations
 
@@ -49,8 +49,8 @@ def _next_id(con: duckdb.DuckDBPyConnection, table: str, column: str, prefix: st
 
 
 def upsert_stars(con: duckdb.DuckDBPyConnection, sources: Table, id_column: str) -> dict[int, str]:
-    """Insère les étoiles absentes ; rend {gaia_dr4_id: star_id}. Les identifiants existants
-    ne changent jamais."""
+    """Insert the missing stars; returns {gaia_dr4_id: star_id}. Existing identifiers
+    never change."""
     existing = dict(con.execute("SELECT gaia_dr4_id, star_id FROM stars").fetchall())
     n = _next_id(con, "stars", "star_id", "ST-")
     rows = []
@@ -87,10 +87,10 @@ def register_candidates(
     schema: Schema,
     zero_point_jd: Callable[[], float],
 ) -> int:
-    """Insère un candidat par ligne de la liste de campagne (une seule fois par étoile et campagne).
+    """Insert one candidate per row of the campaign list (only once per star and campaign).
 
-    Les unités des colonnes d'éphéméride sont vérifiées sur le schéma ; t0 est converti
-    en BJD_TDB (`zero_point_jd` n'est appelé que si une colonne t0 est configurée).
+    The units of the ephemeris columns are checked against the schema; t0 is converted
+    to BJD_TDB (`zero_point_jd` is called only if a t0 column is configured).
     """
     name = campaign.require_str("name")
     table = campaign.require_str("query.table")
@@ -117,7 +117,7 @@ def register_candidates(
         gid = int(row[cols.id_column])
         sid = star_ids.get(gid)
         if sid is None:
-            raise RuntimeError(f"Source {gid} absente de gaia_source : impossible de l'enregistrer")
+            raise RuntimeError(f"Source {gid} missing from gaia_source: cannot register it")
         if sid in known:
             continue
         known.add(sid)

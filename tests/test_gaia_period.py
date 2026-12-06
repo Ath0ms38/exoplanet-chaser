@@ -8,7 +8,7 @@ from exohunter.gaia_period import bls_period_check
 
 def synthetic(period: float, n: int = 200, seed: int = 42) -> tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(seed)
-    t = np.sort(rng.uniform(2456870.0, 2458870.0, n))  # ~5,5 ans, échantillonnage irrégulier
+    t = np.sort(rng.uniform(2456870.0, 2458870.0, n))  # ~5.5 years, irregular sampling
     duration, t0, depth = 0.15, 2457000.3, 0.02
     phase = ((t - t0 + 0.5 * period) % period) - 0.5 * period
     flux = 1.0 - depth * (np.abs(phase) < duration / 2)

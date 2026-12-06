@@ -1,1 +1,1 @@
-"""Module 3 : détection dans les données TESS."""
+"""Module 3: detection in the TESS data."""

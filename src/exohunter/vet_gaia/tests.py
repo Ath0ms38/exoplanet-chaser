@@ -1,5 +1,5 @@
-"""Tests Gaia (module 5) : indicateurs statiques, repliement des vitesses radiales, photocentre,
-profondeurs chromatiques, voisins. Fonctions pures, seuils lus dans `thresholds.yaml`."""
+"""Gaia tests (module 5): static indicators, radial-velocity folding, photocentre,
+chromatic depths, neighbours. Pure functions, thresholds read from `thresholds.yaml`."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ M_SUN = 1.988_409_87e30
 DAY = 86400.0
 
 
-# --------------------------------------------------------------------------- indicateurs statiques
+# --------------------------------------------------------------------------- static indicators
 
 
 def static_indicators(
@@ -30,7 +30,7 @@ def static_indicators(
     transit_period: float,
     th: Thresholds,
 ) -> TestResult:
-    """RUWE, IPD multi-pics, solution orbitale NSS à la période du transit (ou au double)."""
+    """RUWE, multi-peak IPD, NSS orbital solution at the transit period (or twice it)."""
     ruwe = row.get("ruwe")
     multi = row.get("ipd_frac_multi_peak")
     tol = th.f("nss_period_rel_tol")
@@ -44,23 +44,23 @@ def static_indicators(
     values.append(Value("nss_period_match", 1.0 if nss_match else 0.0))
     if nss_match:
         return TestResult(
-            "static_indicators", MODULE, values, "fail", "orbite NSS à la période du transit"
+            "static_indicators", MODULE, values, "fail", "NSS orbit at the transit period"
         )
     flags = []
     if ruwe is not None and math.isfinite(ruwe) and ruwe > th.f("ruwe_max"):
-        flags.append("RUWE élevé")
+        flags.append("high RUWE")
     if multi is not None and math.isfinite(multi) and multi > th.f("ipd_frac_multi_peak_max"):
-        flags.append("images multi-pics")
+        flags.append("multi-peak images")
     if flags:
         return TestResult("static_indicators", MODULE, values, "inconclusive", ", ".join(flags))
     return TestResult("static_indicators", MODULE, values, "pass")
 
 
-# --------------------------------------------------------------------------- vitesses radiales
+# --------------------------------------------------------------------------- radial velocities
 
 
 def companion_mass(period_d: float, k_kms: float, m_star_msun: float, ecc: float = 0.0) -> float:
-    """Masse du compagnon (Msun) par la fonction de masse exacte, sin i = 1 (transit).
+    """Companion mass (Msun) from the exact mass function, sin i = 1 (transit).
 
     (M_c)³ / (M_* + M_c)² = P K³ (1 − e²)^{3/2} / (2π G)
     """
@@ -88,7 +88,7 @@ class RvFit:
 
 
 def fit_circular_rv(rv: RvEpochs, period: float, t0: float, clip: float) -> RvFit:
-    """Moindres carrés pondérés : v = γ − K sin(2π (t − t0) / P), avec rejet itératif à `clip` σ."""
+    """Weighted least squares: v = γ − K sin(2π (t − t0) / P), with iterative rejection at `clip` σ."""
     t, v, e = rv.t_bjd, rv.rv, rv.rv_err
     keep = np.ones(len(t), dtype=bool)
     for _ in range(3):
@@ -120,20 +120,20 @@ def rv_fold(
     n_min = th.i("rv_min_valid_epochs")
     base = {"n_valid": float(len(rv.t_bjd)), "n_total": float(rv.n_total)}
     if len(rv.t_bjd) < n_min:
-        return not_applicable(MODULE, "rv_fold", f"moins de {n_min} vitesses valides", **base)
+        return not_applicable(MODULE, "rv_fold", f"fewer than {n_min} valid velocities", **base)
     if m_star is None or not math.isfinite(m_star) or m_star <= 0:
-        return inconclusive(MODULE, "rv_fold", "masse stellaire inconnue", **base)
+        return inconclusive(MODULE, "rv_fold", "stellar mass unknown", **base)
     fit = fit_circular_rv(rv, period, t0, th.f("rv_sigma_clip"))
     k95 = max(fit.k, 0.0) + 1.645 * fit.k_err
     mc = companion_mass(period, max(fit.k, 0.0), m_star)
     mc95 = companion_mass(period, k95, m_star)
     limit = th.f("rv_stellar_mass_msun")
     if fit.k / fit.k_err > 3 and mc > limit:
-        verdict, note = "fail", "compagnon de masse stellaire"
+        verdict, note = "fail", "stellar-mass companion"
     elif mc95 < limit:
-        verdict, note = "pass", "compagnon stellaire exclu à 95 %"
+        verdict, note = "pass", "stellar companion excluded at 95%"
     else:
-        verdict, note = "inconclusive", "précision insuffisante"
+        verdict, note = "inconclusive", "insufficient precision"
     return TestResult(
         "rv_fold",
         MODULE,
@@ -167,7 +167,7 @@ def _chi2(a: FloatArray, y: FloatArray, w: FloatArray) -> tuple[float, FloatArra
 
 
 def photocenter_shift(ep: AstroEpochs, intr: np.ndarray) -> tuple[float, float, float, float]:
-    """Δχ² entre le modèle à 5 paramètres et ce modèle + déplacement (a, b) pendant le transit."""
+    """Δχ² between the 5-parameter model and that model + a shift (a, b) during the transit."""
     base = _design(ep)
     w = 1.0 / ep.w_err
     chi_base, _ = _chi2(base, ep.w, w)
@@ -189,10 +189,10 @@ def _augmented(ep: AstroEpochs, intr: np.ndarray) -> FloatArray:
 def clip_astrometry(
     ep: AstroEpochs, clip: float, intr: np.ndarray
 ) -> tuple[AstroEpochs, np.ndarray]:
-    """Retire les centroïdes aberrants (problème connu de DR4).
+    """Remove outlying centroids (known DR4 problem).
 
-    Le rejet se fait sur le modèle qui inclut le déplacement pendant le transit : un vrai
-    déplacement n'est donc pas pris pour une valeur aberrante.
+    The rejection is done on the model that includes the shift during the transit: a real
+    shift is therefore not mistaken for an outlier.
     """
     a = _augmented(ep, intr)
     w = 1.0 / ep.w_err
@@ -214,14 +214,14 @@ def clip_astrometry(
 def photocenter_fold(
     ep: AstroEpochs, period: float, t0: float, duration: float, th: Thresholds
 ) -> TestResult:
-    """Le photocentre bouge-t-il pendant le transit ? Significativité par permutations."""
+    """Does the photocentre move during the transit? Significance by permutations."""
     ep, intr = clip_astrometry(
         ep, th.f("astrometry_clip_sigma"), in_transit(ep.t_bjd, period, t0, duration)
     )
     n_in = int(intr.sum())
     if n_in < th.i("min_in_transit_epochs") or len(ep.w) - n_in < 10:
         return not_applicable(
-            MODULE, "photocenter_fold", "trop peu d'époques en transit", n_in=float(n_in)
+            MODULE, "photocenter_fold", "too few in-transit epochs", n_in=float(n_in)
         )
     dchi, shift, err, chi2_red = photocenter_shift(ep, intr)
     rng = np.random.default_rng(th.i("seed"))
@@ -229,8 +229,8 @@ def photocenter_fold(
     floor_sigma = float(norm.isf(1.0 / (n_perm + 1) / 2))
     if floor_sigma <= th.f("photocenter_max_sigma"):
         raise ValueError(
-            f"photocenter_n_permutations = {n_perm} ne permet pas d'atteindre "
-            f"{th.f('photocenter_max_sigma')} σ (plafond {floor_sigma:.2f} σ) : augmenter le nombre"
+            f"photocenter_n_permutations = {n_perm} cannot reach "
+            f"{th.f('photocenter_max_sigma')} σ (ceiling {floor_sigma:.2f} σ): increase the number"
         )
     exceed = 0
     for _ in range(n_perm):
@@ -256,7 +256,7 @@ def photocenter_fold(
     )
 
 
-# --------------------------------------------------------------------------- chromatique
+# --------------------------------------------------------------------------- chromatic
 
 
 def band_depth(
@@ -282,7 +282,7 @@ def chromatic(
     duration: float,
     th: Thresholds,
 ) -> TestResult:
-    """Profondeur en BP et en RP : un écart net trahit un mélange d'étoiles de couleurs différentes."""
+    """Depth in BP and RP: a clear difference betrays a blend of stars of different colours."""
     res = {b: band_depth(t, m, period, t0, duration) for b, (t, m) in bands.items()}
     values = []
     for b, (d, e, n) in res.items():
@@ -290,7 +290,7 @@ def chromatic(
     n_min = th.i("min_in_transit_epochs")
     if "BP" not in res or "RP" not in res or min(res["BP"][2], res["RP"][2]) < n_min:
         return TestResult(
-            "chromatic", MODULE, values, "not_applicable", "trop peu d'époques BP/RP en transit"
+            "chromatic", MODULE, values, "not_applicable", "too few in-transit BP/RP epochs"
         )
     (dbp, ebp, _), (drp, erp, _) = res["BP"], res["RP"]
     sig = abs(dbp - drp) / math.hypot(ebp, erp)
@@ -301,7 +301,7 @@ def chromatic(
     return TestResult("chromatic", MODULE, values, verdict)
 
 
-# --------------------------------------------------------------------------- voisins
+# --------------------------------------------------------------------------- neighbours
 
 
 @dataclass(frozen=True)
@@ -314,7 +314,7 @@ class NeighbourRow:
 def neighbours(
     target_g: float, rows: Sequence[NeighbourRow], depth: float | None, th: Thresholds
 ) -> TestResult:
-    """Contamination par les voisins DR4 et voisins capables de produire la profondeur observée."""
+    """Contamination by DR4 neighbours, and neighbours able to produce the observed depth."""
     max_dmag = th.f("neighbour_max_delta_mag")
     near = [r for r in rows if math.isfinite(r.g_mag) and r.g_mag - target_g <= max_dmag]
     f_t = 1.0
@@ -334,9 +334,9 @@ def neighbours(
         Value("nearest_sep", min((r.sep_arcsec for r in near), default=float("nan")), "arcsec"),
     ]
     if depth is None or not math.isfinite(depth):
-        return TestResult("neighbours", MODULE, values, "inconclusive", "profondeur inconnue")
+        return TestResult("neighbours", MODULE, values, "inconclusive", "depth unknown")
     if contamination > th.f("contamination_max") or mimic > 0:
         return TestResult(
-            "neighbours", MODULE, values, "inconclusive", "voisin capable de produire le signal"
+            "neighbours", MODULE, values, "inconclusive", "neighbour able to produce the signal"
         )
     return TestResult("neighbours", MODULE, values, "pass")

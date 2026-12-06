@@ -1,4 +1,4 @@
-"""Outils en lecture seule sur la base, partagés par le serveur MCP et les agents."""
+"""Read-only tools on the database, shared by the MCP server and the agents."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def get_candidate(con: duckdb.DuckDBPyConnection, cand_id: str) -> dict[str, Any
         [cand_id],
     )
     if not cand:
-        return {"error": f"candidat inconnu : {cand_id}"}
+        return {"error": f"unknown candidate: {cand_id}"}
     out = cand[0]
     out["crossmatch"] = _rows(
         con,
@@ -55,8 +55,8 @@ def get_candidate(con: duckdb.DuckDBPyConnection, cand_id: str) -> dict[str, Any
 def list_metrics(
     con: duckdb.DuckDBPyConnection, cand_id: str, module: str | None = None
 ) -> list[dict[str, Any]]:
-    """Métriques les plus récentes. Les valeurs servent au raisonnement ; dans le texte, on cite
-    l'identifiant `metric_id` sous la forme {{metric:<metric_id>}}, jamais la valeur."""
+    """Most recent metrics. The values are for reasoning; in the text, the
+    `metric_id` identifier is cited as {{metric:<metric_id>}}, never the value."""
     sql = "SELECT metric_id, module, test, name, value, err_lo, err_hi, unit, verdict, notes FROM metrics_latest WHERE cand_id = ?"
     params: list[Any] = [cand_id]
     if module:
@@ -83,7 +83,7 @@ def get_score(con: duckdb.DuckDBPyConnection, cand_id: str) -> dict[str, Any]:
 TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "get_candidate",
-        "description": "Identité du candidat : campagne, étoile, identifiant Gaia DR4, croisement TIC, verdict final.",
+        "description": "Identity of the candidate: campaign, star, Gaia DR4 identifier, TIC crossmatch, final verdict.",
         "input_schema": {
             "type": "object",
             "properties": {"cand_id": {"type": "string"}},
@@ -94,8 +94,8 @@ TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "list_metrics",
         "description": (
-            "Métriques calculées par le pipeline (tests et ajustements). Chaque ligne a un metric_id ; "
-            "pour mentionner une valeur dans le texte, écrire {{metric:<metric_id>}}. Filtre facultatif par module "
+            "Metrics computed by the pipeline (tests and fits). Each row has a metric_id; "
+            "to mention a value in the text, write {{metric:<metric_id>}}. Optional filter by module "
             "(detect, vet_tess, vet_gaia, characterize)."
         ),
         "input_schema": {
@@ -107,7 +107,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "list_novelty",
-        "description": "Résultats des recherches dans les catalogues (TOI, CTOI, exoplanet.eu, Gaia, SIMBAD, VSX, binaires TESS).",
+        "description": "Results of the catalogue searches (TOI, CTOI, exoplanet.eu, Gaia, SIMBAD, VSX, TESS binaries).",
         "input_schema": {
             "type": "object",
             "properties": {"cand_id": {"type": "string"}},
@@ -117,7 +117,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "get_score",
-        "description": "Disponibilité de la probabilité calibrée ; pour la citer, écrire le marqueur renvoyé (cite_as).",
+        "description": "Availability of the calibrated probability; to cite it, write the returned marker (cite_as).",
         "input_schema": {
             "type": "object",
             "properties": {"cand_id": {"type": "string"}},
@@ -137,5 +137,5 @@ HANDLERS: dict[str, Callable[..., Any]] = {
 
 def call(con: duckdb.DuckDBPyConnection, name: str, args: dict[str, Any]) -> str:
     if name not in HANDLERS:
-        raise KeyError(f"outil inconnu : {name}")
+        raise KeyError(f"unknown tool: {name}")
     return json.dumps(HANDLERS[name](con, **args), ensure_ascii=False, default=str)

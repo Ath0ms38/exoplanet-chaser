@@ -1,8 +1,8 @@
-"""Contrôle 5 : masses publiées (exoplanet.eu) des objets en transit du relevé TOI, comparées à
-nos masses et bornes (modèle circulaire ancien ; mélange de formes d'orbite ; borne sûre).
+"""Check 5: published masses (exoplanet.eu) of the transiting objects in the TOI survey, compared
+with our masses and bounds (old circular model; mixture of orbit shapes; safe bound).
 
-Seuls comptent les objets dont le mouvement attendu n'est pas négligeable devant l'erreur de
-mesure : sinon toute borne supérieure contient trivialement la masse publiée."""
+Only objects whose expected motion is not negligible compared with the measurement error count:
+otherwise any upper bound trivially contains the published mass."""
 
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ QUERY = (
     "mass_detection_type FROM exoplanet.epn_core WHERE mass IS NOT NULL AND period > 4 "
     "AND detection_type LIKE '%Primary Transit%'"
 )
-MIN_SNR = 0.5  # a₀ attendu / erreur de mesure
+MIN_SNR = 0.5  # expected a₀ / measurement error
 
 
 def main(csv_name: str) -> None:
     eu = eu_query(QUERY, "study_check5")
     with (CTX.root / "reports" / csv_name).open() as fh:
-        rows = [r for r in csv.DictReader(fh) if r["status"] == "ajusté"]
+        rows = [r for r in csv.DictReader(fh) if r["status"] == "fitted"]
     out = []
     for r in rows:
         ra, dec, per = num(r["ra"]), num(r["dec"]), num(r["period"])
@@ -42,12 +42,12 @@ def main(csv_name: str) -> None:
                 )
                 out.append((r, str(e["target_name"]), m, num(e["mass_error_max"]), a_exp))
                 break
-    print(f"objets du relevé avec masse publiée : {len(out)}")
+    print(f"survey objects with a published mass: {len(out)}")
     strong = [o for o in out if o[4] >= MIN_SNR * num(o[0]["a0_err"])]
-    print(f"dont mouvement attendu ≥ {MIN_SNR} × erreur : {len(strong)}\n")
+    print(f"of which expected motion ≥ {MIN_SNR} × error: {len(strong)}\n")
     print(
-        "| objet | statut | P (j) | e publiée | forme utilisée | M publiée | a₀ attendu / erreur | "
-        "M circ. | M (68 %) | borne 95 % circ. | borne 95 % | borne sûre |"
+        "| object | status | P (d) | published e | shape used | published M | expected a₀ / error | "
+        "circ. M | M (68 %) | circ. 95 % bound | 95 % bound | safe bound |"
     )
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     tally = {"circ": 0, "mix": 0, "safe": 0, "in68": 0}
@@ -72,14 +72,14 @@ def main(csv_name: str) -> None:
         )
     n = len(strong)
     print(
-        f"\nmasse publiée ≤ borne 95 % : circulaire {tally['circ']}/{n}, mélange {tally['mix']}/{n}, "
-        f"sûre {tally['safe']}/{n} ; dans l'intervalle à 68 % : {tally['in68']}/{n}"
+        f"\npublished mass ≤ 95 % bound: circular {tally['circ']}/{n}, mixture {tally['mix']}/{n}, "
+        f"safe {tally['safe']}/{n}; inside the 68 % interval: {tally['in68']}/{n}"
     )
     allv = [m <= num(r["mass95_mj"]) for r, _, m, _, _ in out]
     print(
-        f"tous objets ({len(out)}) : masse publiée ≤ borne 95 % (mélange) : {sum(allv)}/{len(out)}"
+        f"all objects ({len(out)}): published mass ≤ 95 % bound (mixture): {sum(allv)}/{len(out)}"
     )
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "releve_toi_astrometrie_partiel.csv")
+    main(sys.argv[1] if len(sys.argv) > 1 else "toi_astrometry_survey_partial.csv")

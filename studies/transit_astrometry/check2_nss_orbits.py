@@ -1,5 +1,5 @@
-"""Contrôle 2 : les orbites astrométriques publiées par Gaia DR4 se retrouvent sur les mesures
-par époque, avec P, e et Tp fixés. Détermine aussi l'origine des temps de `t_periastron`."""
+"""Check 2: the astrometric orbits published by Gaia DR4 are recovered on the per-epoch
+measurements, with P, e and Tp fixed. Also determines the time origin of `t_periastron`."""
 
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ QUERY = (
     "AND g.phot_g_mean_mag BETWEEN 10 AND 14 ORDER BY n.source_id"
 )
 ORIGINS = {
-    "J2017.5 (époque DR4)": 2017.5,
+    "J2017.5 (DR4 epoch)": 2017.5,
     "J2016.0 (DR3)": 2016.0,
-    "J2010.0 (zéro des temps)": 2010.0,
+    "J2010.0 (time zero)": 2010.0,
 }
 
 
@@ -35,7 +35,7 @@ def main() -> None:
     with ThreadPoolExecutor(3) as ex:
         eps = dict(zip(ids, ex.map(astrometry, ids), strict=True))
     print(
-        "| source_id | G | P (j) | e | a₀ DR4 (mas) | a₀ refit (mas) | Δχ² | origine retenue | Δχ² autres origines |"
+        "| source_id | G | P (j) | e | a₀ DR4 (mas) | a₀ refit (mas) | Δχ² | chosen origin | Δχ² other origins |"
     )
     print("|---|---|---|---|---|---|---|---|---|")
     for r in sample:
@@ -57,7 +57,7 @@ def main() -> None:
         )
         dr4 = np.array([float(r[f"{k}_thiele_innes"]) for k in "abfg"])
         print(
-            f"|   | coefficients A,B,F,G DR4 {np.round(dr4, 3).tolist()} | refit {np.round([a, b, f, g], 3).tolist()} |||||||"
+            f"|   | DR4 coefficients A,B,F,G {np.round(dr4, 3).tolist()} | refit {np.round([a, b, f, g], 3).tolist()} |||||||"
         )
 
 

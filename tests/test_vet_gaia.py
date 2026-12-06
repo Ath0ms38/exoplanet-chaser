@@ -19,13 +19,13 @@ P, T0, DUR = 2.0, 2457000.3, 0.15
 
 
 def test_companion_mass_jupiter_sun() -> None:
-    # Jupiter : K ≈ 12,5 m/s autour du Soleil, P = 4332,6 j → ≈ 9,5e-4 M☉.
+    # Jupiter: K ≈ 12.5 m/s around the Sun, P = 4332.6 d → ≈ 9.5e-4 M☉.
     m = gt.companion_mass(4332.6, 0.01247, 1.0)
     assert m == pytest.approx(9.55e-4, rel=0.02)
 
 
 def test_companion_mass_exact_function_for_heavy_companion() -> None:
-    # Pour un compagnon massif, la fonction de masse exacte diffère de l'approximation M_c ≪ M_*.
+    # For a massive companion, the exact mass function differs from the approximation M_c ≪ M_*.
     p, m_star, mc = 3.0, 1.0, 0.5
     g, msun, day = 6.674_30e-11, 1.988_409_87e30, 86400.0
     k = (2 * np.pi * g / (p * day)) ** (1 / 3) * mc * msun / ((m_star + mc) * msun) ** (2 / 3) / 1e3
@@ -42,7 +42,7 @@ def _rv(n: int, k: float, sigma: float = 0.5, seed: int = 0) -> gep.RvEpochs:
 def test_rv_fold_domain_and_verdicts() -> None:
     th = thresholds("vet_gaia")
     assert gt.rv_fold(_rv(2, 30.0), P, T0, 1.0, th).verdict == "not_applicable"
-    assert gt.rv_fold(_rv(15, 30.0), P, T0, 1.0, th).verdict == "fail"  # binaire
+    assert gt.rv_fold(_rv(15, 30.0), P, T0, 1.0, th).verdict == "fail"  # binary
     assert gt.rv_fold(_rv(15, 0.0, sigma=0.3), P, T0, 1.0, th).verdict == "pass"
     assert gt.rv_fold(_rv(15, 0.0), P, T0, None, th).verdict == "inconclusive"
 
@@ -98,11 +98,11 @@ def test_chromatic() -> None:
 def test_neighbours() -> None:
     th = thresholds("vet_gaia")
     assert gt.neighbours(10.0, [], 0.01, th).verdict == "pass"
-    bright = [gt.NeighbourRow(1, 12.0, 12.0)]  # 2 mag plus faible : peut produire 1 %
+    bright = [gt.NeighbourRow(1, 12.0, 12.0)]  # 2 mag fainter: can produce 1%
     res = gt.neighbours(10.0, bright, 0.01, th)
     assert res.verdict == "inconclusive"
     assert next(v for v in res.values if v.name == "n_can_mimic").value == 1
-    faint = [gt.NeighbourRow(1, 30.0, 17.5)]  # trop faible pour 1 %
+    faint = [gt.NeighbourRow(1, 30.0, 17.5)]  # too faint for 1%
     assert gt.neighbours(10.0, faint, 0.01, th).verdict == "pass"
 
 
@@ -115,7 +115,7 @@ def test_static_indicators() -> None:
     assert gt.static_indicators({"ruwe": 3.0}, [], 2.0, th).verdict == "inconclusive"
     assert (
         gt.static_indicators({"ruwe": 1.0}, [4.001], 2.0, th).verdict == "fail"
-    )  # orbite NSS à 2P
+    )  # NSS orbit at 2P
 
 
 def test_parse_datalink_astrometry_and_rv() -> None:
@@ -139,7 +139,7 @@ def test_parse_datalink_astrometry_and_rv() -> None:
     )
     ep = gep.astrometry_epochs(table, s, ZP)
     assert len(ep.w) == n
-    assert ep.w[0] == pytest.approx(5.0)  # moyenne des CCD utilisés 1..9
+    assert ep.w[0] == pytest.approx(5.0)  # mean of the CCDs used 1..9
     assert ep.theta[0] == pytest.approx(np.radians(30.0))
     assert ep.t_bjd[0] - ZP == pytest.approx(100.0 + 20e9 / 86400e9 + 1e11 / 86400e9, abs=1e-3)
 

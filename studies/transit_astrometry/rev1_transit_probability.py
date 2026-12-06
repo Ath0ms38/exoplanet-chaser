@@ -1,15 +1,15 @@
-"""Étude « inverse » 1 : parmi les candidats astrométriques de Gaia DR4 (Gaia-ASOI), lesquels
-pourraient transiter, et TESS pourrait-il voir le transit ?
+"""Reverse study 1: among the Gaia DR4 astrometric candidates (Gaia-ASOI), which could transit,
+and could TESS see the transit?
 
-Pour chaque orbite publiée (nss_two_body_orbit) :
-- probabilité de transit : inclinaison Gaia i ± σ_i (loi normale) dans la fenêtre
-  |cos i| < (R* + R_c)/a × (1 + e sin ω)/(1 − e²) ; ω des orbites astrométriques connu à 180° près :
-  moyenne des deux orientations ;
-- profondeur (R_c/R*)², durée, instant de conjonction prédit et son incertitude en 2021,5
-  (milieu des données TESS), propagée depuis t_periastron, la période et ω ;
-- masses : nss_masses (m1, m2) ; rayon de l'étoile : ap_xp (FLAME, sinon GSP-Phot).
-Contrôle positif : candidats déjà connus pour transiter (TOI d'ExoFOP, même période).
-Sorties : reports/inverse_probabilites_transit.csv et un résumé à l'écran.
+For each published orbit (nss_two_body_orbit):
+- transit probability: Gaia inclination i ± σ_i (normal law) inside the window
+  |cos i| < (R* + R_c)/a × (1 + e sin ω)/(1 − e²); ω of astrometric orbits is known to 180°:
+  average of the two orientations;
+- depth (R_c/R*)², duration, predicted conjunction time and its uncertainty in 2021.5
+  (middle of the TESS data), propagated from t_periastron, the period and ω;
+- masses: nss_masses (m1, m2); star radius: ap_xp (FLAME, otherwise GSP-Phot).
+Positive control: candidates already known to transit (ExoFOP TOIs, same period).
+Outputs: reports/reverse_transit_probabilities.csv and an on-screen summary.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from scipy.stats import norm
 from exohunter.registry.crossmatch import separation_arcsec
 from exohunter.vet_gaia import orbit
 
-OUT = CTX.root / "reports/inverse_probabilites_transit.csv"
+OUT = CTX.root / "reports/reverse_transit_probabilities.csv"
 TOI_CSV = CTX.root / "data/raw/exofop/toi/2026-12-06.csv"
 RSUN_AU = 0.00465047
 TESS_MID_JD = orbit.year_to_jd(2021.5)
@@ -57,7 +57,7 @@ def f(x: object) -> float:
 
 
 def conj_time(tp: float, per: float, e: float, w_deg: float) -> float:
-    """Instant de conjonction (transit) après le périastre, ν = 90° − ω."""
+    """Conjunction (transit) time after periastron, ν = 90° − ω."""
     nu = math.pi / 2 - math.radians(w_deg)
     ea = 2 * math.atan2(math.sqrt(1 - e) * math.sin(nu / 2), math.sqrt(1 + e) * math.cos(nu / 2))
     return tp + per * ((ea - e * math.sin(ea)) / (2 * math.pi) % 1.0)
@@ -66,7 +66,7 @@ def conj_time(tp: float, per: float, e: float, w_deg: float) -> float:
 def analyse(r: Table.Row) -> dict[str, object] | None:
     per, e, w = f(r["period"]), f(r["eccentricity"]), f(r["arg_periastron"])
     inc, s_inc = f(r["inclination"]), f(r["inclination_error"])
-    # masses : nss_masses ; sinon FLAME pour l'étoile et a₀ (compagnon sombre) pour le compagnon
+    # masses: nss_masses; otherwise FLAME for the star and a₀ (dark companion) for the companion
     m1, m2 = f(r["m1"]), f(r["m2"])
     mass_src = "nss_masses"
     if not m1 > 0:
@@ -81,7 +81,7 @@ def analyse(r: Table.Row) -> dict[str, object] | None:
     rstar = rstar if rstar > 0 else f(r["radius_gspphot"])
     r_src = "Gaia"
     if not rstar > 0 and m1 > 0:
-        rstar, r_src = m1**0.8, "R ≈ M^0,8"
+        rstar, r_src = m1**0.8, "R ≈ M^0.8"
     if not (
         per > 0 and math.isfinite(inc) and s_inc > 0 and m1 > 0 and 0 < m2 < math.inf and rstar > 0
     ):
@@ -89,7 +89,7 @@ def analyse(r: Table.Row) -> dict[str, object] | None:
     e = e if math.isfinite(e) else 0.0
     w = w if math.isfinite(w) else 90.0
     a_au = ((m1 + m2) * (per / 365.25) ** 2) ** (1 / 3)
-    rc = max(0.1, m2) if m2 < 1.0 else m2**0.8  # R☉ : ~1 RJ jusqu'à 0,1 M☉, puis R ≈ M
+    rc = max(0.1, m2) if m2 < 1.0 else m2**0.8  # R☉: ~1 RJ up to 0.1 M☉, then R ≈ M
     p_tr, durs = [], []
     for ww in (w, w + 180.0):
         boost = (1 + e * math.sin(math.radians(ww))) / (1 - e * e)
@@ -141,9 +141,7 @@ def analyse(r: Table.Row) -> dict[str, object] | None:
 
 def main() -> None:
     t = adql(QUERY, "study_rev_orbits")
-    print(
-        f"orbites (candidats ASOI avec inclinaison) : {len(t)} ; étoiles : {len(set(t['source_id']))}"
-    )
+    print(f"orbits (ASOI candidates with inclination): {len(t)}; stars: {len(set(t['source_id']))}")
     best: dict[int, dict[str, object]] = {}
     for r in t:
         a = analyse(r)
@@ -153,9 +151,9 @@ def main() -> None:
         if sid not in best or float(a["significance"]) > float(best[sid]["significance"]):  # type: ignore[arg-type]
             best[sid] = a
     rows = list(best.values())
-    print(f"étoiles analysables (masses, rayon, inclinaison) : {len(rows)}")
+    print(f"analysable stars (masses, radius, inclination): {len(rows)}")
 
-    # contrôle positif : TOI déjà connus à la même période
+    # positive control: TOIs already known at the same period
     tois = Table.read(TOI_CSV, format="csv")
     from exohunter.pipeline import parse_coord
 
@@ -180,43 +178,43 @@ def main() -> None:
             ra, dec, p, name, disp = toi_pos[k]
             if separation_arcsec(float(a["ra"]), float(a["dec"]), ra, dec) < 5:  # type: ignore[arg-type]
                 same = p > 0 and abs(p / float(a["period"]) - 1) < 0.02  # type: ignore[arg-type]
-                a["toi"] = f"TOI-{name} {disp} P={p:.2f}" + (" (même période)" if same else "")
+                a["toi"] = f"TOI-{name} {disp} P={p:.2f}" + (" (same period)" if same else "")
 
     with OUT.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"écrit : {OUT.relative_to(CTX.root)}\n")
+    print(f"written: {OUT.relative_to(CTX.root)}\n")
 
     def arr(k: str) -> np.ndarray:
         return np.array([float(a[k]) for a in rows])  # type: ignore[arg-type]
 
     p, m2, per, stc = arr("p_transit"), arr("m2_mj"), arr("period"), arr("sigma_tc_2021_d")
     for lab, sel in (
-        ("planète (< 13 MJ)", m2 < 13),
-        ("naine brune (13–80 MJ)", (m2 >= 13) & (m2 < 80)),
-        ("étoile (≥ 80 MJ)", m2 >= 80),
+        ("planet (< 13 MJ)", m2 < 13),
+        ("brown dwarf (13–80 MJ)", (m2 >= 13) & (m2 < 80)),
+        ("star (≥ 80 MJ)", m2 >= 80),
     ):
         print(
-            f"{lab:24s} N = {sel.sum():5d} ; transits attendus (Σ probabilités) : {p[sel].sum():6.1f} ; "
-            f"P > 10 % : {np.sum(p[sel] > 0.1):4d} ; P > 50 % : {np.sum(p[sel] > 0.5):4d}"
+            f"{lab:24s} N = {sel.sum():5d} ; expected transits (Σ probabilities): {p[sel].sum():6.1f} ; "
+            f"P > 10 %: {np.sum(p[sel] > 0.1):4d}; P > 50 %: {np.sum(p[sel] > 0.5):4d}"
         )
     print(
-        f"\npériodes : médiane {np.median(per):.0f} j ; quantiles 10/90 % {np.percentile(per, 10):.0f}/{np.percentile(per, 90):.0f} j"
+        f"\nperiods: median {np.median(per):.0f} d; 10/90 % quantiles {np.percentile(per, 10):.0f}/{np.percentile(per, 90):.0f} d"
     )
     good = p > 0.1
     print(
-        f"incertitude sur l'instant du transit en 2021,5 (P > 10 %) : médiane {np.median(stc[good]):.1f} j ; "
-        f"< 5 j : {np.sum(stc[good] < 5)} ; < 1 j : {np.sum(stc[good] < 1)}"
+        f"uncertainty on the transit time in 2021.5 (P > 10 %): median {np.median(stc[good]):.1f} d; "
+        f"< 5 d: {np.sum(stc[good] < 5)}; < 1 d: {np.sum(stc[good] < 1)}"
     )
     known = [a for a in rows if a["toi"]]
     print(
-        f"\ncontrôle positif : {len(known)} candidats ASOI à moins de 5″ d'un TOI ; même période : "
-        f"{sum('même période' in str(a['toi']) for a in known)}"
+        f"\npositive control: {len(known)} ASOI candidates within 5″ of a TOI; same period: "
+        f"{sum('same period' in str(a['toi']) for a in known)}"
     )
     for a in sorted(known, key=lambda a: -float(a["p_transit"]))[:15]:  # type: ignore[arg-type]
         print(
-            f"  {a['candidate']} {a['toi']} | Gaia P={float(a['period']):.2f} j i={float(a['inclination']):.1f}±"
+            f"  {a['candidate']} {a['toi']} | Gaia P={float(a['period']):.2f} d i={float(a['inclination']):.1f}±"
             f"{float(a['inclination_error']):.1f}° m2={float(a['m2_mj']):.0f} MJ P_tr={float(a['p_transit']):.2f}"
         )
 

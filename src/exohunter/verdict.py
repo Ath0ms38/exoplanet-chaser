@@ -1,4 +1,4 @@
-"""Statut final d'un candidat (règle `verdict` de thresholds.yaml, versionnée)."""
+"""Final status of a candidate (versioned `verdict` rule in thresholds.yaml)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ STATUSES = ("candidat_robuste", "a_suivre", "faux_positif_probable", "non_detect
 @dataclass(frozen=True)
 class Decision:
     status: str
-    justifying: list[str]  # identifiants de métriques
+    justifying: list[str]  # metric identifiers
 
 
 def decide(
@@ -21,7 +21,7 @@ def decide(
     score: tuple[float, float, float] | None,
     th: Thresholds,
 ) -> Decision:
-    """`verdicts` : test → (verdict, metric_id de la métrique « verdict ») ; `score` : (p, bas, haut)."""
+    """`verdicts`: test → (verdict, metric_id of the "verdict" metric); `score`: (p, low, high)."""
     critical = list(th.raw("critical_tests"))
     fails = [mid for test, (v, mid) in verdicts.items() if test in critical and v == "fail"]
     if fails:
@@ -31,7 +31,7 @@ def decide(
     if detect and detect[0] == "fail" and (mono is None or mono[0] != "pass"):
         return Decision("non_detecte_tess", [detect[1]] + ([mono[1]] if mono else []))
     if score is None:
-        # Sans probabilité calibrée, aucun candidat n'est déclaré robuste.
+        # Without a calibrated probability, no candidate is declared robust.
         return Decision("a_suivre", [])
     _, lo, hi = score
     if lo >= th.f("robust_p_lo_min"):

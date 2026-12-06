@@ -1,4 +1,4 @@
-"""Tests photométriques : pair/impair, éclipse secondaire, forme en V."""
+"""Photometric tests: odd/even, secondary eclipse, V shape."""
 
 from __future__ import annotations
 
@@ -42,12 +42,12 @@ def odd_even(
     th: Thresholds,
     sector: npt.NDArray[np.int64] | None = None,
 ) -> TestResult:
-    """Profondeurs des transits pairs et impairs.
+    """Depths of the even and odd transits.
 
-    La différence se calcule secteur par secteur, puis se combine : la profondeur varie d'un
-    secteur à l'autre (chaînes SPOC, TESS-SPOC, QLP, cadences différentes), et mélanger les
-    secteurs crée une fausse différence (cas réel TOI-5330, 5 décembre 2026). L'erreur est
-    agrandie quand les secteurs se contredisent plus que leur bruit ne le permet.
+    The difference is computed sector by sector, then combined: the depth varies from one
+    sector to another (SPOC, TESS-SPOC, QLP pipelines, different cadences), and mixing the
+    sectors creates a false difference (real case TOI-5330, 5 December 2026). The error is
+    inflated when the sectors contradict each other more than their noise allows.
     """
     groups = np.zeros(len(time), dtype=np.int64) if sector is None else np.asarray(sector)
     diffs, errs = [], []
@@ -59,7 +59,9 @@ def odd_even(
             errs.append(r[1])
     whole = _odd_even_diff(time, flux, period, t0, duration)
     if not diffs or whole is None:
-        return not_applicable(MODULE, "odd_even", "il faut au moins un transit pair et un impair")
+        return not_applicable(
+            MODULE, "odd_even", "at least one even and one odd transit are needed"
+        )
     d, e = np.asarray(diffs), np.asarray(errs)
     w = 1 / e**2
     mean = float(np.sum(w * d) / np.sum(w))
@@ -84,26 +86,26 @@ def odd_even(
     )
 
 
-SCAN_DURATIONS = (0.4, 0.7, 1.0, 1.5)  # × durée du transit (orbite excentrique : durée différente)
+SCAN_DURATIONS = (0.4, 0.7, 1.0, 1.5)  # × transit duration (eccentric orbit: different duration)
 
 
 @dataclass(frozen=True)
 class SecondaryScan:
-    phase: float  # phase (fraction de période depuis le transit) du creux le plus significatif
-    duration: float  # j
+    phase: float  # phase (fraction of the period since transit) of the most significant dip
+    duration: float  # d
     depth: float
     err: float
-    sigma: float  # significativité normalisée par la dispersion des autres phases (bruit corrélé)
-    n_orbits: int  # orbites couvrant la phase du creux
+    sigma: float  # significance normalised by the scatter of the other phases (correlated noise)
+    n_orbits: int  # orbits covering the phase of the dip
 
 
 def _scan(
     ph: FloatArray, f: FloatArray, med: float, sigma: float, centres: FloatArray, w: float
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Boîtes de largeur w (en phase) centrées sur `centres` : profondeur, erreur et SNR
-    normalisé par la dispersion robuste des SNR de toutes les phases (bruit corrélé). NaN si la
-    boîte contient moins de 5 points. `ph` est trié."""
-    ph3 = np.concatenate([ph - 1, ph, ph + 1])  # boîtes qui chevauchent la phase 0/1
+    """Boxes of width w (in phase) centred on `centres`: depth, error and SNR
+    normalised by the robust scatter of the SNRs over all phases (correlated noise). NaN if the
+    box contains fewer than 5 points. `ph` is sorted."""
+    ph3 = np.concatenate([ph - 1, ph, ph + 1])  # boxes that straddle phase 0/1
     cs = np.concatenate([[0.0], np.cumsum(np.concatenate([f, f, f]))])
     lo = np.searchsorted(ph3, centres - w / 2)
     hi = np.searchsorted(ph3, centres + w / 2)
@@ -125,18 +127,18 @@ def _scan(
 def secondary_scan(
     time: FloatArray, flux: FloatArray, period: float, t0: float, duration: float
 ) -> SecondaryScan | None:
-    """Recherche d'une éclipse secondaire à toutes les phases. Sur une orbite excentrique, elle
-    n'est pas à la phase 0,5 (cas réel TOI-1635.01 : creux de 7,7 % à la phase 0,75, que le test
-    à la phase 0,5 ne voyait pas). Repliement en phase et sommes cumulées : rapide même sur
-    30 secteurs.
+    """Search for a secondary eclipse at all phases. On an eccentric orbit, it
+    is not at phase 0.5 (real case TOI-1635.01: a 7.7% dip at phase 0.75, which the test
+    at phase 0.5 did not see). Phase folding and cumulative sums: fast even on
+    30 sectors.
 
-    Une vraie éclipse secondaire se répète à chaque orbite ; un creux isolé (transit d'une autre
-    planète, éclipse d'une binaire voisine, défaut instrumental) non. Pour les meilleures phases
-    du balayage, la profondeur est donc mesurée orbite par orbite, et la significativité retenue
-    vient de la MÉDIANE des SNR par orbite (insensible à une minorité d'orbites aberrantes), mise
-    à l'échelle d'un SNR combiné et divisée par la dispersion robuste du balayage (bruit
-    corrélé). Il faut au moins 3 orbites couvrant la phase. Seuil calibré sur de vraies courbes
-    TESS (studies/transit_astrometry/calib_secondary_scan.py)."""
+    A real secondary eclipse repeats on every orbit; an isolated dip (transit of another
+    planet, eclipse of a neighbouring binary, instrumental defect) does not. For the best phases
+    of the scan, the depth is therefore measured orbit by orbit, and the significance kept
+    comes from the MEDIAN of the per-orbit SNRs (insensitive to a minority of outlying orbits),
+    scaled to a combined SNR and divided by the robust scatter of the scan (correlated
+    noise). At least 3 orbits covering the phase are needed. Threshold calibrated on real TESS
+    light curves (studies/transit_astrometry/calib_secondary_scan.py)."""
     out = ~in_transit(time, period, t0, 2.0 * duration)
     t, f = time[out], flux[out]
     if len(t) < 50:
@@ -166,8 +168,8 @@ def secondary_scan(
         if len(snr_k) < 3:
             continue
         if w not in event_scale:
-            # bruit réel à l'échelle d'une éclipse : mêmes boîtes, orbite par orbite, à 60 phases
-            # tirées au hasard (bruit corrélé, variabilité de l'étoile, autres creux)
+            # real noise at the scale of an eclipse: same boxes, orbit by orbit, at 60 phases
+            # drawn at random (correlated noise, stellar variability, other dips)
             ref = np.concatenate(
                 [
                     _per_orbit_snr(t_s, f_s, ph_s, med, sigma, period, t0, float(x), w)
@@ -189,7 +191,7 @@ def secondary_scan(
 
 
 def _box_index(ph: FloatArray, c: float, w: float) -> npt.NDArray[np.int64]:
-    """Indices des points (phases triées) dans la boîte [c − w/2, c + w/2], modulo 1."""
+    """Indices of the points (sorted phases) in the box [c − w/2, c + w/2], modulo 1."""
     lo, hi = c - w / 2, c + w / 2
     segs = [(max(lo, 0.0), min(hi, 1.0))]
     if lo < 0:
@@ -211,8 +213,8 @@ def _per_orbit_snr(
     c: float,
     w: float,
 ) -> FloatArray:
-    """SNR du creux dans la boîte (phase c, largeur w), orbite par orbite (≥ 3 points) ;
-    `ph` trié, `t` et `f` dans le même ordre."""
+    """SNR of the dip in the box (phase c, width w), orbit by orbit (≥ 3 points);
+    `ph` sorted, `t` and `f` in the same order."""
     sel = _box_index(ph, c, w)
     if len(sel) == 0:
         return np.zeros(0)
@@ -227,7 +229,7 @@ def _per_orbit_snr(
 def _spread(
     ph: FloatArray, f: FloatArray, med: float, sigma: float, centres: FloatArray, w: float
 ) -> float:
-    """Dispersion robuste des SNR bruts du balayage (≥ 1) : facteur du bruit corrélé."""
+    """Robust scatter of the raw SNRs of the scan (≥ 1): correlated-noise factor."""
     depth, err, _ = _scan(ph, f, med, sigma, centres, w)
     snr = (depth / err)[np.isfinite(depth)]
     return max(1.4826 * float(np.median(np.abs(snr - np.median(snr)))), 1.0)
@@ -241,7 +243,7 @@ def secondary_eclipse(
     depth, err, snr, n_in = box_stats(t, f, period, t0 + 0.5 * period, duration)
     scan = secondary_scan(time, flux, period, t0, duration)
     if n_in < 3 and scan is None:
-        return not_applicable(MODULE, "secondary_eclipse", "phases hors transit non couvertes")
+        return not_applicable(MODULE, "secondary_eclipse", "out-of-transit phases not covered")
     values = []
     fail = False
     if n_in >= 3:
@@ -258,7 +260,7 @@ def secondary_eclipse(
 
 
 def trapezoid(t: FloatArray, depth: float, t14: float, ratio: float, dt: float) -> FloatArray:
-    """Trapèze centré en `dt` ; `ratio` = durée totale d'entrée + sortie / t14 (0 : boîte, 1 : V)."""
+    """Trapezoid centred on `dt`; `ratio` = total ingress + egress duration / t14 (0: box, 1: V)."""
     x = np.abs(t - dt)
     half = 0.5 * t14
     ingress = max(0.5 * ratio * t14, 1e-9)
@@ -292,7 +294,7 @@ def v_shape(
     time: FloatArray, flux: FloatArray, period: float, t0: float, duration: float, th: Thresholds
 ) -> TestResult:
     if in_transit(time, period, t0, duration).sum() < 10:
-        return not_applicable(MODULE, "v_shape", "moins de 10 points en transit")
+        return not_applicable(MODULE, "v_shape", "fewer than 10 in-transit points")
     depth, t14, ratio, _ = fit_trapezoid(time, flux, period, t0, duration)
     verdict = "fail" if ratio > th.f("vshape_max_ratio") else "pass"
     return TestResult(

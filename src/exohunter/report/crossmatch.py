@@ -1,4 +1,4 @@
-"""Rapport de croisement Gaia DR4 ↔ TIC (porte de la phase 0)."""
+"""Gaia DR4 ↔ TIC crossmatch report (phase 0 gate)."""
 
 from __future__ import annotations
 

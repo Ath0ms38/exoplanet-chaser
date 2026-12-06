@@ -1,71 +1,71 @@
-# Seuils des tests. NON FIGÉS : l'utilisateur les valide, puis on passe frozen: true
-# et on pose une étiquette Git avant la phase 4 (pré-enregistrement). Aucun seuil n'est
-# codé en dur dans le code : chaque test lit ses valeurs ici.
+# Test thresholds. NOT FROZEN: the user validates them, then we set frozen: true
+# and add a Git tag before phase 4 (pre-registration). No threshold is
+# hard-coded in the code: every test reads its values here.
 version: 1
 frozen: false
 
 phase0:
-  period_rel_tol: 0.001         # écart relatif maximal, période BLS vs période publiée
+  period_rel_tol: 0.001         # maximum relative difference, BLS period vs published period
 
 detect:
-  min_window_d: 0.5             # fenêtre biweight minimale (jours)
-  window_durations: 3.0         # fenêtre = max(min_window_d, 3 × durée attendue)
+  min_window_d: 0.5             # minimum biweight window (days)
+  window_durations: 3.0         # window = max(min_window_d, 3 × expected duration)
   alias_factors: [0.3333333333, 0.5, 1.0, 2.0, 3.0]
-  alias_window_frac: 0.02       # recherche à ± 2 % autour de chaque alias
-  min_snr: 7.1                  # SNR minimal pour déclarer une détection
-  min_transits: 2               # sinon mode monotransit
+  alias_window_frac: 0.02       # search within ± 2 % around each alias
+  min_snr: 7.1                  # minimum SNR to declare a detection
+  min_transits: 2               # otherwise monotransit mode
   mono_min_snr: 8.0
-  full_search: tls              # tls, bls (plus rapide) ou none
-  full_search_period_max_d: 40.0   # recherche complète limitée (données TESS sur plusieurs années)
-  full_min_sde: 9.0             # SDE ≥ 9 : fausse alarme < 1e-4 (Hippke & Heller 2019)
-  period_match_rel_tol: 0.002   # périodes TESS « identiques » (à un facteur 1/3, 1/2, 2, 3 près)
+  full_search: tls              # tls, bls (faster) or none
+  full_search_period_max_d: 40.0   # full search limited (TESS data spanning several years)
+  full_min_sde: 9.0             # SDE ≥ 9: false alarm < 1e-4 (Hippke & Heller 2019)
+  period_match_rel_tol: 0.002   # "identical" TESS periods (up to a factor of 1/3, 1/2, 2, 3)
 
 vet_tess:
-  odd_even_max_sigma: 3.0       # écart pair/impair au-delà → fail
-  secondary_max_sigma: 3.0      # creux à la phase 0,5 au-delà → fail
-  # creux répété à une phase quelconque (orbite excentrique), significativité par orbite (médiane).
-  # Calibré le 6 déc. 2026 sur de vraies courbes TESS (calib_secondary_scan.py) : au-delà de 20,
-  # 0,5 % des planètes confirmées ou connues (1/183) et 17 % des faux positifs (3/18 ;
-  # TOI-1635.01 : 191). Au-delà de 10 : 2,7 % des planètes, autant de faux positifs.
+  odd_even_max_sigma: 3.0       # odd/even difference above this → fail
+  secondary_max_sigma: 3.0      # dip at phase 0.5 above this → fail
+  # repeated dip at any phase (eccentric orbit), significance per orbit (median).
+  # Calibrated on 6 Dec 2026 on real TESS light curves (calib_secondary_scan.py): above 20,
+  # 0.5 % of confirmed or known planets (1/183) and 17 % of false positives (3/18;
+  # TOI-1635.01: 191). Above 10: 2.7 % of planets, as many false positives.
   secondary_scan_max_sigma: 20.0
-  vshape_max_ratio: 0.9         # (durée d'entrée+sortie)/(durée totale) ; au-delà → fail (rasant/V)
-  centroid_max_sigma: 3.0       # décalage du centroïde de l'image de différence
-  centroid_min_offset_arcsec: 3.0   # et décalage au-delà duquel on déclare une source voisine
-  centroid_bright_max_dmag: 0.0     # voisine au moins aussi brillante que la cible
-  centroid_bright_angle_deg: 30.0    # décalage dirigé vers elle à 30° près → biais probable
-  # Test « quelle étoile varie ? » (ajustement de PSF sur l'image de différence)
-  psf_sigma_grid_px: [0.5, 2.5]      # largeurs gaussiennes essayées (pixels)
-  psf_neighbour_max_dmag: 7.5        # voisines au plus 7,5 mag plus faibles (borné par la profondeur)
-  psf_min_snr: 5.0                   # baisse de la cible dans les pixels, en σ
-  psf_dchi2_fail: 25.0               # une voisine explique mieux, de Δχ² ≥ 25 → échec
-  triceratops_fpp_max: 0.015    # validation statistique (Giacalone 2021)
+  vshape_max_ratio: 0.9         # (ingress+egress duration)/(total duration); above this → fail (grazing/V)
+  centroid_max_sigma: 3.0       # shift of the difference-image centroid
+  centroid_min_offset_arcsec: 3.0   # and shift beyond which a neighbouring source is declared
+  centroid_bright_max_dmag: 0.0     # neighbour at least as bright as the target
+  centroid_bright_angle_deg: 30.0    # shift pointing towards it to within 30° → probable bias
+  # "Which star varies?" test (PSF fit on the difference image)
+  psf_sigma_grid_px: [0.5, 2.5]      # Gaussian widths tried (pixels)
+  psf_neighbour_max_dmag: 7.5        # neighbours at most 7.5 mag fainter (bounded by the depth)
+  psf_min_snr: 5.0                   # target dimming in the pixels, in σ
+  psf_dchi2_fail: 25.0               # a neighbour explains it better, by Δχ² ≥ 25 → fail
+  triceratops_fpp_max: 0.015    # statistical validation (Giacalone 2021)
   triceratops_nfpp_max: 0.001
   triceratops_likely_fpp_max: 0.5
-  triceratops_nsamples: 20       # sous-échantillons par point pour intégrer le modèle sur la pose
-  triceratops_parallel: true     # calcul vectorisé des scénarios (beaucoup plus rapide)
+  triceratops_nsamples: 20       # sub-samples per point to integrate the model over the exposure
+  triceratops_parallel: true     # vectorised computation of the scenarios (much faster)
 
 vet_gaia:
-  min_in_transit_epochs: 3      # N_in en dessous → not_applicable
-  ruwe_max: 1.4                 # indicatif seulement
-  ipd_frac_multi_peak_max: 5    # %, indicatif
-  rv_min_valid_epochs: 6        # sinon not_applicable
-  rv_stellar_mass_msun: 0.08    # au-delà : compagnon stellaire
+  min_in_transit_epochs: 3      # N_in below this → not_applicable
+  ruwe_max: 1.4                 # indicative only
+  ipd_frac_multi_peak_max: 5    # %, indicative
+  rv_min_valid_epochs: 6        # otherwise not_applicable
+  rv_stellar_mass_msun: 0.08    # above this: stellar companion
   rv_sigma_clip: 5.0
   photocenter_max_sigma: 3.0
   photocenter_n_permutations: 2000
-  astrometry_clip_sigma: 5.0   # rejet des centroïdes aberrants (modèle avec déplacement)
+  astrometry_clip_sigma: 5.0   # rejection of outlier centroids (model with displacement)
   chromatic_max_sigma: 3.0
-  chromatic_ld_tolerance: 0.15  # écart relatif BP/RP toléré pour l'assombrissement centre-bord
-  neighbour_radius_arcsec: 63.0 # ~3 pixels TESS
+  chromatic_ld_tolerance: 0.15  # relative BP/RP difference tolerated for limb darkening
+  neighbour_radius_arcsec: 63.0 # ~3 TESS pixels
   neighbour_max_delta_mag: 8.0
-  contamination_max: 0.5        # fraction de flux des voisins dans l'ouverture
-  nss_period_rel_tol: 0.01      # orbite NSS à P ou 2P du transit → binaire
+  contamination_max: 0.5        # fraction of neighbour flux in the aperture
+  nss_period_rel_tol: 0.01      # NSS orbit at P or 2P of the transit → binary
   seed: 20261205
 
 characterize:
   albedo: 0.3
-  rp_max_rjup: 2.0              # rp_too_large au-delà
-  density_max_sigma: 3.0        # density_mismatch au-delà
+  rp_max_rjup: 2.0              # rp_too_large above this
+  density_max_sigma: 3.0        # density_mismatch above this
   period_alias_rel_tol: 0.001
   mcmc_walkers: 32
   mcmc_steps: 3000
@@ -75,23 +75,23 @@ characterize:
   seed: 20261205
 
 combine:
-  conformal_alpha: 0.1          # intervalles à 90 %
+  conformal_alpha: 0.1          # 90 % intervals
   test_fraction: 0.25
   calibration_fraction: 0.25
   seed: 20261205
 
 verdict:
-  # Règle du statut final (§3.4 table verdicts). Tests « critiques » : un fail suffit
-  # à classer en faux positif probable.
+  # Rule for the final status (§3.4 verdicts table). "Critical" tests: a single fail is enough
+  # to classify as a probable false positive.
   critical_tests: [odd_even, secondary_eclipse, centroid_offset, source_psf, rv_fold, photocenter_fold, rp_too_large]
-  robust_p_lo_min: 0.7          # borne basse de p_planet
-  fp_p_hi_max: 0.3              # borne haute de p_planet
+  robust_p_lo_min: 0.7          # lower bound of p_planet
+  fp_p_hi_max: 0.3              # upper bound of p_planet
 
 agents:
   model: claude-opus-5-5
-  max_iterations: 12            # appels d'outils par candidat
+  max_iterations: 12            # tool calls per candidate
   max_output_tokens_total: 60000
   effort: medium
-  # Repli côté serveur en cas de refus du modèle (bêta server-side-fallback-2026-07-01).
-  # Mettre null pour le désactiver.
+  # Server-side fallback if the model refuses (beta server-side-fallback-2026-07-01).
+  # Set to null to disable it.
   fallbacks: default

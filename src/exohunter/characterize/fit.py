@@ -1,4 +1,4 @@
-"""Ajustement du transit TESS (batman + emcee) et grandeurs dérivées."""
+"""TESS transit fit (batman + emcee) and derived quantities."""
 
 from __future__ import annotations
 
@@ -34,10 +34,30 @@ class Posterior:
 
 
 def a_over_rs(rho: float | FloatArray, period: float | FloatArray) -> FloatArray:
-    """a/R* depuis la densité stellaire (g/cm³) et la période (jours), 3e loi de Kepler."""
+    """a/R* from the stellar density (g/cm³) and the period (days), Kepler's third law."""
     return np.asarray(
         (G_CGS * np.asarray(rho) * (np.asarray(period) * DAY) ** 2 / (3 * math.pi)) ** (1 / 3)
     )
+
+
+def t14_hours(
+    period: float | FloatArray,
+    k: float | FloatArray,
+    b: float | FloatArray,
+    a_rs: float | FloatArray,
+) -> FloatArray:
+    """Total transit duration T14 (hours), circular orbit (Seager and Mallén-Ornelas 2003).
+
+    T14 = P/π · arcsin( √((1+k)² − b²) / (a/R* · sin i) ), with cos i = b / (a/R*). Cases
+    with no transit (b > 1 + k) or unphysical ones give NaN.
+    """
+    p, kk, bb, a = (np.asarray(v, dtype=np.float64) for v in (period, k, b, a_rs))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sin_i = np.sqrt(1.0 - np.clip(bb / a, -1.0, 1.0) ** 2)
+        chord = np.sqrt((1.0 + kk) ** 2 - bb**2)  # NaN if no transit
+        arg = np.clip(chord / (a * sin_i), 0.0, 1.0)
+        out = p / math.pi * np.arcsin(arg) * 24.0
+    return np.asarray(np.where(np.isfinite(chord) & (a > 0), out, np.nan), dtype=np.float64)
 
 
 class TransitModel:
@@ -120,7 +140,7 @@ def fit_transit(
     start[:, 3] = np.abs(start[:, 3])
     start[:, 5:] = np.clip(start[:, 5:], 0.01, 0.99)
     sampler = emcee.EnsembleSampler(n_walk, len(p0), lp)
-    sampler.random_state = np.random.RandomState(th.i("seed")).get_state()  # reproductible
+    sampler.random_state = np.random.RandomState(th.i("seed")).get_state()  # reproducible
     sampler.run_mcmc(start, th.i("mcmc_steps"), progress=False)
     chain = sampler.get_chain(discard=th.i("mcmc_burn"), flat=True)
     samples = {n: chain[:, i] for i, n in enumerate(NAMES)}
@@ -137,6 +157,10 @@ def derived(post: Posterior, star: StellarParams, albedo: float) -> list[Value]:
         "inc": np.degrees(np.arccos(s["b"] / a_rs)),
     }
     out["depth_fit"] = s["rp"] ** 2
+    t14 = t14_hours(s["period"], s["rp"], s["b"], a_rs)
+    t14 = t14[np.isfinite(t14)]
+    if len(t14):
+        out["t14"] = t14
     rng = np.random.default_rng(0)
     if star.radius:
         r = star.radius + (star.radius_err or 0) * rng.standard_normal(len(rho))
@@ -154,6 +178,7 @@ def derived(post: Posterior, star: StellarParams, albedo: float) -> list[Value]:
         "a_au": "AU",
         "Teq": "K",
         "depth_fit": "frac",
+        "t14": "h",
     }
     for k, arr in out.items():
         q = np.percentile(arr, [16, 50, 84])
@@ -172,7 +197,7 @@ def as_dict(values: list[Value]) -> dict[str, Value]:
 def rp_too_large(values: dict[str, Value], th: Thresholds) -> TestResult:
     v = values.get("Rp_rjup")
     if v is None or v.value is None:
-        return inconclusive(MODULE, "rp_too_large", "rayon stellaire inconnu")
+        return inconclusive(MODULE, "rp_too_large", "stellar radius unknown")
     lower = v.value - (v.err_lo or 0)
     verdict = "fail" if lower > th.f("rp_max_rjup") else "pass"
     return TestResult("rp_too_large", MODULE, [Value("Rp_rjup_lower", lower, "Rjup")], verdict)
@@ -182,7 +207,7 @@ def density_mismatch(values: dict[str, Value], star: StellarParams, th: Threshol
     v = values.get("rho_star_fit")
     cat = star.density
     if v is None or v.value is None or cat is None:
-        return inconclusive(MODULE, "density_mismatch", "densité stellaire inconnue")
+        return inconclusive(MODULE, "density_mismatch", "stellar density unknown")
     err_fit = 0.5 * ((v.err_lo or 0) + (v.err_hi or 0))
     sig = sigma_diff(v.value, err_fit, cat[0], cat[1])
     verdict = "fail" if sig > th.f("density_max_sigma") else "pass"
@@ -204,9 +229,9 @@ def period_alias(p_tess: float, p_input: float, th: Thresholds) -> TestResult:
         ""
         if same
         else (
-            f"la période d'entrée est un alias (× {near[0]:.3g})"
+            f"the input period is an alias (× {near[0]:.3g})"
             if near
-            else "périodes sans rapport simple"
+            else "periods with no simple ratio"
         )
     )
     return TestResult("period_alias", MODULE, [Value("ratio", ratio)], verdict, note)

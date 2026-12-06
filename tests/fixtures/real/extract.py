@@ -1,10 +1,10 @@
-"""Extrait de vraies courbes TESS (cache data/raw) vers de petits fichiers de test.
+"""Extract real TESS light curves (data/raw cache) into small test files.
 
-Usage (depuis la racine du dépôt, cache rempli) :
+Usage (from the repository root, with the cache filled):
     EXOHUNTER_OFFLINE=1 uv run python tests/fixtures/real/extract.py
 
-Chaque courbe est détendancée par le pipeline, puis moyennée par tranches de 10 minutes
-pour rester légère. Les empreintes SHA-256 des fichiers MAST d'origine sont écrites dans
+Each curve is detrended by the pipeline, then averaged in 10-minute bins
+to stay light. The SHA-256 fingerprints of the original MAST files are written to
 `provenance.json`.
 """
 
@@ -23,7 +23,7 @@ OUT = Path(__file__).resolve().parent
 BIN_D = 10.0 / 1440.0
 
 TARGETS = {
-    # nom : (TIC, secteurs à garder ou None pour tous)
+    # name: (TIC, sectors to keep or None for all)
     "hatp25": (35022727, [70, 71]),
     "toi5330": (436843539, None),
     "rotator_eh3": (238329483, [None]),

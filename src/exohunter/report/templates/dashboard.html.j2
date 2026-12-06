@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,27 +7,27 @@
 {% include "_style.html.j2" %}
 </head>
 <body>
-<h1>exohunter — tableau de bord</h1>
-<div class="muted">Campagne <code>{{ campaign }}</code> · {{ rows | length }} candidats · généré le {{ generated_at }}</div>
+<h1>exohunter — dashboard</h1>
+<div class="muted">Campaign <code>{{ campaign }}</code> · {{ rows | length }} candidates · generated on {{ generated_at }}</div>
 
 <div class="tiles">
 {% for status, n in counts %}
-  <div class="tile"><span class="muted {{ status }}">{{ status }}</span><b>{{ n }}</b></div>
+  <div class="tile"><span class="muted {{ status }}">{{ label(status) }}</span><b>{{ n }}</b></div>
 {% endfor %}
 </div>
 
 <p>
-  Afficher :
+  Show:
   {% for status, n in counts %}
-  <label><input type="checkbox" class="filter" value="{{ status }}" checked> {{ status }}</label>
+  <label><input type="checkbox" class="filter" value="{{ status }}" checked> {{ label(status) }}</label>
   {% endfor %}
 </p>
 
 <table id="t">
   <thead>
     <tr>
-      <th class="sort" data-k="0">Candidat</th><th class="sort" data-k="1">Statut</th><th class="sort" data-k="2">p(planète)</th>
-      <th>Intervalle</th><th class="sort" data-k="4">Période (j)</th><th class="sort" data-k="5">Rp (R⊕)</th><th>Nouveauté</th>
+      <th class="sort" data-k="0">Candidate</th><th class="sort" data-k="1">Status</th><th class="sort" data-k="2">p(planet)</th>
+      <th>Interval</th><th class="sort" data-k="4">Period (d)</th><th class="sort" data-k="5">Rp (R⊕)</th><th>Novelty</th>
       {% for t in key_tests %}<th>{{ t }}</th>{% endfor %}
     </tr>
   </thead>
@@ -35,19 +35,19 @@
   {% for r in rows %}
   <tr data-status="{{ r.status }}">
     <td><a href="candidates/{{ r.cand_id }}.html">{{ r.cand_id }}</a></td>
-    <td><span class="chip {{ r.status }}">{{ r.status }}</span></td>
+    <td><span class="chip {{ r.status }}">{{ label(r.status) }}</span></td>
     <td data-v="{{ r.p if r.p is not none else -1 }}">{{ fmt(r.p, 2) }}</td>
     <td>{% if r.lo is not none %}{{ fmt(r.lo, 2) }}–{{ fmt(r.hi, 2) }}{% else %}—{% endif %}</td>
     <td data-v="{{ r.period if r.period is not none else -1 }}">{{ fmt(r.period) }}</td>
     <td data-v="{{ r.rp if r.rp is not none else -1 }}">{{ fmt(r.rp, 3) }}</td>
-    <td class="{{ r.novelty }}">{{ r.novelty or '—' }}</td>
+    <td class="{{ r.novelty }}">{{ label(r.novelty) }}</td>
     {% for t in key_tests %}<td><span class="chip {{ r.tests.get(t, 'none') }}">{{ r.tests.get(t, '—') }}</span></td>{% endfor %}
   </tr>
   {% endfor %}
   </tbody>
 </table>
 
-<p class="notes">Exports : <a href="exports/catalog.csv">catalog.csv</a> · <a href="exports/ctoi_draft.csv">ctoi_draft.csv</a> · <a href="exports/note_draft.md">note_draft.md</a>. Rien n'est envoyé automatiquement à ExoFOP, arXiv ou Zenodo.</p>
+<p class="notes">Exports: <a href="exports/catalog.csv">catalog.csv</a> · <a href="exports/ctoi_draft.csv">ctoi_draft.csv</a> · <a href="exports/note_draft.md">note_draft.md</a>. Nothing is sent automatically to ExoFOP, arXiv or Zenodo.</p>
 
 <script>
 for (const box of document.querySelectorAll(".filter")) {

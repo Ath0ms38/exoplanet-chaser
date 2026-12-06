@@ -1,8 +1,8 @@
-"""Calibration de la recherche d'éclipse secondaire à toutes les phases, sur de vraies courbes TESS
-en cache, dans les conditions d'emploi : éphéméride réelle d'un TOI d'ExoFOP, transits de tous les
-TOI de l'étoile masqués. Planètes confirmées ou connues (CP, KP) : un creux signalé est une fausse
-alarme (sauf occultation réelle d'un Jupiter chaud, peu profonde). Faux positifs (FP) : beaucoup
-sont des binaires à éclipses, que le test doit signaler."""
+"""Calibration of the all-phase secondary-eclipse search, on real cached TESS light curves, under
+the conditions of use: real ephemeris of an ExoFOP TOI, transits of all the star's TOIs masked.
+Confirmed or known planets (CP, KP): a flagged dip is a false alarm (except a real, shallow
+occultation of a hot Jupiter). False positives (FP): many are eclipsing binaries, which the test
+should flag."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def main(limit: int) -> None:
         for r in good:
             mask |= in_transit(p.time, float(r["P"]), float(r["t0"]), 2 * float(r["dur"]))
         for r in tests:
-            # les autres TOI de l'étoile sont masqués ; le sien l'est dans secondary_scan
+            # the star's other TOIs are masked; its own is masked inside secondary_scan
             others = mask & ~in_transit(p.time, float(r["P"]), float(r["t0"]), 2 * float(r["dur"]))
             s = secondary_scan(
                 p.time[~others], p.flux[~others], float(r["P"]), float(r["t0"]), float(r["dur"])
@@ -89,14 +89,14 @@ def main(limit: int) -> None:
                         s.depth / float(r["depth"]) if r["depth"] else math.nan,
                     )
                 )
-    print(f"étoiles : {n}")
+    print(f"stars: {n}")
     for key, v in res.items():
         sig = np.array([x[1] for x in v])
-        print(f"\n{key} : {len(v)} TOI")
+        print(f"\n{key}: {len(v)} TOI")
         for thr in (5, 7, 10, 15, 20):
             print(f"  σ > {thr:>2} : {np.mean(sig > thr):.1%}")
         for toi, sg, ratio in sorted(v, key=lambda x: -x[1])[:8]:
-            print(f"    TOI-{toi} σ = {sg:.1f}, profondeur secondaire / primaire = {ratio:.3f}")
+            print(f"    TOI-{toi} σ = {sg:.1f}, secondary / primary depth = {ratio:.3f}")
 
 
 if __name__ == "__main__":

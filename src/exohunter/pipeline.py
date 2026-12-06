@@ -1,8 +1,8 @@
-"""Étapes du pipeline (modules 1 à 7 et 10), appelées par la ligne de commande.
+"""Pipeline stages (modules 1 to 7 and 10), called by the command line.
 
-Chaque étape ouvre une exécution (`runs`), traite les candidats un par un et écrit ses
-résultats dans `metrics`. Une erreur de données sur un candidat est consignée (métrique
-`<étape>_error`, verdict inconclusive) sans arrêter les autres.
+Each stage opens a run (`runs`), processes the candidates one by one and writes its
+results to `metrics`. A data error on one candidate is recorded (metric
+`<stage>_error`, verdict inconclusive) without stopping the others.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ from exohunter.vetting import (
 Echo = Callable[[str], None]
 
 
-# --------------------------------------------------------------------------- candidats
+# --------------------------------------------------------------------------- candidates
 
 
 @dataclass(frozen=True)
@@ -98,14 +98,12 @@ def candidates(
         params += list(cand_ids)
     rows = [Cand(*r) for r in con.execute(sql + " ORDER BY c.cand_id", params).fetchall()]
     if not rows:
-        raise ConfigError(
-            f"Aucun candidat pour la campagne {campaign} : lancer d'abord exohunter ingest"
-        )
+        raise ConfigError(f"No candidate for campaign {campaign}: run exohunter ingest first")
     return rows[:limit] if limit else rows
 
 
 def depth_fraction(depth: float | None, unit: str) -> float | None:
-    """Profondeur d'entrée → fraction de flux (`query.depth_unit` de la campagne)."""
+    """Input depth → flux fraction (`query.depth_unit` of the campaign)."""
     if depth is None:
         return None
     if unit == "mmag":
@@ -114,7 +112,7 @@ def depth_fraction(depth: float | None, unit: str) -> float | None:
         return depth * 1e-6
     if unit == "frac":
         return depth
-    raise ConfigError(f"query.depth_unit inconnu : {unit}")
+    raise ConfigError(f"unknown query.depth_unit: {unit}")
 
 
 def tic_for(con: duckdb.DuckDBPyConnection, star_id: str) -> tuple[int | None, str]:
@@ -143,7 +141,7 @@ class Eph:
     t0: float
     duration: float
     depth: float | None
-    source: str  # gaia, tess (recherche guidée) ou tess_full (recherche complète)
+    source: str  # gaia, tess (guided search) or tess_full (full search)
 
     @property
     def from_tess(self) -> bool:
@@ -151,8 +149,8 @@ class Eph:
 
 
 def input_ephemeris(c: Cand, depth_unit: str) -> Eph | None:
-    # Période absente, nulle ou non finie (TOI à transit unique : période 0 sur ExoFOP) :
-    # pas d'éphéméride périodique.
+    # Period missing, zero or not finite (single-transit TOI: period 0 on ExoFOP):
+    # no periodic ephemeris.
     if c.period_in is None or c.t0_in is None or not math.isfinite(c.period_in) or c.period_in <= 0:
         return None
     dur = c.duration_in if c.duration_in and c.duration_in > 0 else 0.1
@@ -160,7 +158,7 @@ def input_ephemeris(c: Cand, depth_unit: str) -> Eph | None:
 
 
 def tess_ephemeris(con: duckdb.DuckDBPyConnection, c: Cand, depth_unit: str) -> Eph | None:
-    """Éphéméride TESS retenue par la détection, sinon celle d'entrée."""
+    """TESS ephemeris kept by the detection, otherwise the input one."""
     p, v = latest_value(con, c.cand_id, "tess_ephemeris", "period")
     if p is not None and v == "pass":
         vals = [
@@ -205,15 +203,15 @@ def record_error(
         [TestResult(f"{stage}_error", stage, [], "inconclusive", msg)],
         hash_inputs(msg),
     )
-    echo(f"  {c.cand_id} : erreur ({msg})")
+    echo(f"  {c.cand_id}: error ({msg})")
 
 
-# --------------------------------------------------------------------------- calcul en parallèle
+# --------------------------------------------------------------------------- parallel computation
 
 
 @dataclass(frozen=True)
 class Failure:
-    """Erreur de données survenue dans un processus de calcul (type et message seulement)."""
+    """Data error raised in a compute process (type and message only)."""
 
     kind: str
     message: str
@@ -226,7 +224,7 @@ R = TypeVar("R")
 
 
 def n_workers(ctx: Ctx) -> int:
-    """Processus de calcul : EXOHUNTER_WORKERS, sinon compute.workers (0 = moitié des cœurs)."""
+    """Compute processes: EXOHUNTER_WORKERS, otherwise compute.workers (0 = half the cores)."""
     raw = os.environ.get("EXOHUNTER_WORKERS") or ctx.settings.get("compute.workers", 1)
     n = int(raw)
     return n if n > 0 else max(1, (os.cpu_count() or 2) // 2)
@@ -236,8 +234,8 @@ THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUM
 
 
 def _init_worker(threads: int) -> None:
-    """Partage des cœurs : sans limite, chaque processus ouvrirait autant de fils d'algèbre
-    linéaire que de cœurs (essai réel : charge 141 sur 16 cœurs, calcul 8 fois plus lent)."""
+    """Core sharing: without a limit, each process would open as many linear-algebra
+    threads as there are cores (real test: load 141 on 16 cores, computation 8 times slower)."""
     from threadpoolctl import threadpool_limits
 
     threadpool_limits(limits=threads)
@@ -254,10 +252,10 @@ def _guarded(fn: Callable[..., R], args: tuple[Any, ...]) -> R | Failure:
 def compute_map(
     fn: Callable[..., R], jobs: Sequence[tuple[Any, ...]], workers: int
 ) -> Iterator[tuple[int, R | Failure]]:
-    """Applique `fn` (fonction de module, sans base de données) à chaque tâche.
+    """Apply `fn` (a module-level function, without database access) to each job.
 
-    Rend (indice, résultat) dans l'ordre d'achèvement ; une erreur de données devient un `Failure`,
-    toute autre erreur arrête l'étape. Démarrage « spawn » : communication par tubes, sans socket.
+    Yields (index, result) in completion order; a data error becomes a `Failure`,
+    any other error stops the stage. "spawn" start method: communication through pipes, no socket.
     """
     if workers <= 1 or len(jobs) <= 1:
         for i, args in enumerate(jobs):
@@ -266,7 +264,9 @@ def compute_map(
     workers = min(workers, len(jobs))
     threads = max(1, (os.cpu_count() or 1) // workers)
     saved = {k: os.environ.get(k) for k in THREAD_ENV}
-    os.environ.update({k: str(threads) for k in THREAD_ENV})  # hérité par les processus lancés
+    os.environ.update(
+        {k: str(threads) for k in THREAD_ENV}
+    )  # inherited by the processes that get launched
     try:
         with ProcessPoolExecutor(
             workers,
@@ -295,7 +295,7 @@ def save_figure(ctx: Ctx, cand_id: str, name: str, payload: dict[str, Any]) -> P
 def fold_payload(
     time: np.ndarray, flux: np.ndarray, eph: Eph, max_points: int = 4000
 ) -> dict[str, Any]:
-    x = lcmod.phase(time, eph.period, eph.t0) * eph.period * 24.0  # heures
+    x = lcmod.phase(time, eph.period, eph.t0) * eph.period * 24.0  # hours
     sel = np.abs(x) < 3 * eph.duration * 24.0
     xs, ys = x[sel], flux[sel]
     edges = np.linspace(-3 * eph.duration * 24, 3 * eph.duration * 24, 61)
@@ -313,7 +313,7 @@ def fold_payload(
     }
 
 
-# --------------------------------------------------------------------------- module 1 : TESS
+# --------------------------------------------------------------------------- module 1: TESS
 
 
 def tess_client(ctx: Ctx) -> TessClient:
@@ -323,12 +323,12 @@ def tess_client(ctx: Ctx) -> TessClient:
 def tess_data(
     ctx: Ctx, tic: int, with_tpf: bool, coord: tuple[float, float] | None = None
 ) -> tuple[list[LightCurve], list[PixelFile]]:
-    """Courbes de lumière et fichiers de pixels des mêmes secteurs.
+    """Light curves and pixel files for the same sectors.
 
-    Pour un secteur sans fichier de pixels SPOC (étoile observée seulement dans les FFI),
-    une imagette TESScut est découpée autour de `coord` (ra, dec en degrés) si elle est
-    fournie et si `tess.ffi_cutouts` est vrai ; un secteur où la cible est au bord du
-    capteur est ignoré.
+    For a sector without a SPOC pixel file (star observed only in the FFIs),
+    a TESScut cutout is made around `coord` (ra, dec in degrees) if it is
+    provided and if `tess.ffi_cutouts` is true; a sector where the target is at the edge of the
+    detector is skipped.
     """
     client = tess_client(ctx)
     prods, _ = client.products(tic)
@@ -362,13 +362,13 @@ class FetchTarget:
     cand_id: str
     gaia_id: int
     tic: int | None
-    coord: tuple[float, float] | None = None  # (ra, dec) Gaia, pour les imagettes FFI
+    coord: tuple[float, float] | None = None  # Gaia (ra, dec), for the FFI cutouts
 
 
 def fetch_targets(
     db_path: Path, campaign: str, cand_ids: Sequence[str] | None, limit: int | None
 ) -> list[FetchTarget]:
-    """Liste des cibles lue en lecture seule ; la base est refermée aussitôt."""
+    """List of targets read in read-only mode; the database is closed right away."""
     con = duckdb.connect(str(db_path), read_only=True)
     try:
         cands = candidates(con, campaign, cand_ids, limit)
@@ -381,7 +381,7 @@ def fetch_targets(
 
 
 def fetch_tess(ctx: Ctx, targets: Sequence[FetchTarget], echo: Echo) -> int:
-    """Remplit le cache TESS (mêmes fichiers que l'étape tess), sans toucher à la base."""
+    """Fill the TESS cache (same files as the tess stage), without touching the database."""
     failures = 0
     for i, t in enumerate(targets, 1):
         if t.tic is None:
@@ -391,22 +391,20 @@ def fetch_tess(ctx: Ctx, targets: Sequence[FetchTarget], echo: Echo) -> int:
         except DATA_ERRORS + UNAVAILABLE as exc:
             failures += 1
             echo(
-                f"  [{i}/{len(targets)}] {t.cand_id} TESS : erreur {type(exc).__name__}: {exc}"[
-                    :300
-                ]
+                f"  [{i}/{len(targets)}] {t.cand_id} TESS: error {type(exc).__name__}: {exc}"[:300]
             )
             continue
         echo(
-            f"  [{i}/{len(targets)}] {t.cand_id} TIC {t.tic} : {len(lcs)} courbe(s), {len(tpfs)} pixels"
+            f"  [{i}/{len(targets)}] {t.cand_id} TIC {t.tic}: {len(lcs)} light curve(s), {len(tpfs)} pixel file(s)"
         )
     return failures
 
 
 def fetch_gaia(ctx: Ctx, targets: Sequence[FetchTarget], echo: Echo) -> int:
-    """Remplit le cache DataLink (photométrie, astrométrie, vitesses radiales par époque).
+    """Fill the DataLink cache (per-epoch photometry, astrometry, radial velocities).
 
-    Quelques requêtes simultanées (`gaia.datalink_concurrency`), débuts espacés par le même
-    délai minimal que les autres appels ; arrêt après `gaia.datalink_max_failures` échecs de suite.
+    A few simultaneous requests (`gaia.datalink_concurrency`), starts spaced by the same
+    minimum delay as the other calls; stops after `gaia.datalink_max_failures` failures in a row.
     """
     s = ctx.settings
     tap = ctx.tap()
@@ -416,7 +414,7 @@ def fetch_gaia(ctx: Ctx, targets: Sequence[FetchTarget], echo: Echo) -> int:
     for t in targets:
         sid = t.gaia_id
         jobs.append(
-            (t, "photométrie", partial(gaia.fetch_epoch_photometry, tap, ctx.cache, s, sch, sid))
+            (t, "photometry", partial(gaia.fetch_epoch_photometry, tap, ctx.cache, s, sch, sid))
         )
         for key in ("gaia.epoch_rv", "gaia.epoch_astrometry"):
             product = s.require_str(f"{key}.datalink_retrieval_type")
@@ -436,14 +434,14 @@ def fetch_gaia(ctx: Ctx, targets: Sequence[FetchTarget], echo: Echo) -> int:
             except DATA_ERRORS + UNAVAILABLE as exc:
                 failures += 1
                 streak += 1
-                echo(f"  {t.cand_id} {p} : erreur {type(exc).__name__}: {exc}"[:300])
+                echo(f"  {t.cand_id} {p}: error {type(exc).__name__}: {exc}"[:300])
                 if streak >= max_fail:
-                    echo(f"  DataLink : {streak} échecs de suite, arrêt du téléchargement Gaia")
+                    echo(f"  DataLink: {streak} failures in a row, stopping the Gaia download")
                     for f in futures:
                         f.cancel()
                     break
             if done % 30 == 0:
-                echo(f"  DataLink : {done}/{len(jobs)} produits")
+                echo(f"  DataLink: {done}/{len(jobs)} products")
     return failures
 
 
@@ -457,7 +455,7 @@ def stage_tess(
                 con,
                 run,
                 c,
-                [not_applicable("ingest", "tess_data", f"pas de cible TIC ({flag})")],
+                [not_applicable("ingest", "tess_data", f"no TIC target ({flag})")],
                 hash_inputs(flag),
             )
             continue
@@ -476,17 +474,17 @@ def stage_tess(
                 Value("n_points", float(sum(len(lc.time) for lc in lcs))),
             ],
             "pass" if lcs else "not_applicable",
-            "" if lcs else "aucune courbe TESS",
+            "" if lcs else "no TESS light curve",
         )
         write(con, run, c, [res], hash_inputs([lc.sha256 for lc in lcs], [t.sha256 for t in tpfs]))
-        echo(f"  {c.cand_id} TIC {tic} : {len(lcs)} secteur(s), {len(tpfs)} fichier(s) de pixels")
+        echo(f"  {c.cand_id} TIC {tic}: {len(lcs)} sector(s), {len(tpfs)} pixel file(s)")
 
 
-# --------------------------------------------------------------------------- module 3 : détection
+# --------------------------------------------------------------------------- module 3: detection
 
 
 def pose_majoritaire(lcs: Sequence[LightCurve], sectors: npt.NDArray[np.int64]) -> float:
-    """Temps de pose (jours) de la majorité des points utilisés, d'après leur secteur."""
+    """Exposure time (days) of the majority of the points used, based on their sector."""
     by_sector = {lc.sector: lc.exptime_d for lc in lcs}
     poses = [by_sector[int(s)] for s in sectors if int(s) in by_sector]
     return float(np.median(poses)) if poses else 2.0 / 1440.0
@@ -546,13 +544,13 @@ def detect_one(
                         Value("alias_factor", best.alias_factor),
                     ],
                     "pass" if ok else "fail",
-                    "" if ok else "signal trop faible ou trop peu de transits dans TESS",
+                    "" if ok else "signal too weak or too few transits in TESS",
                 )
             )
             if ok:
                 found = Eph(best.period, best.t0, best.duration, best.depth, "tess")
     else:
-        results.append(not_applicable("detect", "guided_search", "pas d'éphéméride d'entrée"))
+        results.append(not_applicable("detect", "guided_search", "no input ephemeris"))
     if found is None:
         durs = sorted({eph_in.duration if eph_in else 0.1, 0.05, 0.1, 0.2, 0.3})
         mono = search.mono_search(t, f, durs)
@@ -593,7 +591,7 @@ def detect_one(
                     Value("period_ratio_to_input", ratio),
                 ],
                 "not_applicable",
-                f"recherche complète ({method}), informative",
+                f"full search ({method}), informative",
             )
         )
         found = reconcile(results, found, full, th)
@@ -610,9 +608,9 @@ def detect_one(
                     Value("from_full_search", 1.0 if found.source == "tess_full" else 0.0),
                 ],
                 "pass",
-                "période de la recherche complète TESS (différente de Gaia)"
+                "period from the TESS full search (different from Gaia)"
                 if found.source == "tess_full"
-                else "période de la recherche guidée (compatible avec Gaia)",
+                else "period from the guided search (compatible with Gaia)",
             )
         )
     return results, found
@@ -625,11 +623,11 @@ def same_period(p1: float, p2: float, factors: Sequence[float], tol: float) -> b
 def reconcile(
     results: list[TestResult], found: Eph | None, full: search.Detection, th: Thresholds
 ) -> Eph | None:
-    """La recherche complète TESS tranche quand elle voit un signal significatif.
+    """The TESS full search decides when it sees a significant signal.
 
-    Sur de vraies données, la période Gaia DR4 est souvent un alias (7 planètes connues
-    sur 9 lors de l'essai du 5 décembre 2026) : un « succès » de la recherche guidée peut
-    alors venir de morceaux de transits repliés à une mauvaise période.
+    On real data, the Gaia DR4 period is often an alias (7 known planets
+    out of 9 in the test of 5 December 2026): a "success" of the guided search may
+    then come from pieces of transits folded at a wrong period.
     """
     if full.sde is None or not np.isfinite(full.sde) or full.sde < th.f("full_min_sde"):
         return found
@@ -637,8 +635,8 @@ def reconcile(
     if found is not None and same_period(full.period, found.period, [1 / 3, 0.5, 1, 2, 3], tol):
         return found
     note = (
-        f"signal TESS plus significatif à P = {full.period:.6f} j (SDE {full.sde:.1f}) : "
-        "la période Gaia est probablement un alias"
+        f"more significant TESS signal at P = {full.period:.6f} d (SDE {full.sde:.1f}): "
+        "the Gaia period is probably an alias"
     )
     for i, r in enumerate(results):
         if r.test == "guided_search" and r.verdict == "pass":
@@ -655,14 +653,14 @@ class DetectOut:
 
 
 def detect_compute(ctx: Ctx, c: Cand, tic: int, eph_in: Eph | None) -> DetectOut | None:
-    """Calcul de la détection pour une cible (processus de calcul) ; None sans courbe TESS."""
+    """Detection computation for one target (compute process); None without a TESS light curve."""
     th = Thresholds(ctx.thresholds, "detect")
     lcs, _ = tess_data(ctx, tic, with_tpf=False)
     if not lcs:
         return None
     prep = prepare(lcs, None, th)
     results, found = detect_one(prep, c, eph_in, th)
-    if found is not None:  # second passage : tendance calculée sans les transits trouvés
+    if found is not None:  # second pass: trend computed without the transits found
         prep = prepare(lcs, found, th)
         results, found = detect_one(prep, c, eph_in, th)
     fold = fold_payload(prep.time, prep.flux, found) if found else None
@@ -686,15 +684,15 @@ def stage_detect(
                 con,
                 run,
                 c,
-                [not_applicable("detect", "guided_search", "pas de cible TIC")],
+                [not_applicable("detect", "guided_search", "no TIC target")],
                 hash_inputs("no-tic"),
             )
             continue
         eph_in = input_ephemeris(c, depth_unit)
         todo.append((c, eph_in))
         jobs.append((ctx, c, tic, eph_in))
-    # Un seul processus : TLS occupe déjà tous les cœurs sur une étoile (essai réel, 10 étoiles :
-    # 171 s en série, 191 s sur 8 processus). Même chemin de code que characterize.
+    # A single process: TLS already uses all the cores on one star (real test, 10 stars:
+    # 171 s in series, 191 s on 8 processes). Same code path as characterize.
     for i, out in compute_map(detect_compute, jobs, 1):
         c, eph_in = todo[i]
         if isinstance(out, Failure):
@@ -705,7 +703,7 @@ def stage_detect(
                 con,
                 run,
                 c,
-                [not_applicable("detect", "guided_search", "aucune courbe TESS")],
+                [not_applicable("detect", "guided_search", "no TESS light curve")],
                 hash_inputs(jobs[i][2]),
             )
             continue
@@ -725,39 +723,39 @@ def stage_detect(
             ]
         write(con, run, c, results, hash_inputs(out.sha256, eph_in, ctx.thresholds.get("detect")))
         status = {r.test: r.verdict for r in results}
-        echo(f"  {c.cand_id} : {status}")
+        echo(f"  {c.cand_id}: {status}")
 
 
-# --------------------------------------------------------------------------- paramètres stellaires
+# --------------------------------------------------------------------------- stellar parameters
 
 
 class DataLinkUnavailable(RuntimeError):
-    """DataLink a échoué trop souvent dans cette étape."""
+    """DataLink failed too often in this stage."""
 
 
 T = TypeVar("T")
 
-# Indisponibilité d'un service (pas une erreur de configuration : celles-ci arrêtent l'étape).
+# A service is unavailable (not a configuration error: those stop the stage).
 UNAVAILABLE = (CacheMiss, TapError, httpx.HTTPError)
 
 
 def optional_fetch(what: str, fn: Callable[[], T], echo: Echo) -> tuple[T | None, str | None]:
-    """Requête groupée dont l'échec rend les tests concernés non concluants au lieu d'arrêter."""
+    """Grouped request whose failure makes the affected tests inconclusive instead of stopping."""
     try:
         return fn(), None
     except UNAVAILABLE as exc:
-        msg = f"{what} indisponible : {type(exc).__name__}: {exc}"[:300]
-        echo(f"  attention : {msg}")
+        msg = f"{what} unavailable: {type(exc).__name__}: {exc}"[:300]
+        echo(f"  warning: {msg}")
         return None, msg
 
 
 def stellar_params(
     ctx: Ctx, tap: TapClient | None, sch: gaia.Schema, ids: Sequence[int], echo: Echo
 ) -> dict[int, StellarParams]:
-    """Paramètres stellaires (ap_xp) ; vide si le service est indisponible (tests → non concluants)."""
+    """Stellar parameters (ap_xp); empty if the service is unavailable (tests → inconclusive)."""
     s = ctx.settings
     table, _ = optional_fetch(
-        "paramètres stellaires (ap_xp)",
+        "stellar parameters (ap_xp)",
         lambda: gaia.fetch_by_ids(
             tap,
             ctx.cache,
@@ -778,7 +776,7 @@ def stellar_params(
     return out
 
 
-# --------------------------------------------------------------------------- module 4 : TESS
+# --------------------------------------------------------------------------- module 4: TESS
 
 
 def epoch_year(bjd: np.ndarray) -> float:
@@ -808,7 +806,7 @@ def stage_vet_tess(
                 con,
                 run,
                 c,
-                [not_applicable("vet_tess", "odd_even", "pas de cible TIC ou d'éphéméride")],
+                [not_applicable("vet_tess", "odd_even", "no TIC target or ephemeris")],
                 hash_inputs("none"),
             )
             continue
@@ -819,7 +817,7 @@ def stage_vet_tess(
                     con,
                     run,
                     c,
-                    [not_applicable("vet_tess", "odd_even", "aucune courbe TESS")],
+                    [not_applicable("vet_tess", "odd_even", "no TESS light curve")],
                     hash_inputs(tic),
                 )
                 continue
@@ -847,7 +845,7 @@ def stage_vet_tess(
             )
             nbs = (bright or {}).get(c.cand_id)
             results.append(
-                inconclusive("vet_tess", "source_psf", "voisines Gaia indisponibles")
+                inconclusive("vet_tess", "source_psf", "Gaia neighbours unavailable")
                 if nbs is None
                 else cmod.source_test(
                     tpfs, positions, eph.period, eph.t0, eph.duration, eph.depth, th, nbs
@@ -887,10 +885,10 @@ def stage_vet_tess(
             results,
             hash_inputs(prep.sha256, [p.sha256 for p in tpfs], eph, ctx.thresholds.get("vet_tess")),
         )
-        echo(f"  {c.cand_id} : " + ", ".join(f"{r.test}={r.verdict}" for r in results))
+        echo(f"  {c.cand_id}: " + ", ".join(f"{r.test}={r.verdict}" for r in results))
 
 
-# --------------------------------------------------------------------------- module 5 : Gaia
+# --------------------------------------------------------------------------- module 5: Gaia
 
 
 def neighbour_rows(table: Table, c: Cand) -> list[Any]:
@@ -904,7 +902,7 @@ def _finite_or_none(x: float) -> float | None:
 def bright_neighbours(
     ctx: Ctx, tap: TapClient | None, sch: gaia.Schema, cands: Sequence[Cand], echo: Echo
 ) -> dict[str, list[tuple[float, float, float]]]:
-    """Voisines DR4 (est, nord en secondes d'arc, ΔG) dans le cône du test des voisines."""
+    """DR4 neighbours (east, north in arcseconds, ΔG) within the cone of the neighbours test."""
     radius = Thresholds(ctx.thresholds, "vet_gaia").f("neighbour_radius_arcsec")
     out: dict[str, list[tuple[float, float, float]]] = {}
     for c in cands:
@@ -912,7 +910,7 @@ def bright_neighbours(
         def fetch(c: Cand = c) -> list[triceratops_dr4.Neighbour]:
             return gaia_neighbours(ctx, tap, sch, c, radius, "gaia_cone")
 
-        nbs, _ = optional_fetch(f"voisines Gaia de {c.cand_id}", fetch, echo)
+        nbs, _ = optional_fetch(f"Gaia neighbours of {c.cand_id}", fetch, echo)
         if nbs is None or c.g_mag is None:
             continue
         cosd = math.cos(math.radians(c.dec))
@@ -927,7 +925,7 @@ def bright_neighbours(
 def gaia_neighbours(
     ctx: Ctx, tap: TapClient | None, sch: gaia.Schema, c: Cand, radius_arcsec: float, product: str
 ) -> list[triceratops_dr4.Neighbour]:
-    """Voisins DR4 (hors la cible) dans un cône, avec mouvements propres et couleur."""
+    """DR4 neighbours (excluding the target) in a cone, with proper motions and colour."""
     s = ctx.settings
     table, _ = gaia.cone_query(
         tap,
@@ -971,14 +969,14 @@ def stage_vet_gaia(
     stars: dict[int, StellarParams],
     echo: Echo,
 ) -> dict[str, list[triceratops_dr4.Neighbour]]:
-    """Tests Gaia ; renvoie aussi les voisins DR4 de chaque candidat (pour TRICERATOPS)."""
+    """Gaia tests; also returns the DR4 neighbours of each candidate (for TRICERATOPS)."""
     s = ctx.settings
     th = Thresholds(ctx.thresholds, "vet_gaia")
     zp = s.require_float("gaia.time_zero_point_jd")
     ids = [c.gaia_id for c in cands]
     batch = s.require_int("gaia.batch_size")
     static, static_err = optional_fetch(
-        "indicateurs statiques (gaia_source)",
+        "static indicators (gaia_source)",
         lambda: gaia.fetch_by_ids(
             tap,
             ctx.cache,
@@ -997,7 +995,7 @@ def stage_vet_gaia(
         for r in static:
             static_by[int(r["source_id"])] = {k: gaia._floats([r[k]])[0] for k in static.colnames}
     nss, nss_err = optional_fetch(
-        "orbites NSS",
+        "NSS orbits",
         lambda: gaia.fetch_by_ids(
             tap,
             ctx.cache,
@@ -1024,19 +1022,17 @@ def stage_vet_gaia(
     dl_errors: list[str] = []
 
     def datalink(*args: Any, fetch: Callable[..., Any] = gaia.fetch_datalink_product) -> Any:
-        """DataLink avec disjoncteur : après `max_fail` échecs réseau, plus d'appel dans l'étape."""
+        """DataLink with a circuit breaker: after `max_fail` network failures, no more calls in the stage."""
         if len(dl_errors) >= max_fail:
             raise DataLinkUnavailable(
-                f"DataLink coupé après {len(dl_errors)} échecs ({dl_errors[-1]})"
+                f"DataLink cut off after {len(dl_errors)} failures ({dl_errors[-1]})"
             )
         try:
             return fetch(*args)
         except httpx.HTTPError as exc:
             dl_errors.append(f"{type(exc).__name__}: {exc}"[:150])
             if len(dl_errors) == max_fail:
-                echo(
-                    f"  attention : DataLink indisponible, appels suivants ignorés ({dl_errors[-1]})"
-                )
+                echo(f"  warning: DataLink unavailable, further calls skipped ({dl_errors[-1]})")
             raise
 
     def run_tests(
@@ -1055,12 +1051,12 @@ def stage_vet_gaia(
                     inconclusive(
                         "vet_gaia",
                         test,
-                        f"données indisponibles : {type(exc).__name__}: {exc}"[:300],
+                        f"data unavailable: {type(exc).__name__}: {exc}"[:300],
                     )
                 )
 
-        # Repliement des données Gaia à la période TESS quand elle existe : la période
-        # Gaia DR4 est souvent un alias (essai réel du 5 décembre 2026).
+        # Fold the Gaia data at the TESS period when there is one: the Gaia DR4
+        # period is often an alias (real test of 5 December 2026).
         eph_f = eph_t if eph_t is not None else eph_g
 
         def rv() -> TestResult:
@@ -1138,7 +1134,7 @@ def stage_vet_gaia(
                 con,
                 run,
                 c,
-                [not_applicable("vet_gaia", "static_indicators", "pas d'éphéméride")],
+                [not_applicable("vet_gaia", "static_indicators", "no ephemeris")],
                 hash_inputs("none"),
             )
             continue
@@ -1152,7 +1148,7 @@ def stage_vet_gaia(
             results.append(inconclusive("vet_gaia", "static_indicators", static_missing))
         elif c.gaia_id not in static_by:
             results.append(
-                inconclusive("vet_gaia", "static_indicators", "source absente de gaia_source")
+                inconclusive("vet_gaia", "static_indicators", "source missing from gaia_source")
             )
         else:
             results.append(
@@ -1162,17 +1158,17 @@ def stage_vet_gaia(
 
         run_tests(c, eph_g, eph_t, star, results, hashes)
         write(con, run, c, results, hash_inputs(hashes, eph_g, ctx.thresholds.get("vet_gaia")))
-        echo(f"  {c.cand_id} : " + ", ".join(f"{r.test}={r.verdict}" for r in results))
+        echo(f"  {c.cand_id}: " + ", ".join(f"{r.test}={r.verdict}" for r in results))
     return all_neigh
 
 
-# --------------------------------------------------------------------------- module 6 : caractérisation
+# --------------------------------------------------------------------------- module 6: characterization
 
 
 def characterize_compute(
     ctx: Ctx, tic: int, eph: Eph, star: StellarParams
 ) -> tuple[charfit.Posterior, tuple[str, ...]]:
-    """Ajustement MCMC du transit (processus de calcul) : (échantillons, empreinte des données)."""
+    """MCMC fit of the transit (compute process): (samples, data fingerprint)."""
     th = Thresholds(ctx.thresholds, "characterize")
     thd = Thresholds(ctx.thresholds, "detect")
     lcs, _ = tess_data(ctx, tic, with_tpf=False)
@@ -1214,7 +1210,7 @@ def stage_characterize(
                 con,
                 run,
                 c,
-                [not_applicable("characterize", "transit_fit", "pas de transit TESS détecté")],
+                [not_applicable("characterize", "transit_fit", "no TESS transit detected")],
                 hash_inputs("none"),
             )
             continue
@@ -1246,12 +1242,11 @@ def stage_characterize(
         )
         rp = vd.get("Rp_rearth")
         echo(
-            f"  {c.cand_id} : ajusté"
-            + (f", Rp médian {rp.value:.3g} R⊕" if rp and rp.value else "")
+            f"  {c.cand_id}: fitted" + (f", median Rp {rp.value:.3g} R⊕" if rp and rp.value else "")
         )
 
 
-# --------------------------------------------------------------------------- ensembles de référence (module 7)
+# --------------------------------------------------------------------------- reference sets (module 7)
 
 
 def parse_coord(ra: object, dec: object) -> tuple[float, float]:
@@ -1274,7 +1269,7 @@ def stage_reference_ingest(
     limit: int | None,
     echo: Echo,
 ) -> int:
-    """Campagne de référence : TOI étiquetés (CP/KP = planète, FP = faux positif) → registre."""
+    """Reference campaign: labelled TOIs (CP/KP = planet, FP = false positive) → registry."""
     from exohunter.registry import load
     from exohunter.store import utcnow
 
@@ -1286,7 +1281,7 @@ def stage_reference_ingest(
     toi, cached = fetch_exofop_toi(ctx.cache, dt.date.fromisoformat(snapshot) if snapshot else None)
     missing = [v for v in cols.values() if v not in toi.colnames]
     if missing:
-        raise gaia.MissingColumnError(f"Colonnes absentes de la table TOI : {', '.join(missing)}")
+        raise gaia.MissingColumnError(f"Columns missing from the TOI table: {', '.join(missing)}")
     pos = set(s.require("reference.positive_dispositions"))
     neg = set(s.require("reference.negative_dispositions"))
     per_class = limit or s.require_int("reference.per_class")
@@ -1374,11 +1369,11 @@ def stage_reference_ingest(
             [sid, int(r[cols["tic"]]), "toi", float(min(seps)), None, 1, "unique", run.run_id],
         )
         added += 1
-        echo(f"  {cand_id} ← TOI {r[cols['toi']]} (étiquette {label}, séparation {min(seps):.2f}″)")
+        echo(f"  {cand_id} ← TOI {r[cols['toi']]} (label {label}, separation {min(seps):.2f}″)")
     return added
 
 
-# --------------------------------------------------------------------------- module 10 : nouveauté
+# --------------------------------------------------------------------------- module 10: novelty
 
 
 def stage_novelty(
@@ -1435,11 +1430,11 @@ def stage_novelty(
         summary = novelty.summarise(hits)
         con.execute(sql, [c.cand_id, "summary", None, None, summary, now, None])
         out[c.cand_id] = summary
-        echo(f"  {c.cand_id} : {summary}")
+        echo(f"  {c.cand_id}: {summary}")
     return out
 
 
-# --------------------------------------------------------------------------- module 7 : combinaison
+# --------------------------------------------------------------------------- module 7: combination
 
 
 def labelled(
@@ -1467,9 +1462,7 @@ def stage_combine(
     th = Thresholds(ctx.thresholds, "combine")
     ids, stars_, y = labelled(con, reference)
     if len(ids) < 20:
-        raise ConfigError(
-            f"Ensemble de référence {reference} : {len(ids)} exemples étiquetés (20 au minimum)"
-        )
+        raise ConfigError(f"Reference set {reference}: {len(ids)} labelled examples (20 minimum)")
     x = features.feature_matrix(con, ids)
     trained = model.train(
         x,
@@ -1500,12 +1493,12 @@ def stage_combine(
     rep.parent.mkdir(parents=True, exist_ok=True)
     rep.write_text(json.dumps(report, indent=2, ensure_ascii=False))
     echo(
-        f"  modèle {trained.version} : Brier {report['brier']:.3f}, AUC {report['auc']}, {len(targets)} candidats notés"
+        f"  model {trained.version}: Brier {report['brier']:.3f}, AUC {report['auc']}, {len(targets)} candidates scored"
     )
     return report
 
 
-# --------------------------------------------------------------------------- statut final
+# --------------------------------------------------------------------------- final status
 
 
 def stage_verdict(
@@ -1539,7 +1532,7 @@ def stage_verdict(
     return counts
 
 
-# --------------------------------------------------------------------------- modules 8 et 9 : agents
+# --------------------------------------------------------------------------- modules 8 and 9: agents
 
 
 def stage_agents(
@@ -1594,15 +1587,15 @@ def stage_agents(
                 ],
             )
         except (llm.AgentError, json.JSONDecodeError) as exc:
-            echo(f"  {c.cand_id} : agent arrêté ({exc})")
+            echo(f"  {c.cand_id}: agent stopped ({exc})")
             continue
         echo(
-            f"  {c.cand_id} : synthèse {'vérifiée' if chk.ok else 'REJETÉE'}, contre-expertise "
-            f"{'vérifiée' if chk2.ok else 'REJETÉE'} ({summ.tool_calls + crit.tool_calls} appels d'outils)"
+            f"  {c.cand_id}: summary {'verified' if chk.ok else 'REJECTED'}, second opinion "
+            f"{'verified' if chk2.ok else 'REJECTED'} ({summ.tool_calls + crit.tool_calls} tool calls)"
         )
 
 
-# --------------------------------------------------------------------------- croisement par identifiants
+# --------------------------------------------------------------------------- crossmatch by identifiers
 
 
 def dr2_query(t4: str, t3: str, ids: Sequence[int]) -> str:
@@ -1618,7 +1611,7 @@ def dr2_map(
 ) -> dict[int, list[int]]:
     """DR4 → DR3 (gaiadr4.dr3_neighbourhood) → DR2 (gaiadr3.dr2_neighbourhood).
 
-    Les correspondances marquées `probable_match` sont préférées quand il y en a.
+    Matches flagged `probable_match` are preferred when there are any.
     """
     s = ctx.settings
     t4 = s.require_str("crossmatch.dr3_neighbourhood_table")

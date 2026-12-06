@@ -1,10 +1,10 @@
-"""Recherche large d'une étoile dans les catalogues publics (le candidat est-il déjà connu ?).
+"""Broad search for a star in public catalogues (is the candidate already known?).
 
-- SIMBAD (miroir de Harvard ; le site du CDS renvoie une erreur le 6 décembre 2026), cône de 30″ ;
-- VizieR (miroir de Harvard) : tous les catalogues ayant une source à moins de RADIUS″ ;
-- Gaia DR4 : binaires à éclipses, classification de variabilité, orbites NSS, liste des candidats ;
-- ExoFOP : fiche de la cible (TOI, CTOI, observations de suivi, notes).
-Usage : python catalogue_check.py TIC SOURCE_ID RA DEC (degrés, époque Gaia DR4).
+- SIMBAD (mirrors tried in order; the CDS site returned an error on 6 December 2026), 60″ cone;
+- VizieR (Harvard mirror): all catalogues with a source within RADIUS″;
+- Gaia DR4: eclipsing binaries, variability classification, NSS orbits, candidate list;
+- ExoFOP: target page (TOI, CTOI, follow-up observations, notes).
+Usage: python catalogue_check.py TIC SOURCE_ID RA DEC (degrees, Gaia DR4 epoch).
 """
 
 from __future__ import annotations
@@ -22,7 +22,10 @@ from common import CTX, adql
 from exohunter.ingest.tap import USER_AGENT
 
 RADIUS = 10.0
-SIMBAD_TAP = "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
+SIMBAD_TAPS = (
+    "https://simbad.idia.ac.za/simbad/sim-tap/sync",
+    "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync",
+)
 VIZIER = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 HEAD = {"User-Agent": USER_AGENT}
 
@@ -45,19 +48,21 @@ def main(tic: int, sid: int, ra: float, dec: float) -> None:
     q = (
         "SELECT TOP 20 main_id, otype, sp_type, DISTANCE(POINT('ICRS', ra, dec), "
         f"POINT('ICRS', {ra}, {dec}))*3600 AS sep FROM basic WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
-        f"CIRCLE('ICRS', {ra}, {dec}, {30 / 3600})) ORDER BY sep"
+        f"CIRCLE('ICRS', {ra}, {dec}, {60 / 3600})) ORDER BY sep"
     )
-    try:
-        txt = get(
-            SIMBAD_TAP,
-            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": q},
-            "simbad_cone",
-            key,
-        ).decode()
-        print("SIMBAD (30″) :\n  " + "\n  ".join(txt.strip().splitlines()))
-    except Exception as exc:
-        print(f"SIMBAD : erreur {type(exc).__name__}: {exc}"[:300])
-    # VizieR, tous catalogues
+    for url in SIMBAD_TAPS:
+        try:
+            txt = get(
+                url,
+                {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": q},
+                "simbad_cone60",
+                key,
+            ).decode()
+            print(f"SIMBAD (60″, {url.split('/')[2]}):\n  " + "\n  ".join(txt.strip().splitlines()))
+            break
+        except Exception as exc:
+            print(f"SIMBAD {url.split('/')[2]} error: {type(exc).__name__}: {exc}"[:300])
+    # VizieR, all catalogues
     try:
         txt = get(
             VIZIER,
@@ -78,11 +83,11 @@ def main(tic: int, sid: int, ra: float, dec: float) -> None:
         ]
         names = [ln.split(":", 1)[1].strip() for ln in cats if ln.startswith("#Name")]
         titles = [ln.split(":", 1)[1].strip() for ln in cats if ln.startswith("#Title")]
-        print(f"VizieR ({RADIUS:.0f}″) : {len(names)} catalogue(s)")
+        print(f"VizieR ({RADIUS:.0f}″): {len(names)} catalogue(s)")
         for n, t in zip(names, titles, strict=False):
             print(f"  {n:22s} {t[:110]}")
     except Exception as exc:
-        print(f"VizieR : erreur {type(exc).__name__}: {exc}"[:300])
+        print(f"VizieR error: {type(exc).__name__}: {exc}"[:300])
     # Gaia DR4
     for table, cols in (
         ("gaiadr4.vari_eclipsing_binary", "*"),
@@ -99,11 +104,11 @@ def main(tic: int, sid: int, ra: float, dec: float) -> None:
                 f"study_catalogue_{table.split('.')[1]}",
             )
             print(
-                f"Gaia {table.split('.')[1]} : {len(t)} ligne(s)"
+                f"Gaia {table.split('.')[1]}: {len(t)} row(s)"
                 + ("" if not len(t) else " → " + str(dict(t[0]))[:400])
             )
         except Exception as exc:
-            print(f"Gaia {table} : erreur {type(exc).__name__}: {str(exc)[:200]}")
+            print(f"Gaia {table} error: {type(exc).__name__}: {str(exc)[:200]}")
     # ExoFOP
     try:
         js = json.loads(
@@ -119,12 +124,12 @@ def main(tic: int, sid: int, ra: float, dec: float) -> None:
             for k, v in js.items()
             if k not in ("basic_info", "coordinates", "magnitudes", "stellar_parameters")
         }
-        print(f"ExoFOP fiche TIC {tic} : {summary}")
+        print(f"ExoFOP page for TIC {tic} : {summary}")
         for k in ("tois", "ctois", "imaging", "spectroscopy", "time_series", "notes", "tags"):
             if js.get(k):
                 print(f"  {k}: {str(js[k])[:400]}")
     except Exception as exc:
-        print(f"ExoFOP : erreur {type(exc).__name__}: {str(exc)[:200]}")
+        print(f"ExoFOP error: {type(exc).__name__}: {str(exc)[:200]}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Paramètres stellaires depuis Gaia DR4 (table ap_xp : GSP-Phot et FLAME)."""
+"""Stellar parameters from Gaia DR4 (ap_xp table: GSP-Phot and FLAME)."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ class StellarParams:
 
     @property
     def density(self) -> tuple[float, float] | None:
-        """ρ* en g/cm³ et son incertitude (propagation au premier ordre)."""
+        """ρ* in g/cm³ and its uncertainty (first-order propagation)."""
         if not (self.mass and self.radius):
             return None
         rho = RHO_SUN * self.mass / self.radius**3
@@ -56,7 +56,7 @@ class StellarParams:
         return rho, rho * rel
 
     def leo_star(self) -> dict[str, float] | None:
-        """Dictionnaire attendu par LEO-Vetter, ou None s'il manque une valeur."""
+        """Dictionary expected by LEO-Vetter, or None if a value is missing."""
         if None in (self.teff, self.logg, self.radius, self.mass, self.radius_err, self.mass_err):
             return None
         try:

@@ -1,9 +1,9 @@
-"""Contrôle 6 : binaires à éclipses TESS (Prša et al. 2022) dont l'étoile principale a une orbite
-spectroscopique Gaia DR4 (SB1). L'orbite en vitesse donne la taille de l'orbite de l'étoile,
-a₁ sin i = K √(1 − e²) P / 2π ; l'éclipse donne i ≈ 90° et l'instant de conjonction ; avec la
-parallaxe, cela prédit le mouvement a₀ que notre méthode doit mesurer dans l'astrométrie par
-époque, indépendante des vitesses. Compagnon peu lumineux : SB1 (une seule raie), éclipse
-secondaire peu profonde. Un compagnon lumineux réduit a₀ mesuré (photocentre)."""
+"""Check 6: TESS eclipsing binaries (Prša et al. 2022) whose primary star has a Gaia DR4
+spectroscopic orbit (SB1). The velocity orbit gives the size of the star's orbit,
+a₁ sin i = K √(1 − e²) P / 2π; the eclipse gives i ≈ 90° and the time of conjunction; with the
+parallax, this predicts the motion a₀ that our method must measure in the per-epoch astrometry,
+independent of the velocities. Faint companion: SB1 (a single line), shallow secondary eclipse.
+A bright companion reduces the measured a₀ (photocentre)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from exohunter.vet_gaia import orbit
 
 AU_KM = 1.495978707e8
 BTJD_OFFSET = (
-    2457000.0  # catalogue Prša : BJD0 donné en BJD − 2 457 000 (vérifié dans la description)
+    2457000.0  # Prša catalogue: BJD0 given as BJD − 2,457,000 (checked in the description)
 )
 SB1_QUERY = (
     "SELECT TOP 200000 n.source_id, n.period, n.period_error, n.eccentricity, n.arg_periastron, "
@@ -36,8 +36,8 @@ SB1_QUERY = (
     "AND n.semi_amplitude_primary * n.period * SQRT(1 - n.eccentricity * n.eccentricity) * 86400 "
     f"/ (2 * PI() * {AU_KM}) * g.parallax > 0.03"
 )
-MAX_DEPTH_RATIO = 0.2  # éclipse secondaire / primaire : compagnon peu lumineux
-MAX_MORPH = 0.5  # binaires détachées
+MAX_DEPTH_RATIO = 0.2  # secondary / primary eclipse: faint companion
+MAX_MORPH = 0.5  # detached binaries
 
 
 def tess_ebs() -> Table:
@@ -69,23 +69,23 @@ def f(x: object) -> float:
 
 def matches() -> list[dict[str, float]]:
     ebs = tess_ebs()
-    # le service plafonne à 50 000 lignes : requête découpée par tranches de source_id
+    # the service caps at 50,000 rows: query split into source_id slices
     edges = np.linspace(0, 6.92e18, 17).astype(np.int64)
     parts = []
     for lo, hi in itertools.pairwise(edges):
         t = adql(SB1_QUERY + f" AND n.source_id >= {lo} AND n.source_id < {hi}", "study_check6_sb1")
         if len(t) >= 50000:
-            raise RuntimeError("tranche plafonnée : découper davantage")
+            raise RuntimeError("slice capped: split further")
         parts.append(t)
     from astropy.table import vstack
 
     sb1 = vstack(parts)
-    print(f"binaires TESS : {len(ebs)} ; orbites SB1 DR4 avec a₀ prédit > 0,03 mas : {len(sb1)}")
+    print(f"TESS binaries: {len(ebs)}; DR4 SB1 orbits with predicted a₀ > 0.03 mas: {len(sb1)}")
     sb_ra, sb_dec = np.asarray(sb1["ra"], float), np.asarray(sb1["dec"], float)
     out = []
     for e in ebs:
         ra, dec = f(e["RAJ2000"]), f(e["DEJ2000"])
-        dt = 17.5  # J2000 → J2017,5 (années)
+        dt = 17.5  # J2000 → J2017.5 (years)
         pmra, pmde = f(e["pmRA"]), f(e["pmDE"])
         if math.isfinite(pmra) and math.isfinite(pmde):
             dec += pmde * dt / 3.6e6
@@ -161,43 +161,43 @@ def analyse(m: dict[str, float], ep: orbit.AstroEpochs) -> dict[str, float]:
 
 
 def report(rows: list[dict[str, float]]) -> None:
-    print(f"\nétoiles analysées : {len(rows)}")
+    print(f"\nstars analysed: {len(rows)}")
     for label, sel in (
-        ("toutes", lambda r: True),
-        ("e < 0,1", lambda r: r["e"] < 0.1),
-        ("e ≥ 0,1", lambda r: r["e"] >= 0.1),
+        ("all", lambda r: True),
+        ("e < 0.1", lambda r: r["e"] < 0.1),
+        ("e ≥ 0.1", lambda r: r["e"] >= 0.1),
     ):
         rs = [r for r in rows if sel(r)]
         if not rs:
             continue
-        print(f"\n{label} ({len(rs)} étoiles)")
+        print(f"\n{label} ({len(rs)} stars)")
         print(
-            "| méthode | médiane mesuré / prédit | prédit dans l'intervalle 68 % | prédit ≤ borne 95 % |"
+            "| method | median measured / predicted | predicted within 68 % interval | predicted ≤ 95 % bound |"
         )
         print("|---|---|---|---|")
         for meth, name in (
-            ("circ", "circulaire"),
-            ("grid", "forme inconnue (grille)"),
-            ("known", "forme Gaia SB1"),
+            ("circ", "circular"),
+            ("grid", "unknown shape (grid)"),
+            ("known", "Gaia SB1 shape"),
         ):
             ratio = np.median([r[f"{meth}_med"] / r["a0_pred"] for r in rs])
             in68 = np.mean([r[f"{meth}_lo"] <= r["a0_pred"] <= r[f"{meth}_hi"] for r in rs])
             le95 = np.mean([r["a0_pred"] <= r[f"{meth}_95"] for r in rs])
             print(f"| {name} | {ratio:.2f} | {in68:.0%} | {le95:.0%} |")
         safe = np.mean([r["a0_pred"] <= r["grid_safe"] for r in rs])
-        print(f"| borne sûre (pire e ≤ 0,5) | | | {safe:.0%} |")
+        print(f"| safe bound (worst e ≤ 0.5) | | | {safe:.0%} |")
     decided = [r for r in rows if r["e"] >= 0.1 and abs(r["dchi2_w"] - r["dchi2_w180"]) > 9]
     n_as_is = sum(r["dchi2_w"] > r["dchi2_w180"] for r in decided)
     print(
-        f"\nconvention de ω (SB1) : {len(decided)} étoiles tranchées (e ≥ 0,1, Δχ² d'écart > 9) ; "
-        f"ω tel quel meilleur : {n_as_is}, ω + 180° meilleur : {len(decided) - n_as_is}"
+        f"\nω convention (SB1): {len(decided)} stars decided (e ≥ 0.1, Δχ² difference > 9); "
+        f"ω as is better: {n_as_is}, ω + 180° better: {len(decided) - n_as_is}"
     )
 
 
 def main(download: bool) -> None:
     ms = matches()
     keep = [m for m in ms if m["morph"] < MAX_MORPH and m["depth_ratio"] < MAX_DEPTH_RATIO]
-    print(f"appariées : {len(ms)} ; détachées, compagnon peu lumineux : {len(keep)}", flush=True)
+    print(f"matched: {len(ms)}; detached, faint companion: {len(keep)}", flush=True)
     if download:
 
         def load(m: dict[str, float]) -> None:
@@ -209,7 +209,7 @@ def main(download: bool) -> None:
         with ThreadPoolExecutor(2) as ex:
             for k, _ in enumerate(ex.map(load, keep), 1):
                 if k % 10 == 0:
-                    print(f"  téléchargées : {k}/{len(keep)}", flush=True)
+                    print(f"  downloaded: {k}/{len(keep)}", flush=True)
         return
     import os
 
@@ -222,7 +222,7 @@ def main(download: bool) -> None:
             continue
         rows.append(m | analyse(m, ep))
     report(rows)
-    out = CTX.root / "reports/controle6_binaires_sb1.csv"
+    out = CTX.root / "reports/check6_eclipsing_sb1.csv"
     if rows:
         import csv
 
@@ -230,7 +230,7 @@ def main(download: bool) -> None:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-        print(f"\nécrit : {out.relative_to(CTX.root)}")
+        print(f"\nwritten: {out.relative_to(CTX.root)}")
 
 
 if __name__ == "__main__":

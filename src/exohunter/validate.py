@@ -1,7 +1,7 @@
-"""Rapports de validation : injection-récupération (TESS), puissance des tests Gaia, calibration.
+"""Validation reports: injection-recovery (TESS), power of the Gaia tests, calibration.
 
-Les simulations sont déterministes (graine dans thresholds.yaml) et n'utilisent aucun réseau :
-elles partent de données déjà en cache, ou d'un échantillonnage synthétique explicitement signalé.
+The simulations are deterministic (seed in thresholds.yaml) and use no network:
+they start from data already in the cache, or from an explicitly flagged synthetic sampling.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def render(
     )
 
 
-# --------------------------------------------------------------------------- injection-récupération
+# --------------------------------------------------------------------------- injection-recovery
 
 
 def inject(lc: LightCurve, period: float, t0: float, rp: float, a_rs: float) -> LightCurve:
@@ -87,7 +87,7 @@ def injection_recovery(
                 lcs = stars[int(rng.integers(len(stars)))]
                 t_start = min(float(np.min(lc.time)) for lc in lcs)
                 t0 = t_start + float(rng.uniform(0, p))
-                a_rs = (p / 365.25) ** (2 / 3) * 215.0  # étoile de type solaire
+                a_rs = (p / 365.25) ** (2 / 3) * 215.0  # Sun-like star
                 dur = p / (math.pi * a_rs)
                 injected = [inject(lc, p, t0, rp, a_rs) for lc in lcs]
                 window = lcmod.window_length(
@@ -116,12 +116,12 @@ def injection_recovery(
     return cells
 
 
-# --------------------------------------------------------------------------- puissance des tests Gaia
+# --------------------------------------------------------------------------- power of the Gaia tests
 
 
 def synthetic_astrometry(rng: np.random.Generator, n: int, sigma_mas: float) -> AstroEpochs:
-    """Échantillonnage synthétique (≈ 66 mois, angles de balayage uniformes) quand les vraies
-    époques DataLink ne sont pas disponibles — signalé comme tel dans le rapport."""
+    """Synthetic sampling (≈ 66 months, uniform scan angles) when the real
+    DataLink epochs are not available — flagged as such in the report."""
     t = np.sort(rng.uniform(2456863.5, 2458869.5, n))
     theta = rng.uniform(0, 2 * np.pi, n)
     pf = rng.uniform(-1, 1, n)
@@ -138,8 +138,8 @@ def photocenter_power(
     th: Thresholds,
     seed: int,
 ) -> list[tuple[float, float, int]]:
-    """Fraction de « fail » du test photocentre pour un déplacement donné pendant le transit
-    (0 mas → taux de fausses alarmes)."""
+    """Fraction of "fail" of the photocentre test for a given shift during the transit
+    (0 mas → false-alarm rate)."""
     rng = np.random.default_rng(seed)
     out = []
     for shift in shifts_mas:
@@ -169,7 +169,7 @@ def rv_power(
     th: Thresholds,
     seed: int,
 ) -> list[tuple[int, dict[str, float]]]:
-    """Répartition des verdicts du test RV selon le nombre d'époques valides."""
+    """Distribution of the RV test verdicts by number of valid epochs."""
     rng = np.random.default_rng(seed)
     g, msun, day = 6.674_30e-11, 1.988_409_87e30, 86400.0
     mc, ms = companion_msun * msun, m_star * msun

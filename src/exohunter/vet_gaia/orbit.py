@@ -1,20 +1,20 @@
-"""Mouvement orbital du photocentre dans l'astrométrie par époque de Gaia DR4.
+"""Orbital motion of the photocentre in the Gaia DR4 epoch astrometry.
 
-Chaque passage Gaia mesure une seule coordonnée, le long du balayage (« AL ») :
+Each Gaia pass measures a single coordinate, along the scan ("AL"):
 
-    w = Δα* sin θ + Δδ cos θ + ϖ f_AL + τ (μα* sin θ + μδ cos θ) + orbite
+    w = Δα* sin θ + Δδ cos θ + ϖ f_AL + τ (μα* sin θ + μδ cos θ) + orbit
 
-(θ : angle de position du balayage, f_AL : facteur de parallaxe, τ : années depuis l'époque
-de référence). Le modèle à 5 paramètres est linéaire. Une fois la période P, l'excentricité e
-et l'instant de périastre Tp fixés, l'orbite l'est aussi, par les éléments de Thiele-Innes :
+(θ: scan position angle, f_AL: parallax factor, τ: years since the reference epoch).
+The 5-parameter model is linear. Once the period P, the eccentricity e
+and the time of periastron Tp are fixed, the orbit is too, through the Thiele-Innes elements:
 
     Δα* = B X + G Y,   Δδ = A X + F Y,   X = cos E − e,   Y = √(1 − e²) sin E
 
-(E : anomalie excentrique). Pour une planète en transit, l'orbite est vue par la tranche
-(i ≈ 90°) : l'étoile oscille sur une droite, w_orb = g(t) (c₁ sin θ + c₂ cos θ) avec
-g = (r/a) cos(ν + ω), soit deux paramètres linéaires seulement (amplitude et orientation).
-Le signe de g est absorbé par (c₁, c₂) : la convention de ω (étoile ou planète) ne joue
-que sur la position du périastre, déduite de l'instant du transit.
+(E: eccentric anomaly). For a transiting planet, the orbit is seen edge-on
+(i ≈ 90°): the star oscillates along a line, w_orb = g(t) (c₁ sin θ + c₂ cos θ) with
+g = (r/a) cos(ν + ω), which is only two linear parameters (amplitude and orientation).
+The sign of g is absorbed by (c₁, c₂): the convention for ω (star or planet) only affects
+the position of the periastron, deduced from the time of transit.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def year_to_jd(year: float) -> float:
 
 
 def kepler_e(mean_anomaly: FloatArray, e: float) -> FloatArray:
-    """Anomalie excentrique (méthode de Newton, convergence pour e < 1)."""
+    """Eccentric anomaly (Newton's method, converges for e < 1)."""
     m = np.mod(mean_anomaly, 2 * np.pi)
     big = m if e < 0.8 else np.full_like(m, np.pi)
     ecc = np.array(big, dtype=np.float64)
@@ -57,11 +57,11 @@ def xy(
 
 
 def t_peri_from_transit(t_c: float, period: float, e: float, omega_deg: float) -> float:
-    """Instant de périastre déduit du milieu de transit : vraie anomalie ν = 90° − ω, avec ω
-    l'argument du périastre de l'étoile au sens des vitesses radiales (convention habituelle des
-    ajustements de transit). Vérifié sur TOI-2119 (orbite SB1 de Gaia DR4 et transit TESS).
-    Les orbites Gaia purement astrométriques laissent ω indéterminé à 180° près (sur environ
-    1 000 étoiles ayant aussi une orbite SB1 : moitié d'écarts ≈ 0°, moitié ≈ 180°)."""
+    """Time of periastron deduced from the mid-transit time: true anomaly ν = 90° − ω, with ω
+    the argument of periastron of the star in the radial-velocity sense (the usual convention of
+    transit fits). Checked on TOI-2119 (Gaia DR4 SB1 orbit and TESS transit).
+    Purely astrometric Gaia orbits leave ω undetermined to within 180° (on about
+    1,000 stars that also have an SB1 orbit: half of the differences ≈ 0°, half ≈ 180°)."""
     nu = math.pi / 2 - math.radians(omega_deg)
     ecc = 2 * math.atan2(math.sqrt(1 - e) * math.sin(nu / 2), math.sqrt(1 + e) * math.cos(nu / 2))
     mean = ecc - e * math.sin(ecc)
@@ -71,7 +71,7 @@ def t_peri_from_transit(t_c: float, period: float, e: float, omega_deg: float) -
 def edge_on_shape(
     t_jd: FloatArray, period: float, e: float, t_peri_jd: float, omega_deg: float
 ) -> FloatArray:
-    """g(t) = (r/a) cos(ν + ω) : déplacement projeté d'une orbite vue par la tranche."""
+    """g(t) = (r/a) cos(ν + ω): projected displacement of an edge-on orbit."""
     x, y = xy(t_jd, period, e, t_peri_jd)
     w = math.radians(omega_deg)
     # r cos ν = a X, r sin ν = a Y  →  (r/a) cos(ν + ω) = X cos ω − Y sin ω
@@ -85,14 +85,14 @@ def design_5p(ep: AstroEpochs, ref_jd: float) -> FloatArray:
 
 
 def thiele_innes_columns(ep: AstroEpochs, period: float, e: float, t_peri_jd: float) -> FloatArray:
-    """Colonnes des coefficients (A, B, F, G)."""
+    """Columns of the coefficients (A, B, F, G)."""
     x, y = xy(ep.t_bjd, period, e, t_peri_jd)
     s, c = np.sin(ep.theta), np.cos(ep.theta)
     return np.stack([x * c, x * s, y * c, y * s], axis=1)
 
 
 def edge_on_columns(ep: AstroEpochs, shape: FloatArray) -> FloatArray:
-    """Colonnes (c₁ = amplitude en ascension droite, c₂ = en déclinaison)."""
+    """Columns (c₁ = amplitude in right ascension, c₂ = in declination)."""
     return np.stack([shape * np.sin(ep.theta), shape * np.cos(ep.theta)], axis=1)
 
 
@@ -117,7 +117,7 @@ def wls(a: FloatArray, y: FloatArray, err: FloatArray) -> Fit:
 
 
 def robust_mask(a: FloatArray, y: FloatArray, err: FloatArray, clip: float) -> np.ndarray:
-    """Rejet itératif des mesures aberrantes, sur le modèle complet (orbite comprise)."""
+    """Iterative rejection of outlying measurements, on the full model (orbit included)."""
     keep = np.ones(len(y), dtype=bool)
     for _ in range(5):
         f = wls(a[keep], y[keep], err[keep])
@@ -132,13 +132,13 @@ def robust_mask(a: FloatArray, y: FloatArray, err: FloatArray, clip: float) -> n
 
 @dataclass(frozen=True)
 class OrbitResult:
-    """Comparaison « 5 paramètres » / « 5 paramètres + orbite », bruit renormalisé."""
+    """Comparison of "5 parameters" vs "5 parameters + orbit", noise rescaled."""
 
     base: Fit
     full: Fit
-    noise_scale: float  # √χ²_réduit du modèle complet (≥ 1)
-    delta_chi2: float  # après renormalisation
-    n_orbit: int  # paramètres orbitaux ajoutés
+    noise_scale: float  # √reduced χ² of the full model (≥ 1)
+    delta_chi2: float  # after rescaling
+    n_orbit: int  # orbital parameters added
     n_used: int
     n_total: int
 
@@ -152,7 +152,7 @@ class OrbitResult:
 
     @property
     def false_alarm(self) -> float:
-        """Probabilité d'un Δχ² au moins aussi grand sans orbite (loi du χ² à n_orbit degrés)."""
+        """Probability of a Δχ² at least as large without an orbit (χ² law with n_orbit degrees)."""
         from scipy.stats import chi2
 
         return float(chi2.sf(self.delta_chi2, self.n_orbit))
@@ -181,7 +181,7 @@ def fit_orbit(
 def edge_on_amplitude(
     res: OrbitResult, n_draw: int = 20000, seed: int = 0
 ) -> tuple[float, float, float]:
-    """Amplitude a₀ = √(c₁² + c₂²) (mas) : valeur ajustée, borne supérieure à 95 %, médiane tirée."""
+    """Amplitude a₀ = √(c₁² + c₂²) (mas): fitted value, 95% upper bound, drawn median."""
     c = res.orbit_coef
     rng = np.random.default_rng(seed)
     draws = rng.multivariate_normal(c, res.orbit_cov, n_draw)
@@ -189,27 +189,27 @@ def edge_on_amplitude(
     return float(np.hypot(*c)), float(np.percentile(amp, 95)), float(np.median(amp))
 
 
-# ------------------------------------------------------------- forme de l'orbite (e, ω)
+# ------------------------------------------------------------- orbit shape (e, ω)
 #
-# Le modèle circulaire sous-estime la masse quand l'orbite est allongée (vérifié sur TOI-2119 b,
-# e = 0,34 : 55 MJ en circulaire, 74 MJ avec la forme de Gaia, 64–67 MJ publiés). On ajuste
-# donc une liste de formes (e, ω) sur les mêmes mesures, puis :
-# - forme connue (orbite Gaia DR4, excentricité publiée) : seules ces formes ;
-# - forme inconnue : grille pondérée par une loi d'excentricité, ω uniforme (orientation au
-#   hasard) ; et une borne « sûre » : la pire des excentricités jusqu'à e_max.
-# Convention : ω de l'étoile au sens des vitesses radiales, transit à ν = 90° − ω.
+# The circular model underestimates the mass when the orbit is elongated (checked on TOI-2119 b,
+# e = 0.34: 55 MJ for circular, 74 MJ with the Gaia shape, 64–67 MJ published). So a list
+# of shapes (e, ω) is fitted on the same measurements, then:
+# - known shape (Gaia DR4 orbit, published eccentricity): only those shapes;
+# - unknown shape: grid weighted by an eccentricity law, uniform ω (random
+#   orientation); and a "safe" bound: the worst eccentricity up to e_max.
+# Convention: ω of the star in the radial-velocity sense, transit at ν = 90° − ω.
 
 
 @dataclass(frozen=True)
 class ShapeFits:
-    """Ajustements « orbite vue par la tranche » pour une liste de formes, mêmes mesures."""
+    """Fits of the "edge-on orbit" for a list of shapes, same measurements."""
 
     e: FloatArray
     omega: FloatArray
-    coef: FloatArray  # (n, 2) : (c₁, c₂) en mas
-    cov: FloatArray  # (n, 2, 2), bruit renormalisé
-    delta_chi2: FloatArray  # (n,), bruit renormalisé
-    log_evidence: FloatArray  # (n,), vraisemblance intégrée sur (c₁, c₂), à une constante près
+    coef: FloatArray  # (n, 2): (c₁, c₂) in mas
+    cov: FloatArray  # (n, 2, 2), noise rescaled
+    delta_chi2: FloatArray  # (n,), noise rescaled
+    log_evidence: FloatArray  # (n,), likelihood integrated over (c₁, c₂), up to a constant
     noise_scale: float
     n_used: int
 
@@ -231,10 +231,10 @@ def edge_on_shape_fits(
     clip: float = 5.0,
     error_scale: float = 1.0,
 ) -> ShapeFits:
-    """Ajuste chaque forme (e[k], ω[k]) avec le même masque de mesures et le même facteur de
-    bruit, pour que les Δχ² soient comparables. Masque et bruit : ceux de la meilleure forme
-    (une première passe sur l'orbite circulaire la désigne). `error_scale` multiplie les
-    erreurs (voir EMPIRICAL_ERROR_SCALE)."""
+    """Fit each shape (e[k], ω[k]) with the same measurement mask and the same noise
+    factor, so that the Δχ² are comparable. Mask and noise: those of the best shape
+    (a first pass on the circular orbit designates it). `error_scale` multiplies the
+    errors (see EMPIRICAL_ERROR_SCALE)."""
     e_arr = np.asarray(e, dtype=np.float64)
     w_arr = np.asarray(omega_deg, dtype=np.float64)
     base_a = design_5p(ep, ref_jd)
@@ -268,13 +268,13 @@ def edge_on_shape_fits(
 def _project(
     base_a: FloatArray, cols: list[FloatArray], ep: AstroEpochs, keep: np.ndarray
 ) -> tuple[FloatArray, FloatArray, FloatArray, float]:
-    """Moindres carrés pondérés de chaque forme, le modèle à 5 paramètres étant retiré d'abord
-    (projection) : Δχ² brut, coefficients, inverse de la matrice normale, χ² sans orbite."""
+    """Weighted least squares of each shape, the 5-parameter model being removed first
+    (projection): raw Δχ², coefficients, inverse of the normal matrix, χ² without orbit."""
     w = 1.0 / ep.w_err[keep]
     q, _ = np.linalg.qr(base_a[keep] * w[:, None])
     y = ep.w[keep] * w
     r = y - q @ (q.T @ y)
-    o = np.stack([c[keep] * w[:, None] for c in cols])  # (n_formes, n, 2)
+    o = np.stack([c[keep] * w[:, None] for c in cols])  # (n_shapes, n, 2)
     o = o - np.einsum("ij,kjl->kil", q, np.einsum("ij,kil->kjl", q, o))
     m = np.einsum("kij,kil->kjl", o, o)
     b = np.einsum("kij,i->kj", o, r)
@@ -285,7 +285,7 @@ def _project(
 
 @dataclass(frozen=True)
 class AmplitudeSummary:
-    """Loi a posteriori de a₀ (mas) : médiane, 16 %, 84 %, borne à 95 %."""
+    """Posterior distribution of a₀ (mas): median, 16%, 84%, 95% bound."""
 
     median: float
     lo: float
@@ -300,8 +300,8 @@ def amplitude_posterior(
     n_draw: int = 20000,
     seed: int = 0,
 ) -> AmplitudeSummary:
-    """Mélange des formes, pondérées par loi a priori × vraisemblance intégrée ; a priori uniforme
-    sur (c₁, c₂), comme `edge_on_amplitude`."""
+    """Mixture of the shapes, weighted by prior × integrated likelihood; uniform prior
+    on (c₁, c₂), like `edge_on_amplitude`."""
     sel = np.ones(len(fits.e), dtype=bool) if select is None else select
     lw = np.where(sel, np.asarray(log_prior, dtype=np.float64) + fits.log_evidence, -np.inf)
     p = np.exp(lw - lw.max())
@@ -318,21 +318,21 @@ def amplitude_posterior(
     return AmplitudeSummary(float(q50), float(q16), float(q84), float(q95))
 
 
-# Facteur d'erreur empirique, mesuré sur de vraies données (contrôle 6, 6 déc. 2026) : 146 binaires
-# à éclipses TESS dont l'orbite en vitesse (Gaia SB1) prédit le mouvement de l'étoile. Sans
-# facteur, la valeur prédite n'est sous la borne à 95 % que dans 84 % des cas (|z| < 1,96) ; avec
-# ×2, 95 % (et 83 % dans l'intervalle « à 68 % », donc prudent). Aucun biais (mesuré/prédit 1,02).
+# Empirical error factor, measured on real data (check 6, 6 Dec 2026): 146 TESS eclipsing
+# binaries whose velocity orbit (Gaia SB1) predicts the star's motion. Without the
+# factor, the predicted value is below the 95% bound in only 84% of cases (|z| < 1.96); with
+# ×2, 95% (and 83% within the "68%" interval, hence cautious). No bias (measured/predicted 1.02).
 EMPIRICAL_ERROR_SCALE = 2.0
 
 E_GRID = np.round(np.arange(0.0, 0.901, 0.05), 2)
-KIPPING_BETA = (0.867, 3.03)  # loi d'excentricité des planètes à vitesses radiales (Kipping 2013)
+KIPPING_BETA = (0.867, 3.03)  # eccentricity law of radial-velocity planets (Kipping 2013)
 
 
 def shape_grid(
     e_values: FloatArray, n_omega: int = 36
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Formes (e, ω) ; pour e = 0, ω ne change rien : une seule forme. Rend aussi l'indice
-    de l'excentricité de chaque forme."""
+    """Shapes (e, ω); for e = 0, ω changes nothing: a single shape. Also returns the index
+    of the eccentricity of each shape."""
     es, ws, idx = [], [], []
     for i, ev in enumerate(np.asarray(e_values, dtype=np.float64)):
         omegas = [90.0] if ev == 0 else list(np.arange(n_omega) * 360.0 / n_omega)
@@ -343,8 +343,8 @@ def shape_grid(
 
 
 def e_prior_weights(e_values: FloatArray, beta: tuple[float, float] = KIPPING_BETA) -> FloatArray:
-    """Poids de chaque nœud de la grille : intégrale de la loi bêta sur sa cellule (la dernière
-    cellule s'étend jusqu'à e = 1)."""
+    """Weight of each grid node: integral of the beta law over its cell (the last
+    cell extends up to e = 1)."""
     from scipy.stats import beta as beta_law
 
     ev = np.asarray(e_values, dtype=np.float64)
@@ -353,20 +353,20 @@ def e_prior_weights(e_values: FloatArray, beta: tuple[float, float] = KIPPING_BE
 
 
 def thiele_innes_semi_major(a: float, b: float, f: float, g: float) -> float:
-    """Demi-grand axe (mas) depuis les éléments de Thiele-Innes (formules classiques)."""
+    """Semi-major axis (mas) from the Thiele-Innes elements (classical formulas)."""
     u = (a * a + b * b + f * f + g * g) / 2
     v = a * g - b * f
     return math.sqrt(u + math.sqrt(max((u + v) * (u - v), 0.0)))
 
 
 def star_orbit_mas(period_d: float, m_star: float, m_comp: float, parallax_mas: float) -> float:
-    """Demi-grand axe de l'orbite de l'étoile (mas) pour un compagnon sombre de masse m_comp (M☉)."""
+    """Semi-major axis of the star's orbit (mas) for a dark companion of mass m_comp (M☉)."""
     a_rel = float(((m_star + m_comp) * (period_d / DAYS_PER_YEAR) ** 2) ** (1 / 3))  # UA
     return a_rel * m_comp / (m_star + m_comp) * parallax_mas
 
 
 def companion_mass(a0_mas: float, period_d: float, m_star: float, parallax_mas: float) -> float:
-    """Masse (M☉) d'un compagnon sombre produisant un demi-grand axe a₀ du photocentre."""
+    """Mass (M☉) of a dark companion producing a photocentre semi-major axis a₀."""
     lo, hi = 0.0, 10.0 * max(m_star, 0.1)
     if star_orbit_mas(period_d, m_star, hi, parallax_mas) < a0_mas:
         return math.inf

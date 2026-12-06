@@ -1,4 +1,4 @@
-"""Table des caractéristiques à partir des métriques les plus récentes (vue metrics_latest)."""
+"""Feature table built from the most recent metrics (metrics_latest view)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import numpy.typing as npt
 
 VERDICT_CODE = {"pass": 1.0, "fail": 0.0, "inconclusive": 0.5}
 
-# Liste figée : le modèle ne dépend que de ces colonnes (absentes → NaN, gérées nativement).
+# Fixed list: the model depends only on these columns (missing → NaN, handled natively).
 FEATURES = [
     "guided_search.snr",
     "guided_search.depth",

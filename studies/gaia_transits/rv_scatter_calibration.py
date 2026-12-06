@@ -1,10 +1,10 @@
-"""Calibration du contrôle de dispersion des vitesses Gaia sur des hôtes de planètes confirmées.
+"""Calibration of the Gaia velocity-scatter check on confirmed planet hosts.
 
-Hôtes du groupe « planètes connues » de Binnenfeld et al. 2026 (table tab:master_df_summary, noms
-de systèmes confirmés : HAT-P, WASP, KELT, …), mêmes colonnes de gaiadr4.all_source_rvs que
-rv_scatter_check.py. Un hôte de Jupiter chaud n'a pas de compagnon stellaire proche : la fraction
-qui montre un « excès de dispersion » est le taux de fausses alarmes du contrôle, à comparer par
-type d'étoile (température, rotation) et par magnitude G_RVS.
+Hosts from the "known planets" group of Binnenfeld et al. 2026 (table tab:master_df_summary,
+confirmed-system names: HAT-P, WASP, KELT, ...), same gaiadr4.all_source_rvs columns as
+rv_scatter_check.py. A hot-Jupiter host has no close stellar companion: the fraction that shows
+an "excess scatter" is the false-alarm rate of the check, to be compared by star type
+(temperature, rotation) and by G_RVS magnitude.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def main() -> None:
         tex.index(r"\label{appendix_table_planets}") : tex.index(r"\section{Sources excluded")
     ]
     hosts = {int(s): n for s, n in ROW.findall(block) if CONFIRMED.match(n.strip())}
-    print(f"hôtes de planètes confirmées (noms de relevés) : {len(hosts)}")
+    print(f"confirmed planet hosts (survey names): {len(hosts)}")
     ids = ", ".join(map(str, hosts))
     t = adql(
         "SELECT source_id, rv_std_dev_robust, rv_mean_of_errors_robust, rv_nb_stat_transits_robust, "
@@ -66,9 +66,9 @@ def main() -> None:
     teff = np.array([x[5] for x in rows])
     flag = (pval < 1e-3) & (ratio > 1.0)
     print(
-        f"avec ≥ 3 époques : {len(rows)} ; σ/erreur : médiane {np.median(ratio):.2f}, 90 % {np.percentile(ratio, 90):.2f}"
+        f"with ≥ 3 epochs: {len(rows)}; σ/error: median {np.median(ratio):.2f}, 90th percentile {np.percentile(ratio, 90):.2f}"
     )
-    print(f"« excès de dispersion » (p < 0,001) : {flag.sum()} / {len(rows)} = {flag.mean():.0%}")
+    print(f'"excess scatter" (p < 0.001): {flag.sum()} / {len(rows)} = {flag.mean():.0%}')
     for lab, sel in (
         ("Teff < 6000 K", teff < 6000),
         ("6000–6500 K", (teff >= 6000) & (teff < 6500)),
@@ -76,10 +76,10 @@ def main() -> None:
     ):
         if sel.any():
             print(
-                f"  {lab:14s} N={sel.sum():3d} excès {flag[sel].mean():.0%} ; σ/erreur médiane {np.median(ratio[sel]):.2f}, 90 % {np.percentile(ratio[sel], 90):.2f}"
+                f"  {lab:14s} N={sel.sum():3d} excess {flag[sel].mean():.0%}; median σ/error {np.median(ratio[sel]):.2f}, 90th percentile {np.percentile(ratio[sel], 90):.2f}"
             )
     print(
-        "exemples signalés :",
+        "flagged examples:",
         ", ".join(f"{x[0]} (σ/err {x[3]:.1f}, Teff {x[5]:.0f})" for x in rows if x[4] < 1e-3)[:600],
     )
 

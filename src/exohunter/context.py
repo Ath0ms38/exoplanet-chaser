@@ -1,4 +1,4 @@
-"""Contexte partagé des commandes : configuration, cache, base, version du code."""
+"""Context shared by the commands: configuration, cache, database, code version."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ EXPECTED_ERRORS: tuple[type[BaseException], ...] = (
     DirtyTreeError,
     TapError,
 )
-# Erreurs de données propres à un candidat : on les note et on passe au suivant.
+# Data errors specific to one candidate: they are recorded and we move on to the next.
 DATA_ERRORS: tuple[type[BaseException], ...] = (
     CacheMiss,
     MissingColumnError,
@@ -58,9 +58,9 @@ class Ctx:
 
     @classmethod
     def build(cls, allow_dirty: bool, need_version: bool = True) -> Ctx:
-        """Vérifie la version Git dès le départ, avant tout téléchargement (règle 5).
+        """Check the Git version right away, before any download (rule 5).
 
-        `need_version=False` pour les commandes qui n'écrivent aucun résultat (schéma, rapports).
+        `need_version=False` for commands that write no result (schema, reports).
         """
         root = project_root()
         settings = load_settings(root)
@@ -116,7 +116,7 @@ def handled(fn: F) -> F:
         try:
             return fn(*args, **kwargs)
         except EXPECTED_ERRORS as exc:
-            typer.secho(f"Erreur : {exc}", fg=typer.colors.RED, err=True)
+            typer.secho(f"Error: {exc}", fg=typer.colors.RED, err=True)
             raise typer.Exit(2) from exc
 
     return wrapper  # type: ignore[return-value]

@@ -1,4 +1,4 @@
-"""Conversion des réponses DataLink (astrométrie, vitesses radiales) en séries numériques."""
+"""Conversion of DataLink responses (astrometry, radial velocities) into numerical series."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ MAS_PER_DEG = 3.6e6
 
 
 def _matrix(table: Table, col: str, width: int | None = None) -> FloatArray:
-    """Colonne de tableaux (un par ligne) → matrice (n, k), valeurs masquées → NaN."""
+    """Column of arrays (one per row) → matrix (n, k), masked values → NaN."""
     rows = []
     for v in table[col]:
         a = np.ma.array(v, dtype=np.float64, subok=False).filled(np.nan)
@@ -41,13 +41,13 @@ def _vector(table: Table, col: str) -> FloatArray:
 def _require(table: Table, cols: list[str], what: str) -> None:
     missing = [c for c in cols if c not in table.colnames]
     if missing:
-        raise MissingColumnError(f"{what} : colonnes absentes ({', '.join(missing)})")
+        raise MissingColumnError(f"{what}: missing columns ({', '.join(missing)})")
 
 
 @dataclass(frozen=True)
 class AstroEpochs:
     t_bjd: FloatArray
-    w: FloatArray  # mas, le long du balayage
+    w: FloatArray  # mas, along the scan
     w_err: FloatArray
     theta: FloatArray  # rad
     parallax_factor: FloatArray

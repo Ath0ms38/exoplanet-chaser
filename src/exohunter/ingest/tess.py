@@ -1,11 +1,11 @@
-"""Données TESS (module 1) : courbes de lumière SPOC 2 min, TESS-SPOC et QLP, fichiers de pixels.
+"""TESS data (module 1): SPOC 2-min, TESS-SPOC and QLP light curves, pixel files.
 
-Les produits sont cherchés sur MAST puis téléchargés une fois dans le cache (octets
-bruts). Les dates sont converties de BTJD en BJD_TDB (règle 9).
+The products are searched on MAST and then downloaded once into the cache (raw
+bytes). Dates are converted from BTJD to BJD_TDB (rule 9).
 
-Les étoiles observées seulement dans les images plein champ (FFI) n'ont pas de fichier de
-pixels SPOC : une imagette est alors découpée dans les FFI par le service TESScut de MAST
-(`TessClient.cutout`, `read_cutout`), au même format que les fichiers de pixels.
+Stars observed only in the full-frame images (FFI) have no SPOC pixel file:
+a cutout is then made from the FFIs by MAST's TESScut service
+(`TessClient.cutout`, `read_cutout`), in the same format as the pixel files.
 """
 
 from __future__ import annotations
@@ -30,6 +30,10 @@ from exohunter.timescales import btjd_to_bjd_tdb
 
 MAST_DOWNLOAD = "https://mast.stsci.edu/api/v0.1/Download/file"
 TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1"
+# Science area of a TESS CCD (SPOC numbering, starting at 1): columns 45 to 2092,
+# rows 1 to 2048. Beyond that: pre- and post-scan columns, with no sky light.
+SCIENCE_COL_MIN, SCIENCE_COL_MAX = 45, 2092
+SCIENCE_ROW_MIN, SCIENCE_ROW_MAX = 1, 2048
 AUTHOR_PRIORITY = {"SPOC": 0, "TESS-SPOC": 1, "QLP": 2}
 FloatArray = npt.NDArray[np.float64]
 
@@ -38,7 +42,7 @@ FloatArray = npt.NDArray[np.float64]
 class Product:
     author: str
     sector: int
-    kind: str  # "lc" ou "tpf"
+    kind: str  # "lc" or "tpf"
     filename: str
     uri: str
 
@@ -48,7 +52,7 @@ class LightCurve:
     author: str
     sector: int
     time: FloatArray  # BJD_TDB
-    flux: FloatArray  # normalisé (médiane = 1)
+    flux: FloatArray  # normalised (median = 1)
     flux_err: FloatArray
     exptime_d: float
     sha256: str
@@ -63,8 +67,8 @@ class PixelFile:
     aperture: npt.NDArray[np.bool_]  # (ny, nx)
     wcs: WCS
     sha256: str
-    col0: int = 0  # colonne CCD du pixel (0, 0) de l'imagette (en-tête 1CRV4P)
-    row0: int = 0  # ligne CCD (2CRV4P)
+    col0: int = 0  # CCD column of pixel (0, 0) of the cutout (header 1CRV4P)
+    row0: int = 0  # CCD row (2CRV4P)
 
 
 def _serialise(table: Table) -> bytes:
@@ -86,7 +90,7 @@ class TessClient:
         self.throttle = Throttle(min_interval_s)
 
     def products(self, tic_id: int) -> tuple[list[Product], CachedFile]:
-        """Liste des produits TESS (courbes et pixels) pour une cible TIC, mise en cache."""
+        """List of TESS products (light curves and pixels) for a TIC target, cached."""
 
         def fetch() -> bytes:
             from astroquery.mast import Observations
@@ -152,13 +156,13 @@ class TessClient:
             params=params,
             headers={"User-Agent": USER_AGENT},
             timeout=600,
-            follow_redirects=True,  # l'imagette est servie depuis un dépôt S3 (redirection 303)
+            follow_redirects=True,  # the cutout is served from an S3 bucket (303 redirect)
         )
         resp.raise_for_status()
         return resp.content
 
     def cutout_sectors(self, ra: float, dec: float) -> list[int]:
-        """Secteurs dont les FFI couvrent la position (service TESScut), mis en cache."""
+        """Sectors whose FFIs cover the position (TESScut service), cached."""
         params = {"ra": f"{ra:.6f}", "dec": f"{dec:.6f}", "radius": "0m"}
         cached = self.cache.get_or_fetch(
             "mast",
@@ -171,7 +175,7 @@ class TessClient:
         return sorted({int(r["sector"]) for r in json.loads(cached.read_bytes())["results"]})
 
     def cutout(self, ra: float, dec: float, sector: int, size_px: int) -> CachedFile:
-        """Imagette FFI de size_px × size_px pixels centrée sur (ra, dec), archive zip mise en cache."""
+        """FFI cutout of size_px × size_px pixels centred on (ra, dec), zip archive cached."""
         params = {
             "ra": f"{ra:.6f}",
             "dec": f"{dec:.6f}",
@@ -209,7 +213,7 @@ def parse_products(table: Table) -> list[Product]:
 
 
 def best_per_sector(products: Sequence[Product], kind: str) -> list[Product]:
-    """Un produit par secteur, selon la priorité SPOC > TESS-SPOC > QLP."""
+    """One product per sector, following the priority SPOC > TESS-SPOC > QLP."""
     best: dict[int, Product] = {}
     for p in products:
         if p.kind != kind:
@@ -237,7 +241,7 @@ def read_lightcurve(cached: CachedFile, author: str, sector: int) -> LightCurve:
         err = _col(data, "PDCSAP_FLUX_ERR", "KSPSAP_FLUX_ERR", "SAP_FLUX_ERR")
         quality = _col(data, "QUALITY")
         if time is None or flux is None:
-            raise ValueError(f"{cached.path.name} : colonnes TIME/flux absentes")
+            raise ValueError(f"{cached.path.name}: TIME/flux columns missing")
         if err is None:
             err = np.full_like(flux, np.nan)
         ok = np.isfinite(time) & np.isfinite(flux)
@@ -246,7 +250,7 @@ def read_lightcurve(cached: CachedFile, author: str, sector: int) -> LightCurve:
         timedel = float(hdr.get("TIMEDEL", np.nan))
     t, f, e = time[ok], flux[ok], err[ok]
     if len(t) == 0:
-        raise ValueError(f"{cached.path.name} : aucune mesure valide")
+        raise ValueError(f"{cached.path.name}: no valid measurement")
     med = float(np.nanmedian(f))
     e = np.where(np.isfinite(e), e, np.nanstd(f))
     exptime = timedel if np.isfinite(timedel) else float(np.nanmedian(np.diff(t)))
@@ -265,7 +269,7 @@ def read_pixelfile(cached: CachedFile, sector: int) -> PixelFile:
         col0 = int(hdul[1].header.get("1CRV4P", 0))
         row0 = int(hdul[1].header.get("2CRV4P", 0))
     ok = np.isfinite(time) & (quality == 0) & np.isfinite(flux).any(axis=(1, 2))
-    aperture = (ap & 2) > 0  # bit 2 : pixel de l'ouverture optimale SPOC
+    aperture = (ap & 2) > 0  # bit 2: pixel of the SPOC optimal aperture
     return PixelFile(
         sector,
         btjd_to_bjd_tdb(time[ok]),
@@ -282,10 +286,10 @@ def read_pixelfile(cached: CachedFile, sector: int) -> PixelFile:
 def ffi_aperture(
     shape: tuple[int, int], x0: float, y0: float, valid: npt.NDArray[np.bool_], radius: float
 ) -> npt.NDArray[np.bool_]:
-    """Ouverture circulaire (centres de pixels à moins de `radius` pixels de la cible).
+    """Circular aperture (pixel centres within `radius` pixels of the target).
 
-    Approximation des ouvertures circulaires de QLP et TESS-SPOC sur les FFI, dont les
-    pixels exacts ne sont pas publiés avec la courbe de lumière ; sert à TRICERATOPS.
+    Approximation of the circular apertures of QLP and TESS-SPOC on the FFIs, whose
+    exact pixels are not published with the light curve; used for TRICERATOPS.
     """
     yy, xx = np.mgrid[0 : shape[0], 0 : shape[1]]
     return np.asarray(((xx - x0) ** 2 + (yy - y0) ** 2 <= radius**2) & valid)
@@ -294,16 +298,19 @@ def ffi_aperture(
 def read_cutout(
     cached: CachedFile, sector: int, aperture_radius_px: float = 1.5, min_edge_px: int = 2
 ) -> PixelFile | None:
-    """Imagette TESScut → PixelFile, ou None si la cible est trop près du bord du capteur.
+    """TESScut cutout → PixelFile, or None if the target is too close to the CCD edge.
 
-    Les pixels hors de la zone scientifique du capteur valent exactement 0 dans toute la
-    série : ils sont mis à NaN. La cible (centre de l'imagette, RA_OBJ/DEC_OBJ) doit être
-    à au moins `min_edge_px` pixels de tout pixel invalide.
+    A pixel is valid if it is within the CCD science area (from 1CRV4P and
+    2CRV4P, the CCD column and row of pixel (0, 0)), finite and non-zero throughout the series.
+    Edge pixels outside the area are not necessarily 0 (noise of a few tenths of an electron
+    per second, sectors 57 and 77 of TIC 388560514): the geometry alone is authoritative. The
+    invalid pixels are set to NaN; the target (cutout centre, RA_OBJ/DEC_OBJ) must be at least
+    `min_edge_px` pixels from any invalid pixel.
     """
     with zipfile.ZipFile(io.BytesIO(cached.read_bytes())) as zf:
         names = [n for n in zf.namelist() if n.endswith(".fits")]
         if len(names) != 1:
-            raise ValueError(f"archive TESScut inattendue : {zf.namelist()}")
+            raise ValueError(f"unexpected TESScut archive: {zf.namelist()}")
         raw = zf.read(names[0])
     with fits.open(io.BytesIO(raw), memmap=False) as hdul:
         data = hdul[1].data
@@ -319,13 +326,18 @@ def read_cutout(
     flux, err, time = flux[ok], err[ok], time[ok]
     if not len(time):
         return None
-    valid = np.asarray(np.any(flux != 0.0, axis=0) & np.isfinite(flux).all(axis=0))
+    ny, nx = flux.shape[1:]
+    cols = col0 + np.arange(nx)
+    rows = row0 + np.arange(ny)
+    in_science = ((rows >= SCIENCE_ROW_MIN) & (rows <= SCIENCE_ROW_MAX))[:, None] & (
+        (cols >= SCIENCE_COL_MIN) & (cols <= SCIENCE_COL_MAX)
+    )[None, :]
+    valid = np.asarray(in_science & np.any(flux != 0.0, axis=0) & np.isfinite(flux).all(axis=0))
     flux[:, ~valid] = np.nan
     err[:, ~valid] = np.nan
     x0, y0 = (float(v) for v in wcs.world_to_pixel_values(ra, dec))
     ix, iy = int(np.round(x0)), int(np.round(y0))
     m = min_edge_px
-    ny, nx = valid.shape
     if not (
         m <= ix < nx - m
         and m <= iy < ny - m

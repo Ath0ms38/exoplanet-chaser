@@ -1,4 +1,4 @@
-"""Parcours complet de la phase 0, hors ligne, sur des données synthétiques mises en cache."""
+"""Full phase 0 run, offline, on synthetic cached data."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from exohunter.ingest.cache import OFFLINE_ENV, Cache
 from tests.conftest import git, schema_table, votable_bytes
 
 ZP = 2455197.5
-SOURCES = {  # source_id: (ra, dec, G, période)
+SOURCES = {  # source_id: (ra, dec, G, period)
     101: (150.0, 20.0, 11.0, 2.5),
     102: (200.0, -30.0, 12.0, 4.1),
     103: (250.0, 45.0, 13.0, 1.7),
@@ -41,14 +41,14 @@ def _edit_yaml(path: Path, edits: dict[str, object]) -> None:
 
 def _lightcurve(period: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(seed)
-    t = np.sort(rng.uniform(1660.0, 3670.0, 220))  # jours depuis ZP
+    t = np.sort(rng.uniform(1660.0, 3670.0, 220))  # days since ZP
     phase = ((t - 1700.1 + 0.5 * period) % period) - 0.5 * period
     mag = 12.0 + 0.02 * (np.abs(phase) < 0.07) + rng.normal(0, 0.001, len(t))
     return t, mag
 
 
 def _zip(payload: bytes) -> bytes:
-    """Réponse DataLink simulée : archive zip contenant un VOTable (format de l'archive ESA)."""
+    """Simulated DataLink response: zip archive containing a VOTable (ESA archive format)."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("EPOCH_PHOTOMETRY-Gaia DR4 1.xml", payload)
@@ -57,7 +57,7 @@ def _zip(payload: bytes) -> bytes:
 
 @pytest.fixture
 def ready(project: Path) -> Path:
-    """Projet configuré comme pour DR4 (DataLink, disposition wide), cache pré-rempli."""
+    """Project configured as for DR4 (DataLink, wide layout), cache pre-filled."""
     root = project
     camp_path = root / "configs/campaigns/gaia_dr4_new_362.yaml"
     (root / "configs/campaigns/ids.csv").write_text(
@@ -156,7 +156,7 @@ def ready(project: Path) -> Path:
         "gaia", "gaia_source", gaia.query_key(sq), "vot", lambda: votable_bytes(src), {}
     )
 
-    # Voie par identifiants : 101 et 102 ont un identifiant DR2, 103 n'en a pas.
+    # Identifier route: 101 and 102 have a DR2 identifier, 103 does not.
     dq = pipeline.dr2_query("gaiadr4.dr3_neighbourhood", "gaiadr3.dr2_neighbourhood", ids)
     dmap = Table(
         {"source_id": [101, 102], "probable_match": [True, True], "dr2_source_id": [5101, 5102]}
@@ -167,7 +167,7 @@ def ready(project: Path) -> Path:
 
     for n, sid in enumerate(ids):
         t, m = _lightcurve(SOURCES[sid][3], seed=n)
-        m[::17] = np.nan  # mesures rejetées : NaN, comme dans DR4
+        m[::17] = np.nan  # rejected measurements: NaN, as in DR4
         ep = Table({"source_id": [sid] * len(t), "g_obs_time": t, "g_mag": m})
         payload = _zip(votable_bytes(ep))
         cache.get_or_fetch(
@@ -182,7 +182,7 @@ def ready(project: Path) -> Path:
 
 
 def _tic_for(ra: float, dec: float) -> Table:
-    """101 : une correspondance ; 102 : deux (ambigu) ; 103 : aucune."""
+    """101: one match; 102: two (ambiguous); 103: none."""
 
     def row(tid: int, dra: float, g: float) -> tuple[object, ...]:
         return (
@@ -233,12 +233,12 @@ def test_phase0_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(OFFLINE_ENV, "1")
     res = runner.invoke(app, ["ingest", "--campaign", "gaia_dr4_new_362", "--limit", "10"])
     assert res.exit_code == 0, res.output
-    assert "3 nouveau(x) candidat(s)" in res.output
+    assert "3 new candidate(s)" in res.output
     res = runner.invoke(app, ["ingest", "--campaign", "gaia_dr4_new_362"])
     assert res.exit_code == 0, res.output
-    assert "0 nouveau(x) candidat(s)" in res.output  # idempotent
+    assert "0 new candidate(s)" in res.output  # idempotent
 
-    # Croisement : le TIC est simulé ; aucun accès réseau (sockets bloquées par pytest-socket).
+    # Crossmatch: the TIC is simulated; no network access (sockets blocked by pytest-socket).
     monkeypatch.delenv(OFFLINE_ENV)
     from astroquery.mast import Catalogs
 
@@ -249,7 +249,7 @@ def test_phase0_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
     def by_dr2(catalog: str, GAIA: list[str]) -> Table:
-        # Le TIC ne connaît que l'identifiant DR2 de 101 : 102 retombe sur la voie par position.
+        # The TIC only knows the DR2 identifier of 101: 102 falls back to the position route.
         t = _tic_for(SOURCES[101][0], SOURCES[101][1])
         t["GAIA"] = ["5101"]
         return t if "5101" in GAIA else t[:0]
@@ -257,18 +257,18 @@ def test_phase0_offline(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(Catalogs, "query_criteria", by_dr2)
     res = runner.invoke(app, ["crossmatch", "--campaign", "gaia_dr4_new_362"])
     assert res.exit_code == 0, res.output
-    assert "2/3 étoiles reliées à DR2" in res.output
+    assert "2/3 stars linked to DR2" in res.output
     assert "ambiguous (position) 1, missing (position) 1, unique (id) 1" in res.output
 
     monkeypatch.setenv(OFFLINE_ENV, "1")
     res = runner.invoke(app, ["report", "crossmatch", "--campaign", "gaia_dr4_new_362"])
     assert res.exit_code == 0, res.output
     html = (ready / "reports/crossmatch_gaia_dr4_new_362.html").read_text()
-    assert "critère rempli" in html and "9003" in html
+    assert "criterion met" in html and "9003" in html
 
     res = runner.invoke(app, ["gaia-period", "--campaign", "gaia_dr4_new_362", "--n", "3"])
     assert res.exit_code == 0, res.output
-    assert "3/3 périodes retrouvées" in res.output
+    assert "3/3 periods recovered" in res.output
 
 
 def test_dirty_tree_refused(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -279,13 +279,13 @@ def test_dirty_tree_refused(ready: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     )
     res = CliRunner().invoke(app, ["ingest", "--campaign", "gaia_dr4_new_362"])
     assert res.exit_code == 2
-    assert "non validées" in res.output
+    assert "uncommitted changes" in res.output
 
 
 def test_missing_362_list_stops_with_clear_message(
     project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Sans la liste de l'article, la campagne P1 s'arrête au lieu de deviner la sélection."""
+    """Without the list from the paper, the P1 campaign stops instead of guessing the selection."""
     sch_table = schema_table(
         {
             "gaiadr4.vari_planetary_transit": [
@@ -305,7 +305,7 @@ def test_missing_362_list_stops_with_clear_message(
         lambda: votable_bytes(sch_table),
         {},
     )
-    # La configuration du dépôt pointe désormais vers la liste reconstituée : on la retire ici.
+    # The repository configuration now points to the reconstructed list: remove it here.
     camp = project / "configs/campaigns/gaia_dr4_new_362.yaml"
     camp.write_text(
         camp.read_text().replace("id_list: data/reference/gaia_dr4_new_362.csv", "id_list: null")
@@ -314,4 +314,4 @@ def test_missing_362_list_stops_with_clear_message(
     monkeypatch.setenv(OFFLINE_ENV, "1")
     res = CliRunner().invoke(app, ["ingest", "--campaign", "gaia_dr4_new_362", "--allow-dirty"])
     assert res.exit_code == 2
-    assert "query.id_list" in res.output and "À VÉRIFIER" in res.output
+    assert "query.id_list" in res.output and "TO VERIFY" in res.output

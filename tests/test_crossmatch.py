@@ -39,7 +39,7 @@ def tic(
 
 
 def test_propagate_moves_backwards_in_time() -> None:
-    ra, dec = propagate(150.0, 20.0, 0.0, 1000.0, 2017.5, 2000.0)  # 1″/an vers le nord
+    ra, dec = propagate(150.0, 20.0, 0.0, 1000.0, 2017.5, 2000.0)  # 1″/yr toward the north
     assert ra == pytest.approx(150.0)
     assert (dec - 20.0) * 3600 == pytest.approx(-17.5)
 
@@ -60,7 +60,7 @@ def test_unique_match() -> None:
 
 
 def test_high_proper_motion_requires_propagation() -> None:
-    # Étoile à 1″/an vers le nord : au J2000, elle était 17,5″ plus au sud.
+    # Star moving 1″/yr toward the north: at J2000 it was 17.5″ further south.
     s = star(pmdec=1000.0)
     m = match_by_position(s, [tic(10, 0.0, -17.5)], 3.0, 1.0, **EP)
     assert overall_flag(m) == "unique"

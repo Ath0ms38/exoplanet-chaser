@@ -1,4 +1,4 @@
-"""Préparation des courbes TESS : assemblage des secteurs, masque du transit, détendançage."""
+"""Preparation of the TESS light curves: sector stitching, transit mask, detrending."""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ FloatArray = npt.NDArray[np.float64]
 @dataclass(frozen=True)
 class Prepared:
     time: FloatArray  # BJD_TDB
-    flux: FloatArray  # détendancé (1 hors transit)
+    flux: FloatArray  # detrended (1 out of transit)
     flux_err: FloatArray
-    raw: FloatArray  # flux normalisé avant détendançage
+    raw: FloatArray  # normalised flux before detrending
     trend: FloatArray
     sector: npt.NDArray[np.int64]
     exptime_d: float
@@ -27,7 +27,7 @@ class Prepared:
 
 
 def phase(time: FloatArray, period: float, t0: float) -> FloatArray:
-    """Phase centrée sur le transit, dans [-0,5 ; 0,5[."""
+    """Phase centred on the transit, in [-0.5; 0.5[."""
     return np.asarray(((time - t0) / period + 0.5) % 1.0 - 0.5, dtype=np.float64)
 
 
@@ -45,7 +45,7 @@ def stitch(
     lcs: Sequence[LightCurve],
 ) -> tuple[FloatArray, FloatArray, FloatArray, npt.NDArray[np.int64]]:
     if not lcs:
-        raise ValueError("Aucune courbe de lumière")
+        raise ValueError("No light curve")
     t = np.concatenate([lc.time for lc in lcs])
     f = np.concatenate([lc.flux for lc in lcs])
     e = np.concatenate([lc.flux_err for lc in lcs])
@@ -55,7 +55,7 @@ def stitch(
 
 
 def biweight_trend(time: FloatArray, flux: FloatArray, window: float) -> FloatArray:
-    """Tendance biweight (wotan) ; NaN aux points exclus, interpolée ensuite."""
+    """Biweight trend (wotan); NaN at excluded points, interpolated afterwards."""
     from wotan import flatten
 
     _, trend = flatten(
@@ -69,7 +69,7 @@ def detrend(
     window_d: float,
     mask: npt.NDArray[np.bool_] | None = None,
 ) -> Prepared:
-    """Détendançage biweight ; les points de `mask` (transits connus) n'influencent pas la tendance."""
+    """Biweight detrending; the points of `mask` (known transits) do not influence the trend."""
     t, f, e, s = stitch(lcs)
     use = np.ones(len(t), dtype=bool) if mask is None else ~mask
     trend = np.full(len(t), np.nan)
@@ -99,5 +99,5 @@ def detrend(
 
 
 def window_length(duration_d: float, min_window_d: float, factor: float) -> float:
-    """Fenêtre biweight : au moins `factor` × la durée attendue (spécification, module 3)."""
+    """Biweight window: at least `factor` × the expected duration (specification, module 3)."""
     return float(max(min_window_d, factor * duration_d))

@@ -1,9 +1,9 @@
-"""Contrôle 3 : astrométrie Gaia DR4 guidée par le transit, sur des planètes et naines brunes
-en transit dont la masse est mesurée (paramètres lus dans exoplanet.eu, jamais saisis à la main).
+"""Check 3: transit-guided Gaia DR4 astrometry, on transiting planets and brown dwarfs with a
+measured mass (parameters read from exoplanet.eu, never typed by hand).
 
-Pour chaque objet : signal attendu (demi-grand axe de l'orbite de l'étoile, en mas) à partir de
-la masse publiée, puis ajustement du modèle « orbite vue par la tranche » (période et instant
-de transit fixés) sur les mesures par époque, et comparaison masse Gaia / masse publiée.
+For each object: expected signal (semi-major axis of the star's orbit, in mas) from the published
+mass, then a fit of the "edge-on orbit" model (period and transit time fixed) to the per-epoch
+measurements, and a comparison of the Gaia mass with the published mass.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def exoplanet_eu() -> Table:
 
 
 def num(x: object) -> float:
-    """Valeur numérique, NaN si absente (valeur masquée du VOTable)."""
+    """Numeric value, NaN if absent (masked VOTable value)."""
     if x is None or x is np.ma.masked:
         return math.nan
     try:
@@ -64,8 +64,8 @@ def num(x: object) -> float:
 
 
 def gaia_match(ra: float, dec: float, parallax_expected: float) -> dict[str, float] | str:
-    """Source DR4 de l'hôte : dans un rayon de 30″ (mouvement propre depuis J2000), celle dont la
-    parallaxe s'accorde à 20 % près avec la distance publiée. Sinon, la raison du rejet."""
+    """Host's DR4 source: within a 30″ radius (proper motion since J2000), the one whose parallax
+    agrees within 20 % with the published distance. Otherwise, the reason for rejection."""
     t = adql(
         "SELECT source_id, ra, dec, phot_g_mean_mag, parallax, parallax_error, ref_epoch, ruwe "
         "FROM gaiadr4.gaia_source WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
@@ -74,25 +74,25 @@ def gaia_match(ra: float, dec: float, parallax_expected: float) -> dict[str, flo
     )
     plx = np.array([num(x) for x in t["parallax"]])
     if len(t) == 0:
-        return "aucune source DR4 à moins de 30″"
+        return "no DR4 source within 30″"
     rel = np.abs(plx - parallax_expected) / parallax_expected
     ok = np.isfinite(rel) & (rel < 0.2)
     if not ok.any():
         g = np.array([num(x) for x in t["phot_g_mean_mag"]])
         i = int(np.nanargmin(g))
-        why = "sans parallaxe DR4" if not np.isfinite(plx[i]) else f"ϖ = {plx[i]:.2f} mas"
-        return f"hôte non identifié (source la plus brillante G = {g[i]:.1f}, {why})"
+        why = "no DR4 parallax" if not np.isfinite(plx[i]) else f"ϖ = {plx[i]:.2f} mas"
+        return f"host not identified (brightest source G = {g[i]:.1f}, {why})"
     i = int(np.flatnonzero(ok)[np.argmin(rel[ok])])
     r = t[i]
     out = {k: num(r[k]) for k in t.colnames if k != "source_id"}
-    out["source_id"] = int(r["source_id"])  # entier : 19 chiffres, un flottant les arrondirait
+    out["source_id"] = int(r["source_id"])  # integer: 19 digits, a float would round them
     return out
 
 
 def fit(
     ep: orbit.AstroEpochs, ref: float, per: float, tc: float, e: float
 ) -> tuple[orbit.OrbitResult, float]:
-    """Orbite vue par la tranche ; ω balayé si l'orbite est excentrique (un paramètre de plus)."""
+    """Edge-on orbit; ω scanned if the orbit is eccentric (one more parameter)."""
     omegas = [90.0] if e < 0.05 else OMEGA_GRID
     best: tuple[orbit.OrbitResult, float] | None = None
     for om in omegas:
@@ -111,7 +111,7 @@ def maybe_astrometry(sid: int) -> orbit.AstroEpochs | None:
     try:
         return astrometry(sid)
     except (ValueError, httpx.HTTPError) as exc:
-        print(f"  {sid} : pas de mesures par époque ({type(exc).__name__}: {exc})"[:200])
+        print(f"  {sid}: no per-epoch measurements ({type(exc).__name__}: {exc})"[:200])
         return None
 
 
@@ -128,13 +128,13 @@ def main() -> None:
             rows.append((expected, r))
     rows.sort(key=lambda x: -x[0])
     print(
-        f"exoplanet.eu : {len(eu)} objets en transit avec masse ; {len(rows)} avec signal attendu ≥ {MIN_EXPECTED_MAS} mas"
+        f"exoplanet.eu: {len(eu)} transiting objects with mass; {len(rows)} with expected signal ≥ {MIN_EXPECTED_MAS} mas"
     )
     matches = []
     for exp, r in rows:
         g = gaia_match(float(r["ra"]), float(r["dec"]), 1000.0 / num(r["star_distance"]))
         if isinstance(g, str):
-            print(f"  {r['target_name']} : exclu, {g}")
+            print(f"  {r['target_name']}: excluded, {g}")
         else:
             matches.append((exp, r, g))
     ids = sorted({int(g["source_id"]) for _, _, g in matches})
@@ -148,7 +148,7 @@ def main() -> None:
     )
     in_nss = {int(r["source_id"]): f"{r['solution_type']} P={float(r['period']):.1f}" for r in nss}
     print(
-        "| objet | G | P (j) | e | M publiée (MJ) | a₀ attendu (mas) | a₀ Gaia (mas) | σ(a₀) | a₀ 95 % | Δχ² | M Gaia (MJ) | M 95 % (MJ) | NSS DR4 |"
+        "| object | G | P (d) | e | published M (MJ) | expected a₀ (mas) | Gaia a₀ (mas) | σ(a₀) | a₀ 95 % | Δχ² | Gaia M (MJ) | M 95 % (MJ) | NSS DR4 |"
     )
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for exp, r, g in matches:
@@ -156,7 +156,7 @@ def main() -> None:
         ep = eps[sid]
         if ep is None:
             print(
-                f"| {r['target_name']} | {g['phot_g_mean_mag']:.1f} | — mesures par époque absentes |||||||||||"
+                f"| {r['target_name']} | {g['phot_g_mean_mag']:.1f} | — no per-epoch measurements |||||||||||"
             )
             continue
         per, tc = float(r["period"]), float(r["tzero_tr"])

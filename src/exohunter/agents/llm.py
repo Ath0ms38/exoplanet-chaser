@@ -1,9 +1,9 @@
-"""Agents rédacteur (module 8) et sceptique (module 9) sur l'API Claude (SDK `anthropic`).
+"""Writer (module 8) and skeptic (module 9) agents on the Claude API (`anthropic` SDK).
 
-Boucle d'appels d'outils écrite à la main : chaque appel est journalisé (table agent_log),
-le nombre d'itérations et de jetons est plafonné (thresholds.yaml, section agents).
-Les agents ne voient que des outils en lecture seule et ne doivent écrire aucun chiffre :
-le vérificateur rejette tout texte qui en contient hors des marqueurs {{metric:…}}.
+Tool-call loop written by hand: each call is logged (agent_log table),
+the number of iterations and tokens is capped (thresholds.yaml, agents section).
+The agents only see read-only tools and must write no number:
+the checker rejects any text that contains one outside the {{metric:…}} markers.
 """
 
 from __future__ import annotations
@@ -22,33 +22,33 @@ from exohunter.vetting import Thresholds
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
-COMMON = """Tu travailles sur un pipeline qui vérifie des candidats planètes en transit (TESS × Gaia DR4).
-Règles absolues :
-- Tu n'écris AUCUN chiffre. Toute valeur se cite par son marqueur {{metric:<metric_id>}} (identifiant
-  donné par l'outil list_metrics) ou {{score:<cand_id>}} pour la probabilité calibrée. Les identifiants
-  d'objets (EH-…, TIC …, TOI …, Gaia DR4 …) sont permis.
-- Tu ne conclus jamais à une « découverte » : tu résumes ce que disent les tests, leurs limites et ce
-  qu'il faudrait observer ensuite.
-- Un test « not_applicable » ou « inconclusive » ne prouve rien : dis-le.
-- Écris en français, de façon claire pour un lecteur non spécialiste."""
+COMMON = """You are working on a pipeline that vets transiting planet candidates (TESS x Gaia DR4).
+Absolute rules:
+- You write NO number. Every value is cited with its marker {{metric:<metric_id>}} (identifier
+  given by the list_metrics tool) or {{score:<cand_id>}} for the calibrated probability. Object
+  identifiers (EH-…, TIC …, TOI …, Gaia DR4 …) are allowed.
+- You never conclude that a "discovery" was made: you summarise what the tests say, their limits and
+  what should be observed next.
+- A "not_applicable" or "inconclusive" test proves nothing: say so.
+- Write in English, clearly for a non-specialist reader."""
 
 ORCHESTRATOR = (
     COMMON
     + """
 
-Tâche : rédiger la synthèse du dossier du candidat indiqué (5 à 12 phrases) : identité, signal TESS,
-tests de faux positifs (TESS puis Gaia), caractérisation, nouveauté, statut final et suites utiles.
-Consulte les outils avant d'écrire. Réponds uniquement par le texte de la synthèse."""
+Task: write the summary of the dossier of the given candidate (5 to 12 sentences): identity, TESS signal,
+false-positive tests (TESS then Gaia), characterization, novelty, final status and useful next steps.
+Use the tools before writing. Reply only with the text of the summary."""
 )
 
 SKEPTIC = (
     COMMON
     + """
 
-Tâche : tu es le relecteur sceptique. On te donne la synthèse d'un autre agent. Cherche les
-explications alternatives (binaire à éclipses de fond, binaire liée, systématique instrumentale,
-alias de période, contamination), les tests manquants ou trop faibles, et les affirmations que les
-métriques ne soutiennent pas. Vérifie avec les outils. Réponds en JSON selon le schéma imposé."""
+Task: you are the skeptical reviewer. You are given the summary written by another agent. Look for
+alternative explanations (background eclipsing binary, bound binary, instrumental systematic,
+period alias, contamination), missing or too weak tests, and claims that the
+metrics do not support. Check with the tools. Reply in JSON following the required schema."""
 )
 
 SKEPTIC_SCHEMA: dict[str, Any] = {
@@ -62,7 +62,7 @@ SKEPTIC_SCHEMA: dict[str, Any] = {
                     "claim": {"type": "string"},
                     "alternative": {"type": "string"},
                     "metric_ids": {"type": "array", "items": {"type": "string"}},
-                    "severity": {"type": "string", "enum": ["faible", "moyenne", "forte"]},
+                    "severity": {"type": "string", "enum": ["low", "medium", "high"]},
                 },
                 "required": ["claim", "alternative", "metric_ids", "severity"],
                 "additionalProperties": False,
@@ -76,7 +76,7 @@ SKEPTIC_SCHEMA: dict[str, Any] = {
 
 
 class AgentError(RuntimeError):
-    """Arrêt de l'agent (refus, budget dépassé, réponse tronquée)."""
+    """The agent stopped (refusal, budget exceeded, truncated response)."""
 
 
 @dataclass
@@ -91,8 +91,8 @@ class AgentResult:
 def make_client() -> Any:
     try:
         import anthropic
-    except ImportError as exc:  # extra facultatif
-        raise AgentError("SDK anthropic absent : uv sync --extra agents") from exc
+    except ImportError as exc:  # optional extra
+        raise AgentError("anthropic SDK missing: uv sync --extra agents") from exc
     return anthropic.Anthropic()
 
 
@@ -172,11 +172,11 @@ def run_agent(
             out_tokens,
         )
         if resp.stop_reason == "refusal":
-            raise AgentError(f"{agent} : refus du modèle")
+            raise AgentError(f"{agent}: model refusal")
         if resp.stop_reason == "max_tokens":
-            raise AgentError(f"{agent} : réponse tronquée (max_tokens)")
+            raise AgentError(f"{agent}: truncated response (max_tokens)")
         if used > budget:
-            raise AgentError(f"{agent} : budget de jetons dépassé ({used} > {budget})")
+            raise AgentError(f"{agent}: token budget exceeded ({used} > {budget})")
         messages.append({"role": "assistant", "content": resp.content})
         if resp.stop_reason == "pause_turn":
             continue
@@ -194,7 +194,7 @@ def run_agent(
             try:
                 content, is_error = tools.call(con, name, args), False
             except Exception as exc:
-                content, is_error = f"Erreur : {exc}", True
+                content, is_error = f"Error: {exc}", True
             _log(con, agent, cand_id, name, args, content, time.monotonic() - t_tool, 0)
             results.append(
                 {
@@ -205,26 +205,26 @@ def run_agent(
                 }
             )
         messages.append({"role": "user", "content": results})
-    raise AgentError(f"{agent} : plus de {max_iter} itérations")
+    raise AgentError(f"{agent}: more than {max_iter} iterations")
 
 
 def write_summary(
     client: Any, con: duckdb.DuckDBPyConnection, cand_id: str, th: Thresholds
 ) -> AgentResult:
     return run_agent(
-        client, con, "orchestrator", ORCHESTRATOR, f"Candidat : {cand_id}", cand_id, th
+        client, con, "orchestrator", ORCHESTRATOR, f"Candidate: {cand_id}", cand_id, th
     )
 
 
 def critique(
     client: Any, con: duckdb.DuckDBPyConnection, cand_id: str, summary: str, th: Thresholds
 ) -> AgentResult:
-    prompt = f"Candidat : {cand_id}\n\nSynthèse à relire :\n<synthese>\n{summary}\n</synthese>"
+    prompt = f"Candidate: {cand_id}\n\nSummary to review:\n<summary>\n{summary}\n</summary>"
     return run_agent(client, con, "skeptic", SKEPTIC, prompt, cand_id, th, SKEPTIC_SCHEMA)
 
 
 def skeptic_to_text(raw: str) -> str:
-    """JSON du sceptique → texte lisible (toujours soumis au vérificateur de chiffres)."""
+    """Skeptic JSON → readable text (still submitted to the number checker)."""
     data = json.loads(raw)
     lines = []
     for o in data.get("objections", []):

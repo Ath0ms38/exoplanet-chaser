@@ -1,4 +1,4 @@
-"""Orbite du photocentre : injection puis recouvrement sur des époques Gaia simulées."""
+"""Photocentre orbit: injection then recovery on simulated Gaia epochs."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def test_edge_on_amplitude_detected_and_null_bounded() -> None:
     per, e, omega = 150.0, 0.0, 90.0
     tp = orbit.t_peri_from_transit(orbit.year_to_jd(2018.1), per, e, omega)
     shape = orbit.edge_on_shape(base.t_bjd, per, e, tp, omega)
-    # a₀ = 0,040 mas : avec 80 mesures à 0,03 mas, l'erreur sur a₀ vaut ≈ 0,007 mas
+    # a₀ = 0.040 mas: with 80 measurements at 0.03 mas, the error on a₀ is ≈ 0.007 mas
     c1, c2 = 0.024, -0.032
     ep = epochs(orbit.edge_on_columns(base, shape) @ np.array([c1, c2]))
     res = orbit.fit_orbit(
@@ -73,7 +73,7 @@ def test_edge_on_shape_is_zero_at_transit() -> None:
     for e, omega in [(0.0, 90.0), (0.5, 30.0), (0.9, 300.0)]:
         tc = 2458000.0
         tp = orbit.t_peri_from_transit(tc, 111.4, e, omega)
-        # ω de la planète : à mi-transit ν + ω_planète = 90°, la projection sur le ciel s'annule
+        # ω of the planet: at mid-transit ν + ω_planet = 90°, the projection on the sky vanishes
         g = orbit.edge_on_shape(np.array([tc]), 111.4, e, tp, omega)
         assert abs(float(g[0])) < 1e-9
 
@@ -103,7 +103,7 @@ def test_shape_fits_agree_with_single_fit() -> None:
 
 
 def test_eccentric_orbit_mass_recovered_with_shape_and_by_marginalising() -> None:
-    # Orbite allongée (e = 0,5), a₀ = 0,080 mas : le modèle circulaire la sous-estime.
+    # Elongated orbit (e = 0.5), a₀ = 0.080 mas: the circular model underestimates it.
     per, tc, e, omega = 23.0, orbit.year_to_jd(2017.3), 0.5, 200.0
     ep = _inject(e, omega, (0.048, -0.064), per, tc)
     circ = orbit.edge_on_amplitude(
@@ -117,7 +117,7 @@ def test_eccentric_orbit_mass_recovered_with_shape_and_by_marginalising() -> Non
     lp = np.log(orbit.e_prior_weights(orbit.E_GRID))[idx] - np.log(np.bincount(idx))[idx]
     post = orbit.amplitude_posterior(grid, lp)
     assert circ < 0.85 * 0.080
-    assert post_known.median == pytest.approx(0.080, abs=0.02)  # erreur ≈ 0,008 mas
+    assert post_known.median == pytest.approx(0.080, abs=0.02)  # error ≈ 0.008 mas
     assert post.median == pytest.approx(0.080, abs=0.025) and post.up95 > 0.080
     assert abs(grid.e[int(np.argmax(grid.delta_chi2))] - e) <= 0.15
 
@@ -139,8 +139,8 @@ def test_safe_limit_is_not_below_prior_limit() -> None:
 
 
 def test_grid_limits_are_calibrated_where_circular_ones_are_not() -> None:
-    """Orbites allongées tirées au hasard : la borne à 95 % de la grille contient la vraie
-    amplitude ; celle du modèle circulaire, non (63 % sur 60 essais, 98 % pour la grille)."""
+    """Elongated orbits drawn at random: the grid's 95% bound contains the true
+    amplitude; the circular model's does not (63% over 60 trials, 98% for the grid)."""
     rng = np.random.default_rng(7)
     es, ws, idx = orbit.shape_grid(orbit.E_GRID)
     lp = np.log(orbit.e_prior_weights(orbit.E_GRID))[idx] - np.log(np.bincount(idx))[idx]

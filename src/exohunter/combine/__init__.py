@@ -1,1 +1,1 @@
-"""Module 7 : combinaison des tests en une probabilité calibrée avec intervalle."""
+"""Module 7: combining the tests into one calibrated probability with an interval."""

@@ -1,11 +1,11 @@
-"""Croisement Gaia DR4 ↔ TIC : fonctions pures (sans réseau ni base).
+"""Gaia DR4 ↔ TIC cross-match: pure functions (no network, no database).
 
-Deux voies :
-- par identifiants (DR4 → DR2 → TIC), prioritaire ;
-- par position, après propagation des mouvements propres de J2017.5 (DR4)
-  vers J2000 (positions du TIC v8).
-Toutes les correspondances plausibles sont gardées ; le statut est
-`unique`, `ambiguous` ou `missing`.
+Two routes:
+- by identifiers (DR4 → DR2 → TIC), takes priority;
+- by position, after propagating the proper motions from J2017.5 (DR4)
+  to J2000 (TIC v8 positions).
+All plausible matches are kept; the status is
+`unique`, `ambiguous` or `missing`.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ class TicRow:
 @dataclass(frozen=True)
 class Match:
     tic_id: int | None
-    method: str  # "id" ou "position"
+    method: str  # "id" or "position"
     sep_arcsec: float | None
     delta_mag: float | None
     rank: int
@@ -48,10 +48,10 @@ def propagate(
     from_epoch: float,
     to_epoch: float,
 ) -> tuple[float, float]:
-    """Propagation linéaire dans le plan tangent (suffisante sur ~20 ans hors des pôles).
+    """Linear propagation in the tangent plane (sufficient over ~20 years away from the poles).
 
-    `pmra` inclut le facteur cos(dec), en mas/an. Sans mouvement propre connu,
-    la position est rendue inchangée.
+    `pmra` includes the cos(dec) factor, in mas/yr. With no known proper motion,
+    the position is returned unchanged.
     """
     if pmra is None or pmdec is None or math.isnan(pmra) or math.isnan(pmdec):
         return ra, dec
@@ -63,7 +63,7 @@ def propagate(
 
 
 def separation_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
-    """Séparation angulaire (formule de Vincenty, stable pour les petits angles)."""
+    """Angular separation (Vincenty formula, stable for small angles)."""
     l1, b1, l2, b2 = map(math.radians, (ra1, dec1, ra2, dec2))
     dl = l2 - l1
     num = math.hypot(
@@ -92,7 +92,7 @@ def _measure(
 def match_by_id(
     star: Star, tic_rows: Sequence[TicRow], gaia_epoch: float, tic_epoch: float
 ) -> list[Match]:
-    """`tic_rows` : entrées TIC dont l'identifiant DR2 correspond à l'étoile (déjà filtrées)."""
+    """`tic_rows`: TIC entries whose DR2 identifier matches the star (already filtered)."""
     usable = [r for r in tic_rows if _usable(r)]
     if not usable:
         return [Match(None, "id", None, None, 1, "missing")]

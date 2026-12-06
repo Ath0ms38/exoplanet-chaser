@@ -66,7 +66,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
-# Textes en français : espaces insécables, signes moins et guillemets typographiques voulus.
+# Deliberate typographic characters in texts: non-breaking spaces, minus signs, curly quotes.
 ignore = ["RUF001", "RUF002", "RUF003", "E501"]
 
 [tool.mypy]

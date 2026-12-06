@@ -1,12 +1,12 @@
-"""TRICERATOPS (Giacalone et al. 2021) avec les voisins de Gaia DR4.
+"""TRICERATOPS (Giacalone et al. 2021) with the Gaia DR4 neighbours.
 
-TRICERATOPS prend ses voisins dans le TIC (positions DR2). `add_star` place une étoile
-ajoutée à la position de la cible : pour les voisins DR4 absents du TIC, on corrige
-ensuite leur position en pixels à partir d'une transformation affine (ciel → pixels)
-ajustée sur les étoiles du TIC déjà présentes.
+TRICERATOPS takes its neighbours from the TIC (DR2 positions). `add_star` places an added
+star at the position of the target: for DR4 neighbours missing from the TIC, their pixel
+position is then corrected using an affine transformation (sky → pixels)
+fitted on the TIC stars already present.
 
-Le paquet (extra `vetting`) télécharge lui-même le TIC et les imagettes TESScut :
-ce test demande le réseau et vaut not_applicable hors ligne.
+The package (`vetting` extra) downloads the TIC and the TESScut cutouts itself:
+this test needs the network and is not_applicable offline.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ class Neighbour:
 
 
 def tess_mag(g: float, bp_rp: float | None) -> float | None:
-    """Magnitude TESS depuis G et BP−RP (relation du TIC v8, Stassun et al. 2019)."""
+    """TESS magnitude from G and BP−RP (TIC v8 relation, Stassun et al. 2019)."""
     if bp_rp is None or not math.isfinite(bp_rp):
         return None
     c = bp_rp
@@ -49,7 +49,7 @@ def tess_mag(g: float, bp_rp: float | None) -> float | None:
 def sky_to_pixel_affine(
     dra: npt.NDArray[np.float64], ddec: npt.NDArray[np.float64], dpix: npt.NDArray[np.float64]
 ) -> npt.NDArray[np.float64] | None:
-    """Matrice 2×2 telle que dpix ≈ [dra*, ddec] @ M (moindres carrés, sans translation)."""
+    """2×2 matrix such that dpix ≈ [dra*, ddec] @ M (least squares, no translation)."""
     if len(dra) < 3:
         return None
     a = np.stack([dra, ddec], axis=1)
@@ -64,7 +64,7 @@ def add_dr4_neighbours(
     tic_epoch: float,
     match_arcsec: float = 2.0,
 ) -> tuple[int, int]:
-    """Ajoute les voisins DR4 absents du TIC ; renvoie (ajoutés, ignorés faute de couleur)."""
+    """Add the DR4 neighbours missing from the TIC; returns (added, skipped for lack of colour)."""
     stars = target.stars
     ra_t, dec_t = float(stars["ra"].values[0]), float(stars["dec"].values[0])
     cosd = math.cos(math.radians(dec_t))
@@ -97,12 +97,12 @@ def add_dr4_neighbours(
 
 
 def scenario_probs(probs: Any) -> dict[str, float]:
-    """Probabilité totale de chaque scénario TRICERATOPS (somme sur les étoiles).
+    """Total probability of each TRICERATOPS scenario (sum over the stars).
 
-    TP : planète sur la cible ; EB, EBx2P : binaire à éclipses sur la cible ; PTP, PEB… :
-    compagnon lié non résolu ; STP, SEB… : compagnon lié, transit sur le compagnon ;
-    DTP, DEB… : étoile d'avant-plan non résolue ; BTP, BEB… : étoile de fond non résolue ;
-    NTP, NEB… : voisine connue (somme sur toutes les voisines).
+    TP: planet on the target; EB, EBx2P: eclipsing binary on the target; PTP, PEB…:
+    unresolved bound companion; STP, SEB…: bound companion, transit on the companion;
+    DTP, DEB…: unresolved foreground star; BTP, BEB…: unresolved background star;
+    NTP, NEB…: known neighbour (sum over all neighbours).
     """
     if probs is None or not hasattr(probs, "groupby"):
         return {}
@@ -129,26 +129,24 @@ def run(
     factory: Callable[..., Any] | None = None,
     exptime_d: float = 2.0 / 1440.0,
 ) -> TestResult:
-    """FPP et NFPP de TRICERATOPS.
+    """FPP and NFPP from TRICERATOPS.
 
-    `exptime_d` : temps de pose des points (jours). TRICERATOPS suppose 2 min par défaut ;
-    pour les FFI (10 ou 30 min, 200 s), le modèle doit être intégré sur la pose, sinon la
-    forme du transit (entrée, sortie) est mal comparée aux scénarios d'éclipse rasante.
+    `exptime_d`: exposure time of the points (days). TRICERATOPS assumes 2 min by default;
+    for FFIs (10 or 30 min, 200 s), the model must be integrated over the exposure, otherwise
+    the transit shape (ingress, egress) is poorly compared with the grazing-eclipse scenarios.
     """
     if factory is None:
         if offline():
-            return not_applicable(
-                MODULE, TEST, "TRICERATOPS télécharge ses données : réseau requis"
-            )
+            return not_applicable(MODULE, TEST, "TRICERATOPS downloads its data: network required")
         try:
             from triceratops.triceratops import target
         except Exception:
             return not_applicable(
-                MODULE, TEST, "TRICERATOPS non installé (uv sync --extra vetting)"
+                MODULE, TEST, "TRICERATOPS not installed (uv sync --extra vetting)"
             )
         factory = target
     if not sectors:
-        return not_applicable(MODULE, TEST, "aucun secteur TESS")
+        return not_applicable(MODULE, TEST, "no TESS sector")
     try:
         tgt = factory(ID=int(tic_id), sectors=np.asarray(sectors))
         added, skipped = add_dr4_neighbours(tgt, neighbours, gaia_epoch, tic_epoch)
@@ -165,8 +163,8 @@ def run(
         )
         fpp, nfpp = float(tgt.FPP), float(tgt.NFPP)
         by_scenario = scenario_probs(getattr(tgt, "probs", None))
-    except Exception as exc:  # bibliothèque externe : toute erreur rend le test non concluant
-        return inconclusive(MODULE, TEST, f"échec de TRICERATOPS : {exc}")
+    except Exception as exc:  # external library: any error makes the test inconclusive
+        return inconclusive(MODULE, TEST, f"TRICERATOPS failed: {exc}")
     if fpp < th.f("triceratops_fpp_max") and nfpp < th.f("triceratops_nfpp_max"):
         verdict = "pass"
     elif fpp > th.f("triceratops_likely_fpp_max"):

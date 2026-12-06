@@ -1,4 +1,4 @@
-"""Base DuckDB : schéma (section 3.4 de la spécification), exécutions et version du code."""
+"""DuckDB database: schema (section 3.4 of the specification), runs and code version."""
 
 from __future__ import annotations
 
@@ -111,14 +111,14 @@ CREATE TABLE IF NOT EXISTS novelty (
 
 CREATE TABLE IF NOT EXISTS labels (
     cand_id  TEXT PRIMARY KEY,
-    label    INTEGER NOT NULL,   -- 1 planète (CP/KP), 0 faux positif
+    label    INTEGER NOT NULL,   -- 1 planet (CP/KP), 0 false positive
     source   TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS agent_texts (
     cand_id     TEXT NOT NULL,
     agent       TEXT NOT NULL,
-    text        TEXT NOT NULL,   -- avec des marqueurs {{metric:M-…}}, sans aucun chiffre
+    text        TEXT NOT NULL,   -- with {{metric:M-…}} markers, no numbers at all
     verified    BOOLEAN NOT NULL,
     problems    TEXT,
     model       TEXT,
@@ -142,7 +142,7 @@ VERDICTS = ("pass", "fail", "inconclusive", "not_applicable")
 
 
 class DirtyTreeError(RuntimeError):
-    """Le dépôt Git a des modifications non validées."""
+    """The Git repository has uncommitted changes."""
 
 
 def connect(db_path: Path) -> duckdb.DuckDBPyConnection:
@@ -196,7 +196,7 @@ def utcnow() -> dt.datetime:
 
 
 def code_version(repo: Path, allow_dirty: bool = False) -> str:
-    """Hash Git de HEAD ; refuse un arbre modifié sauf `allow_dirty` (suffixe `-dirty`)."""
+    """Git hash of HEAD; refuses a modified tree unless `allow_dirty` (suffix `-dirty`)."""
     try:
         head = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
@@ -212,13 +212,13 @@ def code_version(repo: Path, allow_dirty: bool = False) -> str:
         if allow_dirty:
             return "uncommitted-dirty"
         raise DirtyTreeError(
-            f"Impossible de lire la version Git dans {repo} (dépôt sans commit ?)"
+            f"Cannot read the Git version in {repo} (repository without a commit?)"
         ) from exc
     if status:
         if not allow_dirty:
             raise DirtyTreeError(
-                "Le dépôt a des modifications non validées : validez-les, ou relancez avec "
-                "--allow-dirty (le résultat sera marqué -dirty)."
+                "The repository has uncommitted changes: commit them, or run again with "
+                "--allow-dirty (the result will be marked -dirty)."
             )
         return f"{head}-dirty"
     return head
@@ -255,7 +255,7 @@ def finish_run(con: duckdb.DuckDBPyConnection, run: Run, outcome: str) -> None:
 
 @dataclass(frozen=True)
 class Metric:
-    """Une grandeur calculée par le code (règle 1 : jamais par un modèle de langage)."""
+    """A quantity computed by the code (rule 1: never by a language model)."""
 
     cand_id: str | None
     star_id: str | None
@@ -282,9 +282,9 @@ def write_metrics(con: duckdb.DuckDBPyConnection, run: Run, metrics: Iterable[Me
     now = utcnow()
     for m in metrics:
         if m.verdict not in VERDICTS:
-            raise ValueError(f"Verdict invalide : {m.verdict}")
+            raise ValueError(f"Invalid verdict: {m.verdict}")
         if m.cand_id is None and m.star_id is None:
-            raise ValueError("Une métrique doit être rattachée à un candidat ou à une étoile")
+            raise ValueError("A metric must be attached to a candidate or a star")
         rows.append(
             [
                 m.metric_id,

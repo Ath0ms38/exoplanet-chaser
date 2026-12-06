@@ -1,9 +1,9 @@
-"""Cache des données brutes, écrit une seule fois (règle 3).
+"""Cache of raw data, written only once (rule 3).
 
-Chaque fichier `data/raw/<source>/<product>/<clé>.<ext>` est accompagné d'un
-`.meta.json` (empreinte SHA-256, horodatage, origine). Un fichier existant n'est
-jamais réécrit ; son empreinte est revérifiée à chaque lecture.
-Avec `EXOHUNTER_OFFLINE=1`, une absence dans le cache est une erreur.
+Each file `data/raw/<source>/<product>/<key>.<ext>` comes with a
+`.meta.json` (SHA-256 fingerprint, timestamp, origin). An existing file is
+never rewritten; its fingerprint is re-checked on every read.
+With `EXOHUNTER_OFFLINE=1`, a missing cache entry is an error.
 """
 
 from __future__ import annotations
@@ -25,15 +25,15 @@ _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
 class EmptyResponse(ValueError):
-    """Le service a répondu sans contenu (traité comme une donnée indisponible)."""
+    """The service answered with no content (treated as unavailable data)."""
 
 
 class CacheMiss(RuntimeError):
-    """Donnée absente du cache alors que le mode hors ligne est actif."""
+    """Data missing from the cache while offline mode is on."""
 
 
 class CacheCorrupted(RuntimeError):
-    """L'empreinte d'un fichier du cache ne correspond plus à son .meta.json."""
+    """A cache file's fingerprint no longer matches its .meta.json."""
 
 
 def offline() -> bool:
@@ -45,7 +45,7 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def safe_key(key: str) -> str:
-    """Clé de fichier lisible et déterministe ; ajoute une empreinte si la clé a été modifiée."""
+    """Readable, deterministic file key; adds a fingerprint if the key was modified."""
     cleaned = _SAFE.sub("_", key).strip("_")[:80]
     if cleaned != key:
         cleaned = f"{cleaned}-{sha256_bytes(key.encode())[:12]}"
@@ -79,13 +79,13 @@ class Cache:
         if not path.exists():
             return None
         if not meta_path.exists():
-            with self._locked(path):  # écriture en cours ailleurs : attendre sa fin
+            with self._locked(path):  # a write is in progress elsewhere: wait for it to finish
                 if not meta_path.exists():
-                    raise CacheCorrupted(f"{path} existe sans {meta_path.name}")
+                    raise CacheCorrupted(f"{path} exists without {meta_path.name}")
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         digest = sha256_bytes(path.read_bytes())
         if digest != meta.get("sha256"):
-            raise CacheCorrupted(f"Empreinte modifiée pour {path} : fichier brut altéré")
+            raise CacheCorrupted(f"Fingerprint changed for {path}: raw file altered")
         return CachedFile(path, digest, meta)
 
     def get_or_fetch(
@@ -97,17 +97,17 @@ class Cache:
         fetch: Callable[[], bytes],
         origin: dict[str, Any],
     ) -> CachedFile:
-        """Rend la version en cache ; sinon appelle `fetch`, écrit le fichier et ses métadonnées.
+        """Return the cached version; otherwise call `fetch`, write the file and its metadata.
 
-        Un verrou par entrée (fichier `.lock`, valable entre fils et entre processus) : une seule
-        requête par entrée, les autres attendent puis relisent (cas réel : deux TOI d'une même
-        étoile demandés en même temps).
+        One lock per entry (`.lock` file, valid across threads and processes): a single
+        request per entry, the others wait and then re-read (real case: two TOIs of the same
+        star requested at the same time).
         """
         cached = self.lookup(source, product, key, ext)
         if cached is not None:
             return cached
         if offline():
-            raise CacheMiss(f"Hors ligne et absent du cache : {source}/{product}/{key}")
+            raise CacheMiss(f"Offline and not in the cache: {source}/{product}/{key}")
         path = self.path_for(source, product, key, ext)
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._locked(path):
@@ -116,9 +116,9 @@ class Cache:
                 return cached
             data = fetch()
             if not data.strip():
-                # Une réponse vide n'est jamais mise en cache : le cache n'est jamais réécrit,
-                # elle bloquerait la source pour toujours (cas réel DataLink, 6 décembre 2026).
-                raise EmptyResponse(f"Réponse vide, non mise en cache : {source}/{product}/{key}")
+                # An empty response is never cached: the cache is never rewritten, so
+                # it would block the source for good (real DataLink case, 6 December 2026).
+                raise EmptyResponse(f"Empty response, not cached: {source}/{product}/{key}")
             digest = sha256_bytes(data)
             meta = {
                 "source": source,
@@ -129,7 +129,7 @@ class Cache:
                 "fetched_at": dt.datetime.now(dt.UTC).isoformat(),
                 "origin": origin,
             }
-            # Écriture atomique et sans écrasement : os.link échoue si la cible existe déjà.
+            # Atomic write with no overwrite: os.link fails if the target already exists.
             tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
             tmp.write_bytes(data)
             try:

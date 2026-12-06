@@ -1,32 +1,32 @@
-"""Relevé : astrométrie Gaia DR4 guidée par le transit pour les TOI d'ExoFOP où une naine brune
-serait détectable.
+"""Survey: transit-guided Gaia DR4 astrometry for the ExoFOP TOIs where a brown dwarf would be
+detectable.
 
-Étapes (toutes reprennent depuis le cache) :
-1. sélection : période ≥ 5 j, distance connue, compagnon de 40 MJ → a₀ ≥ 0,04 mas, phase du
-   transit connue à 0,05 cycle près à l'époque Gaia (erreurs de période et d'époque d'ExoFOP) ;
-2. identification DR4 : position à moins de 3″ (positions ExoFOP proches de l'époque Gaia) et
-   parallaxe à 25 % de la distance ExoFOP ;
-3. mesures par époque (DataLink, source vérifiée dans le fichier) ;
-4. forme de l'orbite (excentricité e, orientation ω), par ordre de préférence :
-   A. orbite Gaia DR4 publiée (nss_two_body_orbit) à la période du transit : e de Gaia, ω et
-      ω + 180° (les orbites astrométriques laissent ω indéterminé à 180° près ; les mesures
-      tranchent quand le signal est fort) ;
-   A′. excentricité publiée dans exoplanet.eu (avec barres d'erreur) : e fixé, ω uniforme ;
-   C. inconnue : grille d'excentricités pondérée par la loi de Kipping (2013), ω uniforme ; plus
-      une borne « sûre » : la pire excentricité jusqu'à E_MAX_SAFE ;
-5. détection : orbite circulaire (ou formes Gaia connues), probabilité de fausse alarme
-   empirique (périodes et phases tirées au hasard sur la même étoile, mêmes formes) ;
-6. masse : loi a posteriori de l'amplitude, mélange des formes ; masse d'un compagnon sombre ;
-   erreurs multipliées par le facteur empirique du contrôle 6 (orbit.EMPIRICAL_ERROR_SCALE) ;
-7. compagnon lumineux ? (TOI avec un indice de mouvement, FAP ≤ 1 %) : recherche d'éclipse
-   secondaire à toutes les phases dans les courbes TESS. Un compagnon qui brille déplace le
-   photocentre moins que l'étoile : la masse « compagnon sombre » ne vaut plus (cas réel
-   TOI-1635.01 : 52 MJ annoncés, éclipse secondaire de 7,7 %, c'est une étoile).
+Steps (all resume from the cache):
+1. selection: period ≥ 5 d, known distance, a 40 MJ companion → a₀ ≥ 0.04 mas, transit phase
+   known to within 0.05 cycle at the Gaia epoch (ExoFOP period and epoch errors);
+2. DR4 identification: position within 3″ (ExoFOP positions are close to the Gaia epoch) and
+   parallax within 25 % of the ExoFOP distance;
+3. per-epoch measurements (DataLink, source checked in the file);
+4. orbit shape (eccentricity e, orientation ω), in order of preference:
+   A. published Gaia DR4 orbit (nss_two_body_orbit) at the transit period: Gaia's e, ω and
+      ω + 180° (astrometric orbits leave ω undetermined to 180°; the measurements decide
+      when the signal is strong);
+   A′. eccentricity published in exoplanet.eu (with error bars): e fixed, ω uniform;
+   C. unknown: grid of eccentricities weighted by the Kipping (2013) law, ω uniform; plus a
+      "safe" bound: the worst eccentricity up to E_MAX_SAFE;
+5. detection: circular orbit (or known Gaia shapes), empirical false-alarm probability
+   (periods and phases drawn at random on the same star, same shapes);
+6. mass: posterior law of the amplitude, mixture of shapes; mass of a dark companion;
+   errors multiplied by the empirical factor from check 6 (orbit.EMPIRICAL_ERROR_SCALE);
+7. luminous companion? (TOIs with a hint of motion, FAP ≤ 1 %): search for a secondary eclipse
+   at all phases in the TESS light curves. A companion that shines moves the photocentre less
+   than the star: the "dark companion" mass no longer holds (real case
+   TOI-1635.01: 52 MJ announced, 7.7 % secondary eclipse, it is a star).
 
-Sorties : reports/releve_toi_astrometrie.csv et un résumé à l'écran.
+Outputs: reports/toi_astrometry_survey.csv and an on-screen summary.
 
-`--partiel` : analyse seulement les étoiles dont les mesures sont déjà en cache, pendant qu'un
-autre relevé télécharge ; écrit reports/releve_toi_astrometrie_partiel.csv.
+`--partiel` ("partial"): analyses only the stars whose measurements are already cached, while
+another survey is downloading; writes reports/toi_astrometry_survey_partial.csv.
 """
 
 from __future__ import annotations
@@ -50,17 +50,17 @@ from exohunter.vet_tess.photometric import secondary_scan
 from exohunter.vetting import Thresholds
 
 TOI_CSV = CTX.root / "data/raw/exofop/toi/2026-12-06.csv"
-OUT = CTX.root / "reports/releve_toi_astrometrie.csv"
-OUT_PARTIAL = CTX.root / "reports/releve_toi_astrometrie_partiel.csv"
+OUT = CTX.root / "reports/toi_astrometry_survey.csv"
+OUT_PARTIAL = CTX.root / "reports/toi_astrometry_survey_partial.csv"
 GAIA_MID_JD = orbit.year_to_jd(2017.4)
 MIN_A40_MAS = 0.04
 MAX_PHASE_SIGMA = 0.05
 N_TRIALS, N_TRIALS_MORE = 200, 2000
-PERIOD_MATCH = 0.01  # orbite publiée retenue si sa période est à 1 % de celle du transit
+PERIOD_MATCH = 0.01  # published orbit kept if its period is within 1 % of the transit period
 E_MAX_SAFE = 0.5
 ERR = orbit.EMPIRICAL_ERROR_SCALE
 FAP_CHECK_LUMINOUS = 0.01
-EU_MATCH_ARCSEC = 30.0  # positions exoplanet.eu en J2000 ; la période départage
+EU_MATCH_ARCSEC = 30.0  # exoplanet.eu positions are J2000; the period breaks ties
 EU_QUERY = (
     "SELECT target_name, ra, dec, period, eccentricity, eccentricity_error_min, "
     "eccentricity_error_max FROM exoplanet.epn_core WHERE eccentricity IS NOT NULL "
@@ -100,16 +100,16 @@ class Row:
     parallax: float = math.nan
     n_epochs: int = 0
     noise_scale: float = math.nan
-    # détection (orbite circulaire, ou formes Gaia connues)
+    # detection (circular orbit, or known Gaia shapes)
     delta_chi2: float = math.nan
     fap_empirical: float = math.nan
     n_trials: int = 0
-    # modèle circulaire seul (pour comparaison)
+    # circular model only (for comparison)
     a0: float = math.nan
     a0_err: float = math.nan
     a0_95: float = math.nan
     mass_circ_mj: float = math.nan
-    # forme de l'orbite et masse (loi a posteriori, mélange des formes)
+    # orbit shape and mass (posterior law, mixture of shapes)
     orbit_source: str = ""
     e_best: float = math.nan
     a0_post: float = math.nan
@@ -118,23 +118,23 @@ class Row:
     mass_hi_mj: float = math.nan
     mass95_mj: float = math.nan
     mass95_safe_mj: float = math.nan
-    # compagnon lumineux : éclipse secondaire dans TESS (TOI avec FAP ≤ 1 %)
+    # luminous companion: secondary eclipse in TESS (TOIs with FAP ≤ 1 %)
     sec_sigma: float = math.nan
     sec_phase: float = math.nan
-    sec_depth_ratio: float = math.nan  # profondeur secondaire / primaire
-    luminous: str = ""  # oui, non, non vérifié
+    sec_depth_ratio: float = math.nan  # secondary / primary depth
+    luminous: str = ""  # yes, no, not checked
     nss: str = ""
     status: str = ""
 
 
 @dataclass(frozen=True)
 class Known:
-    """Formes candidates (e, ω) connues d'avance pour une étoile."""
+    """Candidate shapes (e, ω) known in advance for a star."""
 
     source: str
     e: np.ndarray
     omega: np.ndarray
-    detect: bool  # aussi utilisées pour la détection (orbites Gaia)
+    detect: bool  # also used for detection (Gaia orbits)
 
 
 def select() -> list[Row]:
@@ -189,12 +189,12 @@ def identify(row: Row) -> None:
         plx = num(g["parallax"])
         if not (math.isfinite(plx) and abs(plx - 1000 / row.dist_pc) < 0.25 * 1000 / row.dist_pc):
             continue
-        # Positions ExoFOP proches de l'époque Gaia (vérifié : 0,1 à 0,5″ sans propagation).
+        # ExoFOP positions are close to the Gaia epoch (checked: 0.1 to 0.5″ without propagation).
         sep = separation_arcsec(ra, dec, float(g["ra"]), float(g["dec"]))
         if sep < best_sep:
             best, best_sep = g, sep
     if best is None or best_sep > 3.0:
-        row.status = "hôte DR4 non identifié"
+        row.status = "DR4 host not identified"
         return
     row.gaia_id = int(best["source_id"])
     row.g_mag, row.ruwe, row.parallax = (
@@ -205,7 +205,7 @@ def identify(row: Row) -> None:
     row.ref_epoch = num(best["ref_epoch"])
 
 
-# ------------------------------------------------------------------ forme de l'orbite
+# ------------------------------------------------------------------ orbit shape
 
 
 def nss_solutions(ids: list[int]) -> dict[int, list[dict[str, float | str]]]:
@@ -252,7 +252,7 @@ def known_from_eu(eu: Table, row: Row) -> Known | None:
     best = None
     for r in eu:
         p, e, emax = num(r["period"]), num(r["eccentricity"]), num(r["eccentricity_error_max"])
-        # une excentricité sans barre d'erreur est souvent fixée (e = 0 imposé) : écartée
+        # an eccentricity without an error bar is often fixed (e = 0 imposed): discarded
         if not (abs(p / row.period - 1) < PERIOD_MATCH and 0 <= e < 0.95 and emax > 0):
             continue
         if separation_arcsec(row.ra, row.dec, num(r["ra"]), num(r["dec"])) < EU_MATCH_ARCSEC:
@@ -264,7 +264,7 @@ def known_from_eu(eu: Table, row: Row) -> Known | None:
     return Known(f"exoplanet.eu {name} e={e:.2f}", np.full(len(ws), e), ws, False)
 
 
-# ------------------------------------------------------------------ ajustements
+# ------------------------------------------------------------------ fits
 
 
 def detect_cols(ep: orbit.AstroEpochs, per: float, tc: float, shapes: list[tuple[float, float]]):
@@ -294,7 +294,7 @@ def mass_mj(row: Row, a0: float) -> float:
 
 def analyse(row: Row, ep: orbit.AstroEpochs, known: Known | None) -> None:
     ref = orbit.year_to_jd(row.ref_epoch)
-    # modèle circulaire (comparaison, et détection quand la forme n'est pas connue de Gaia)
+    # circular model (comparison, and detection when Gaia does not know the shape)
     circ = orbit.fit_orbit(ep, ref, orbit.edge_on_shape_columns(ep, row.period, row.t0, 0, 90))
     amp, up95, _ = orbit.edge_on_amplitude(circ)
     row.n_epochs, row.noise_scale = circ.n_used, circ.noise_scale
@@ -320,7 +320,7 @@ def analyse(row: Row, ep: orbit.AstroEpochs, known: Known | None) -> None:
         post = orbit.amplitude_posterior(fits, np.zeros(len(known.e)))
         safe = post.up95
     else:
-        row.orbit_source = "inconnue (loi de Kipping 2013)"
+        row.orbit_source = "unknown (Kipping 2013 law)"
         es, ws, idx = orbit.shape_grid(orbit.E_GRID)
         fits = orbit.edge_on_shape_fits(ep, ref, row.period, row.t0, es, ws, error_scale=ERR)
         lp = np.log(orbit.e_prior_weights(orbit.E_GRID))[idx] - np.log(np.bincount(idx))[idx]
@@ -338,55 +338,55 @@ def analyse(row: Row, ep: orbit.AstroEpochs, known: Known | None) -> None:
         mass_mj(row, post.hi),
     )
     row.mass95_mj, row.mass95_safe_mj = mass_mj(row, post.up95), mass_mj(row, safe)
-    row.status = "ajusté"
+    row.status = "fitted"
 
 
 def luminous_check(row: Row) -> None:
-    """Éclipse secondaire à toutes les phases dans les courbes TESS (seuil calibré)."""
+    """Secondary eclipse at all phases in the TESS light curves (calibrated threshold)."""
     th = Thresholds(CTX.thresholds, "vet_tess")
     try:
         lcs, _ = tess_data(CTX, row.tic, with_tpf=False)
     except Exception as exc:
-        row.luminous = f"non vérifié ({type(exc).__name__})"
+        row.luminous = f"not checked ({type(exc).__name__})"
         return
     dur = row.dur_h / 24 if row.dur_h > 0 else 0.1
     if not lcs:
-        row.luminous = "non vérifié (pas de courbe TESS)"
+        row.luminous = "not checked (no TESS light curve)"
         return
     p = prepare(
         lcs, Eph(row.period, row.t0, dur, None, "input"), Thresholds(CTX.thresholds, "detect")
     )
     s = secondary_scan(p.time, p.flux, row.period, row.t0, dur)
     if s is None:
-        row.luminous = "non vérifié (moins de 3 orbites couvertes)"
+        row.luminous = "not checked (fewer than 3 orbits covered)"
         return
     row.sec_sigma, row.sec_phase = s.sigma, s.phase
     if row.depth_ppm > 0:
         row.sec_depth_ratio = s.depth / (row.depth_ppm * 1e-6)
-    row.luminous = "oui" if s.sigma > th.f("secondary_scan_max_sigma") else "non"
+    row.luminous = "yes" if s.sigma > th.f("secondary_scan_max_sigma") else "no"
 
 
 def main(limit: int | None, partial: bool = False) -> None:
     out = OUT_PARTIAL if partial else OUT
     rows = select()[:limit]
-    print(f"sélection : {len(rows)} TOI", flush=True)
+    print(f"selection: {len(rows)} TOIs", flush=True)
     with ThreadPoolExecutor(3) as ex:
         list(ex.map(identify, rows))
     ids = sorted({r.gaia_id for r in rows if r.gaia_id is not None})
     print(
-        f"identifiés : {sum(r.gaia_id is not None for r in rows)} TOI, {len(ids)} étoiles",
+        f"identified: {sum(r.gaia_id is not None for r in rows)} TOIs, {len(ids)} stars",
         flush=True,
     )
     nss = nss_solutions(ids)
     eu = eu_eccentricities()
 
     if partial:
-        os.environ["EXOHUNTER_OFFLINE"] = "1"  # mesures en cache seulement : absent = « absentes »
+        os.environ["EXOHUNTER_OFFLINE"] = "1"  # cached measurements only: missing = "missing"
 
     def load(sid: int) -> tuple[int, orbit.AstroEpochs | str]:
         try:
             return sid, astrometry(sid)
-        except Exception as exc:  # service ou fichier : la raison est gardée dans le tableau
+        except Exception as exc:  # service or file: the reason is kept in the table
             return sid, f"{type(exc).__name__}: {exc}"[:150]
 
     eps: dict[int, orbit.AstroEpochs | str] = {}
@@ -394,24 +394,24 @@ def main(limit: int | None, partial: bool = False) -> None:
         for k, (sid, ep) in enumerate(ex.map(load, ids), 1):
             eps[sid] = ep
             if k % 25 == 0:
-                print(f"  mesures par époque : {k}/{len(ids)}", flush=True)
+                print(f"  per-epoch measurements: {k}/{len(ids)}", flush=True)
     for row in rows:
         if row.gaia_id is None:
             continue
         sols = nss.get(row.gaia_id, [])
         row.nss = "; ".join(
-            f"{s['type']} P={float(s['period']):.2f} j e={float(s['e']):.2f}" for s in sols
+            f"{s['type']} P={float(s['period']):.2f} d e={float(s['e']):.2f}" for s in sols
         )
         ep = eps[row.gaia_id]
         if isinstance(ep, str):
-            row.status = f"mesures absentes ({ep})"
+            row.status = f"measurements missing ({ep})"
             continue
         known = known_from_nss(sols, row.period) or known_from_eu(eu, row)
         analyse(row, ep, known)
     if partial:
         os.environ.pop("EXOHUNTER_OFFLINE", None)
-    hints = [r for r in rows if r.status == "ajusté" and r.fap_empirical <= FAP_CHECK_LUMINOUS]
-    print(f"compagnon lumineux ? courbes TESS de {len(hints)} TOI", flush=True)
+    hints = [r for r in rows if r.status == "fitted" and r.fap_empirical <= FAP_CHECK_LUMINOUS]
+    print(f"luminous companion? TESS light curves of {len(hints)} TOIs", flush=True)
     for r in hints:
         luminous_check(r)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -421,7 +421,7 @@ def main(limit: int | None, partial: bool = False) -> None:
         w.writeheader()
         for row in rows:
             w.writerow({k: v for k, v in asdict(row).items() if k in fields})
-    print(f"écrit : {out.relative_to(CTX.root)}")
+    print(f"written: {out.relative_to(CTX.root)}")
 
 
 if __name__ == "__main__":

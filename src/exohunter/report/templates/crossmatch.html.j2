@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Croisement Gaia DR4 ↔ TIC — {{ campaign }}</title>
+<title>Gaia DR4 ↔ TIC crossmatch — {{ campaign }}</title>
 <style>
   :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; --chip:#f3f3f5; }
   @media (prefers-color-scheme: dark) {
@@ -26,27 +26,27 @@
 </style>
 </head>
 <body>
-<h1>Croisement Gaia DR4 ↔ TIC</h1>
-<div class="muted">Campagne <code>{{ campaign }}</code> · généré le {{ generated_at }}</div>
+<h1>Gaia DR4 ↔ TIC crossmatch</h1>
+<div class="muted">Campaign <code>{{ campaign }}</code> · generated on {{ generated_at }}</div>
 
 <div class="tiles">
-  <div class="tile"><span class="muted">Candidats</span><b>{{ total }}</b></div>
+  <div class="tile"><span class="muted">Candidates</span><b>{{ total }}</b></div>
   <div class="tile"><span class="muted unique">Unique</span><b>{{ counts.unique }}</b></div>
-  <div class="tile"><span class="muted ambiguous">Ambigu</span><b>{{ counts.ambiguous }}</b></div>
-  <div class="tile"><span class="muted missing">Absent</span><b>{{ counts.missing }}</b></div>
-  <div class="tile"><span class="muted not_run">Non traité</span><b>{{ counts.not_run }}</b></div>
+  <div class="tile"><span class="muted ambiguous">Ambiguous</span><b>{{ counts.ambiguous }}</b></div>
+  <div class="tile"><span class="muted missing">Missing</span><b>{{ counts.missing }}</b></div>
+  <div class="tile"><span class="muted not_run">Not run</span><b>{{ counts.not_run }}</b></div>
 </div>
 
 {% set explicit = counts.unique + counts.ambiguous + counts.missing %}
 {% set gate_ok = counts.not_run == 0 and (expected is none or total == expected) %}
 <div class="gate {{ 'pass' if gate_ok else 'fail' }}">
-  <b>Porte de la phase 0 :</b> {{ explicit }} / {{ total }} candidats ont un statut explicite
-  {%- if expected is not none %} ({{ expected }} attendus){% endif %} —
-  {{ 'critère rempli' if gate_ok else 'critère non rempli' }}.
+  <b>Phase 0 gate:</b> {{ explicit }} / {{ total }} candidates have an explicit status
+  {%- if expected is not none %} ({{ expected }} expected){% endif %} —
+  {{ 'criterion met' if gate_ok else 'criterion not met' }}.
 </div>
 
 <p>
-  Filtrer :
+  Filter:
   {% for f in ['unique', 'ambiguous', 'missing', 'not_run'] %}
   <label><input type="checkbox" class="filter" value="{{ f }}" checked> {{ f }}</label>
   {% endfor %}
@@ -54,7 +54,7 @@
 
 <table>
   <thead>
-    <tr><th>Candidat</th><th>Gaia DR4</th><th>G</th><th>Statut</th><th>TIC</th><th>Voie</th><th>Séparation (″)</th><th>ΔG</th><th>Exécution</th></tr>
+    <tr><th>Candidate</th><th>Gaia DR4</th><th>G</th><th>Status</th><th>TIC</th><th>Route</th><th>Separation (″)</th><th>ΔG</th><th>Run</th></tr>
   </thead>
   <tbody>
   {% for c in candidates %}
@@ -80,7 +80,7 @@
         <td>{{ c.cand_id }}</td><td>{{ c.gaia_dr4_id }}</td>
         <td>{{ '%.2f' % c.gmag if c.gmag is not none else '—' }}</td>
         <td><span class="flag {{ c.flag }}">{{ c.flag }}</span></td>
-        <td colspan="5" class="muted">croisement non exécuté</td>
+        <td colspan="5" class="muted">crossmatch not run</td>
       </tr>
     {% endif %}
   {% endfor %}

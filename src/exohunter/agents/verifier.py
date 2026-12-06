@@ -1,6 +1,6 @@
-"""Vérificateur de chiffres (règle 1) : un texte d'agent ne contient aucun nombre écrit par
-le modèle ; chaque valeur est un marqueur {{metric:M-…}} ou {{score:EH-…}} remplacé par la
-valeur stockée en base."""
+"""Number checker (rule 1): an agent text contains no number written by
+the model; every value is a {{metric:M-…}} or {{score:EH-…}} marker replaced by the
+value stored in the database."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import duckdb
 
 METRIC = re.compile(r"\{\{metric:(M-[A-Za-z0-9_.\-]+)\}\}")
 SCORE = re.compile(r"\{\{score:(EH-\d+)\}\}")
-# Identifiants autorisés malgré leurs chiffres (noms d'objets, pas des mesures).
+# Identifiers allowed despite their digits (object names, not measurements).
 ALLOWED = [
     re.compile(r"\bEH-\d+\b"),
     re.compile(r"\bST-\d+\b"),
@@ -33,20 +33,20 @@ class Check:
 def check(text: str, known_metric_ids: Iterable[str], known_cands: Iterable[str] = ()) -> Check:
     known = set(known_metric_ids)
     cands = set(known_cands)
-    problems = [f"métrique inconnue : {m}" for m in METRIC.findall(text) if m not in known]
-    problems += [f"score inconnu : {c}" for c in SCORE.findall(text) if cands and c not in cands]
+    problems = [f"unknown metric: {m}" for m in METRIC.findall(text) if m not in known]
+    problems += [f"unknown score: {c}" for c in SCORE.findall(text) if cands and c not in cands]
     stripped = SCORE.sub(" ", METRIC.sub(" ", text))
     for pat in ALLOWED:
         stripped = pat.sub(" ", stripped)
     for m in re.finditer(r"\d[\d\s.,]*", stripped):
         ctx = stripped[max(0, m.start() - 20) : m.end() + 20].replace("\n", " ")
-        problems.append(f"chiffre écrit hors marqueur : « …{ctx.strip()}… »")
+        problems.append(f'number written outside a marker: "…{ctx.strip()}…"')
     return Check(not problems, problems)
 
 
 def _fmt(value: float | None, lo: float | None, hi: float | None, unit: str | None) -> str:
     if value is None:
-        return "non disponible"
+        return "not available"
     v = f"{value:.4g}"
     if lo is not None and hi is not None:
         v = (
@@ -58,7 +58,7 @@ def _fmt(value: float | None, lo: float | None, hi: float | None, unit: str | No
 
 
 def render(text: str, con: duckdb.DuckDBPyConnection) -> str:
-    """Remplace chaque marqueur par la valeur de la base (formatage fait par le code)."""
+    """Replace each marker with the value from the database (formatting done by the code)."""
 
     def metric(m: re.Match[str]) -> str:
         row = con.execute(
@@ -66,7 +66,7 @@ def render(text: str, con: duckdb.DuckDBPyConnection) -> str:
             [m.group(1)],
         ).fetchone()
         if row is None:
-            return "[valeur introuvable]"
+            return "[value not found]"
         value, lo, hi, unit, verdict = row
         return _fmt(value, lo, hi, unit) if m.group(1).split("-")[-1] != "verdict" else str(verdict)
 
@@ -76,7 +76,7 @@ def render(text: str, con: duckdb.DuckDBPyConnection) -> str:
             [m.group(1)],
         ).fetchone()
         if row is None or row[0] is None:
-            return "[score non calculé]"
-        return f"{row[0]:.2f} (intervalle {row[1]:.2f}–{row[2]:.2f})"
+            return "[score not computed]"
+        return f"{row[0]:.2f} (interval {row[1]:.2f}–{row[2]:.2f})"
 
     return SCORE.sub(score, METRIC.sub(metric, text))

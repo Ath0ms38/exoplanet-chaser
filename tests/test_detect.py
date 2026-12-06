@@ -19,7 +19,7 @@ def test_detrend_keeps_transit_depth() -> None:
 def test_guided_search_finds_period_from_alias() -> None:
     lc = lightcurve(period=3.0)
     prep = lcmod.detrend([lc], 0.5)
-    # La période d'entrée vaut le double de la vraie : l'alias × 0,5 doit gagner.
+    # The input period is twice the true one: the × 0.5 alias must win.
     dets = search.guided_search(
         prep.time, prep.flux, prep.flux_err, 6.0, 0.12, [0.5, 1.0, 2.0], 0.01, 1500
     )
@@ -51,7 +51,7 @@ def test_phase_helpers() -> None:
 
 
 def test_full_search_overrides_aliased_input_period() -> None:
-    """Cas réel (HAT-P-25) : période Gaia 0,659 j, vraie période TESS 3,653 j."""
+    """Real case (HAT-P-25): Gaia period 0.659 d, true TESS period 3.653 d."""
     from exohunter.pipeline import Eph, reconcile
     from exohunter.vetting import TestResult, Value
     from tests.synth import thresholds
@@ -63,7 +63,7 @@ def test_full_search_overrides_aliased_input_period() -> None:
     eph = reconcile(results, guided, full, th)
     assert eph is not None and eph.source == "tess_full" and eph.period == 3.65278
     assert results[0].verdict == "inconclusive" and "alias" in results[0].notes
-    # Accord à un facteur 3 près (TOI-3682) : la recherche guidée est gardée.
+    # Agreement to within a factor of 3 (TOI-3682): the guided search is kept.
     ok = [TestResult("guided_search", "detect", [], "pass")]
     g = Eph(3.34628, 1.0, 0.1, 0.005, "tess")
     assert (
@@ -73,6 +73,6 @@ def test_full_search_overrides_aliased_input_period() -> None:
         is g
     )
     assert ok[0].verdict == "pass"
-    # Recherche complète non significative : rien ne change.
+    # Full search not significant: nothing changes.
     weak = search.Detection("tls", 7.0, 1.0, 0.1, 0.001, 0.0, 5.0, 3, None, 6.0)
     assert reconcile(ok, g, weak, th) is g

@@ -1,8 +1,8 @@
-"""Client TAP minimal (protocole IVOA standard), poli envers les archives (règle 4).
+"""Minimal TAP client (standard IVOA protocol), polite toward the archives (rule 4).
 
-Requêtes asynchrones UWS : soumission, attente, récupération du VOTable brut.
-Un délai minimal sépare deux requêtes ; les erreurs réseau et 5xx sont retentées
-avec un recul exponentiel.
+Asynchronous UWS requests: submission, waiting, retrieval of the raw VOTable.
+A minimum delay separates two requests; network and 5xx errors are retried
+with exponential backoff.
 """
 
 from __future__ import annotations
@@ -25,11 +25,11 @@ USER_AGENT = "exohunter/0.1 (research pipeline)"
 
 
 class TapError(RuntimeError):
-    """Requête TAP en erreur côté serveur."""
+    """TAP request failed on the server side."""
 
 
 def retryable(exc: BaseException) -> bool:
-    """Erreur réseau ou 5xx : on retente."""
+    """Network or 5xx error: retry."""
     if isinstance(exc, httpx.TransportError):
         return True
     return isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code >= 500
@@ -42,7 +42,7 @@ class Throttle:
         self._lock = threading.Lock()
 
     def wait(self) -> None:
-        """Espace les débuts de requête, y compris entre fils de téléchargement."""
+        """Space out the start of requests, including across download threads."""
         with self._lock:
             delta = time.monotonic() - self._last
             if delta < self.min_interval_s:
@@ -88,7 +88,7 @@ class TapClient:
         return call()
 
     def run_async(self, adql: str, fmt: str = "votable") -> bytes:
-        """Exécute une requête ADQL et rend le VOTable brut renvoyé par l'archive."""
+        """Run an ADQL query and return the raw VOTable sent back by the archive."""
         resp = self._request(
             "POST",
             f"{self.url}/async",
@@ -102,7 +102,7 @@ class TapClient:
         )
         location = resp.headers.get("Location")
         if resp.status_code not in (200, 201, 303) or not location:
-            raise TapError(f"Soumission TAP inattendue (HTTP {resp.status_code})")
+            raise TapError(f"Unexpected TAP submission (HTTP {resp.status_code})")
         job_url = urljoin(f"{self.url}/async/", location)
 
         deadline = time.monotonic() + self.timeout_s
@@ -113,9 +113,9 @@ class TapClient:
                 break
             if phase in ("ERROR", "ABORTED"):
                 detail = self._request("GET", f"{job_url}/error").text[:2000]
-                raise TapError(f"Requête TAP {phase} : {detail}")
+                raise TapError(f"TAP request {phase}: {detail}")
             if time.monotonic() > deadline:
-                raise TapError(f"Requête TAP toujours {phase} après {self.timeout_s} s")
+                raise TapError(f"TAP request still {phase} after {self.timeout_s} s")
             time.sleep(delay)
             delay = min(delay * 1.5, 15.0)
 
@@ -124,7 +124,7 @@ class TapClient:
 
 
 def votable_to_table(data: bytes) -> Table:
-    """Lit un VOTable ; noms de colonnes en minuscules (l'archive ESA renvoie p. ex. SOURCE_ID)."""
+    """Read a VOTable; column names in lower case (the ESA archive returns e.g. SOURCE_ID)."""
     table = Table.read(io.BytesIO(data), format="votable")
     for name in table.colnames:
         if name != name.lower():

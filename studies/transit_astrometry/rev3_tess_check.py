@@ -1,13 +1,13 @@
-"""Étude « inverse » 3 : les transits prédits par les orbites Gaia sont-ils dans TESS ?
+"""Reverse study 3: are the transits predicted by the Gaia orbits present in TESS?
 
-Test direct sur les candidats ASOI à courte période (TESS couvre alors plusieurs orbites) dont la
-probabilité de transit (rev1) est notable : courbes TESS (SPOC, QLP, TESS-SPOC), recherche BLS
-autour de la période Gaia (± 3 σ_P, au moins ± 0,2 %), durée attendue ×{0,5 ; 1 ; 2}.
-Pour chaque étoile : profondeur et significativité du meilleur creux, phase par rapport à la
-conjonction prédite (deux orientations de ω), et profondeur attendue pour un compagnon de ~1 RJ.
+Direct test on the short-period ASOI candidates (TESS then covers several orbits) whose transit
+probability (rev1) is notable: TESS light curves (SPOC, QLP, TESS-SPOC), BLS search around the
+Gaia period (± 3 σ_P, at least ± 0.2 %), expected duration ×{0.5; 1; 2}.
+For each star: depth and significance of the best dip, phase relative to the predicted
+conjunction (two orientations of ω), and expected depth for a ~1 RJ companion.
 
-Bilan : transits attendus (Σ P_transit) contre transits trouvés à la bonne période.
-Sortie : reports/inverse_verification_tess.csv.
+Summary: expected transits (Σ P_transit) versus transits found at the right period.
+Output: reports/reverse_tess_check.csv.
 """
 
 from __future__ import annotations
@@ -25,16 +25,16 @@ from exohunter.pipeline import prepare, tess_data
 from exohunter.registry.crossmatch import separation_arcsec
 from exohunter.vetting import Thresholds
 
-IN = CTX.root / "reports/inverse_couverture_tess.csv"
-OUT = CTX.root / "reports/inverse_verification_tess.csv"
-SNR_MIN = 10.0  # creux retenu au-delà (BLS sur courbes TESS : bruit corrélé, seuil prudent)
+IN = CTX.root / "reports/reverse_tess_coverage.csv"
+OUT = CTX.root / "reports/reverse_tess_check.csv"
+SNR_MIN = 10.0  # dip kept above this (BLS on TESS curves: correlated noise, cautious threshold)
 
 
 def tic_of(ra: float, dec: float, gmag: float) -> int | None:
     t, _ = TicClient(CTX.cache).cone(ra, dec, 5.0)
     if len(t) == 0:
         return None
-    # étoile la plus proche dont Tmag est compatible avec G (Tmag ≈ G − 0,5 à G − 1,5)
+    # nearest star whose Tmag is compatible with G (Tmag ≈ G − 0.5 to G − 1.5)
     d = np.array(
         [
             separation_arcsec(ra, dec, float(a), float(b))
@@ -52,15 +52,15 @@ def check(r: dict[str, str]) -> dict[str, object]:
     tic = tic_of(float(r["ra"]), float(r["dec"]), float(r["g_mag"]))
     out["tic"] = tic
     if tic is None:
-        out["status"] = "pas de TIC"
+        out["status"] = "no TIC"
         return out
     try:
         lcs, _ = tess_data(CTX, tic, with_tpf=False)
     except Exception as exc:
-        out["status"] = f"erreur ({type(exc).__name__})"
+        out["status"] = f"error ({type(exc).__name__})"
         return out
     if not lcs:
-        out["status"] = "pas de courbe TESS"
+        out["status"] = "no TESS light curve"
         return out
     per, s_p = float(r["period"]), float(r["sigma_p_d"])
     dur = max(float(r["duration_h"]) / 24, 0.03)
@@ -70,7 +70,7 @@ def check(r: dict[str, str]) -> dict[str, object]:
     t, f = t[good], f[good]
     out["n_points"] = len(t)
     if len(t) < 500:
-        out["status"] = "trop peu de points"
+        out["status"] = "too few points"
         return out
     span = t.max() - t.min()
     out["n_orbits_span"] = span / per
@@ -109,7 +109,7 @@ def main(p_max: float, ptr_min: float) -> None:
         for r in csv.DictReader(IN.open())
         if float(r["period"]) < p_max and float(r["p_transit"]) >= ptr_min
     ]
-    print(f"candidats P < {p_max} j, P(transit) ≥ {ptr_min} : {len(rows)}", flush=True)
+    print(f"candidates P < {p_max} d, P(transit) ≥ {ptr_min}: {len(rows)}", flush=True)
     out = []
     for r in sorted(rows, key=lambda r: -float(r["p_transit"])):
         c = check(r)
@@ -128,12 +128,12 @@ def main(p_max: float, ptr_min: float) -> None:
         }
         out.append(c)
         print(
-            f"  {c['candidate']} TIC {c['tic']} P={float(r['period']):.2f} j i={float(r['inclination']):.1f}"
+            f"  {c['candidate']} TIC {c['tic']} P={float(r['period']):.2f} d i={float(r['inclination']):.1f}"
             f"±{float(r['inclination_error']):.1f} m2={float(r['m2_mj']):.0f} MJ P_tr={float(r['p_transit']):.2f} "
             + (
-                f"| BLS P={c['bls_period']:.3f} prof.={c['bls_depth'] * 1e6:.0f} ppm SNR={c['bls_snr']:.1f} "
-                f"Δphase={c['phase_offset']:.2f} (attendu {float(r['depth']) * 1e6:.0f} ppm, "
-                f"bruit/transit {c['noise_per_transit'] * 1e6:.0f} ppm)"
+                f"| BLS P={c['bls_period']:.3f} depth={c['bls_depth'] * 1e6:.0f} ppm SNR={c['bls_snr']:.1f} "
+                f"Δphase={c['phase_offset']:.2f} (expected {float(r['depth']) * 1e6:.0f} ppm, "
+                f"noise/transit {c['noise_per_transit'] * 1e6:.0f} ppm)"
                 if c["status"] == "ok"
                 else f"| {c['status']}"
             ),
@@ -149,14 +149,14 @@ def main(p_max: float, ptr_min: float) -> None:
     ok = [c for c in out if c["status"] == "ok"]
     exp = sum(float(c["p_transit"]) for c in ok)  # type: ignore[arg-type]
     found = [c for c in ok if c["found"]]
-    print(f"\nécrit : {OUT.relative_to(CTX.root)}")
+    print(f"\nwritten: {OUT.relative_to(CTX.root)}")
     print(
-        f"vérifiés dans TESS : {len(ok)} ; transits attendus (Σ P_transit) : {exp:.1f} ; "
-        f"creux significatifs à la période Gaia : {len(found)}"
+        f"checked in TESS: {len(ok)}; expected transits (Σ P_transit): {exp:.1f}; "
+        f"significant dips at the Gaia period: {len(found)}"
     )
     for c in found:
         print(
-            f"  {c['candidate']} TIC {c['tic']} P={c['bls_period']:.4f} prof.={c['bls_depth'] * 1e6:.0f} ppm "  # type: ignore[union-attr]
+            f"  {c['candidate']} TIC {c['tic']} P={c['bls_period']:.4f} depth={c['bls_depth'] * 1e6:.0f} ppm "  # type: ignore[union-attr]
             f"SNR={c['bls_snr']:.1f} Δphase={c['phase_offset']:.2f} {c['solution_type']} {c['toi']}"
         )
 

@@ -1,7 +1,7 @@
-"""Interface commune des tests (§3.5 de la spécification).
+"""Common interface of the tests (§3.5 of the specification).
 
-Chaque test est une fonction pure de ses entrées : mêmes données et mêmes seuils
-donnent le même résultat. Les seuils viennent de `configs/thresholds.yaml`.
+Each test is a pure function of its inputs: the same data and the same thresholds
+give the same result. The thresholds come from `configs/thresholds.yaml`.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ Verdict = Literal["pass", "fail", "inconclusive", "not_applicable"]
 
 @dataclass(frozen=True)
 class Value:
-    """Une grandeur chiffrée produite par un test."""
+    """A numeric quantity produced by a test."""
 
     name: str
     value: float | None
@@ -37,18 +37,18 @@ class TestResult:
     test: str
     module: str
     values: list[Value]
-    verdict: str  # pass, fail, inconclusive ou not_applicable (vérifié à la création)
+    verdict: str  # pass, fail, inconclusive or not_applicable (checked at creation)
     notes: str = ""
     figure_path: Path | None = None
     extra: dict[str, Any] = field(
         default_factory=dict
-    )  # données pour les figures (non chiffrées en base)
+    )  # data for the figures (not stored as numbers in the database)
 
-    __test__ = False  # pas une classe de test pytest
+    __test__ = False  # not a pytest test class
 
     def __post_init__(self) -> None:
         if self.verdict not in VERDICTS:
-            raise ValueError(f"Verdict invalide pour {self.test} : {self.verdict}")
+            raise ValueError(f"Invalid verdict for {self.test}: {self.verdict}")
 
     def to_metrics(
         self, cand_id: str | None, star_id: str | None, inputs_hash: str
@@ -72,7 +72,7 @@ class TestResult:
                     notes=self.notes or None,
                 )
             )
-        # Le verdict lui-même est une métrique (valeur 1 = pass, 0 = fail, NULL sinon).
+        # The verdict itself is a metric (value 1 = pass, 0 = fail, NULL otherwise).
         code = {"pass": 1.0, "fail": 0.0}.get(self.verdict)
         out.append(
             Metric(
@@ -110,7 +110,7 @@ def inconclusive(module: str, test: str, reason: str, **values: float | None) ->
 
 
 class Thresholds:
-    """Accès typé aux seuils d'un module de `thresholds.yaml`."""
+    """Typed access to the thresholds of a `thresholds.yaml` module."""
 
     def __init__(self, cfg: Config, section: str) -> None:
         self.cfg = cfg
@@ -136,7 +136,7 @@ class VettingTest(Protocol):
 
 
 def hash_inputs(*parts: Any) -> str:
-    """Empreinte stable des entrées d'un calcul (empreintes de fichiers, éphéméride, seuils)."""
+    """Stable fingerprint of the inputs of a computation (file hashes, ephemeris, thresholds)."""
     h = hashlib.sha256()
     for p in parts:
         if isinstance(p, np.ndarray):
@@ -148,7 +148,7 @@ def hash_inputs(*parts: Any) -> str:
 
 
 def sigma_diff(a: float, ea: float, b: float, eb: float) -> float:
-    """Écart entre deux mesures en unités de leur incertitude combinée."""
+    """Difference between two measurements in units of their combined uncertainty."""
     den = float(np.hypot(ea, eb))
     return abs(a - b) / den if den > 0 else float("inf")
 
