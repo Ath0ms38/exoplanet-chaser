@@ -904,7 +904,7 @@ def main() -> None:
   {AUTHOR} #h(0.6em)·#h(0.6em) #link("{REPO}")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y}
 ]
 
-#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the {sc["final"]} new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC {TIC} (Gaia DR4 {SID}, {esc(gaia_cid)}). TESS shows {n_tr} transits of this G = {num(gmag, 1)}, {num(ap["teff_gspphot"], 0)} K dwarf, with P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d from Gaia and TESS combined. The transit fit gives R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS. The mass is unconstrained.]]
+#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the {sc["final"]} new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and recover the transit of TIC {TIC} (Gaia DR4 {SID}, {esc(gaia_cid)}), which is not a TOI or CTOI and is not discussed by Binnenfeld et al. TESS shows {n_tr} transits of this G = {num(gmag, 1)}, {num(ap["teff_gspphot"], 0)} K dwarf, with P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d from Gaia and TESS combined. The transit fit gives R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS. The mass is unconstrained.]]
 """
     )
 
@@ -927,12 +927,12 @@ For each star, all TESS light curves are stitched, each sector is detrended with
 $ "SNR"_"exp" = delta_G / sigma sqrt(N_"bin" D / P_G). $
 A signal is classed as detected if SNR ≥ 10, absent if SNR < 7 while SNR#sub[exp] ≥ 20, and inconclusive otherwise. For detected signals, odd and even depths are compared and a secondary eclipse is searched for at all phases.
 
-{len(seen)} stars show a signal. Most of the {alias[2.0]} at $2 P_G$ are eclipsing binaries with primary and secondary eclipses folded together in Gaia. Of the {alias[1.0]} at $P_G$, {len(seen1_oe)} show no odd/even difference and no secondary eclipse.
+{len(seen)} stars show a signal. A signal at $2 P_G$ ({alias[2.0]} stars) indicates a binary with unequal eclipses folded together in Gaia, or a Gaia half-period alias; these are not pursued. Of the {alias[1.0]} at $P_G$, {len(seen1_oe)} show no odd/even difference and no secondary eclipse.
 
 == Comparison with an independent analysis <sel>
 An independent analysis of the same sample ({link_md(OTHER_REPO)}) examined {len(their_examined)} stars and retained {len(their_final)}, {len(their_kept)} of which are to be published; all {their7_seen} show a TESS signal in Sect. 2.2. Of the {len(seen1_oe)} stars, {n_mid["final"]} are retained there and {n_mid["alias"]} are assigned a period of $3 P_G$ or $P_G slash 3$; these are not considered further. The remaining {len(sel)} were examined there but not retained, and are vetted below.
 
-TIC {TIC} is among them. That analysis requires more than five points per transit, whereas the 30-min TESS data contain at most four or five, so the star was not processed.
+TIC {TIC} is among them. That analysis requires more than five points per transit; within the Gaia duration of {num(vpt["duration_d"] * 24, 2)} h the {num(cov_in[0]["exp_s"] / 60, 0)}-min TESS data contain at most {math.ceil(vpt["duration_d"] * 86400 / cov_in[0]["exp_s"])} points, so the star was not processed.
 
 == Vetting <tests>
 *Detection.* Biweight detrending per sector (window $max(0.5 "d", 3 D)$, transits masked in a second pass). Box search within ±{num(100 * td["alias_window_frac"], 0)} % of $k P_G$, $k in {{1 slash 3, 1 slash 2, 1, 2, 3}}$, with $delta = tilde(f)_"out" - macron(f)_"in"$ and $sigma_delta = sigma_"out" slash sqrt(n_"in")$; a detection needs SNR ≥ {td["min_snr"]} over ≥ {td["min_transits"]} transits. An independent Transit Least Squares search (Hippke & Heller 2019) replaces the period if it finds a stronger unrelated one (SDE ≥ {num(td["full_min_sde"], 0)}).
@@ -1010,7 +1010,7 @@ Apart from the Gaia DR4 transit classification, no catalogue in @cattab reports 
 
 #heading(numbering: none)[References]
 #text(size: 8.5pt)[
-- Binnenfeld A. et al. 2026, A&A, arXiv:2612.03385
+- Binnenfeld A. et al. 2026, A&A, doi:10.1051/0004-6361/202662746, arXiv:2612.03385
 - Brasseur C. E. et al. 2019, ASCL:1905.007 (Astrocut)
 - Claret A. 2017, A&A 600, A30; Claret A. 2019, VizieR VI/154
 - Foreman-Mackey D. et al. 2013, PASP 125, 306
@@ -1058,7 +1058,7 @@ We use the Gaia DR4 transit table (`vari_planetary_transit`), astrophysical para
 
 {tfig(funnel_tab, "Selection of the candidate. $P_G$: Gaia period.", "funnel")}
 
-TESS light curves are detrended with a biweight filter (`wotan`) and searched with box least squares at $P_G$, $P_G slash 2$ and $2 P_G$; a signal is retained if SNR ≥ 10. An independent analysis of the same sample ({link_md(OTHER_REPO)}) retained {len(their_final)} stars; the {len(sel)} it examined but did not retain were vetted in full (@seven). TIC {TIC} was not processed there: that analysis requires more than five points per transit, whereas the 30-min TESS data contain at most four or five.
+TESS light curves are detrended with a biweight filter (`wotan`) and searched with box least squares at $P_G$, $P_G slash 2$ and $2 P_G$; a signal is retained if SNR ≥ 10. An independent analysis of the same sample ({link_md(OTHER_REPO)}) retained {len(their_final)} stars; the {len(sel)} it examined but did not retain were vetted in full (@seven). TIC {TIC} was not processed there: that analysis requires more than five points per transit, and within the Gaia duration of {num(vpt["duration_d"] * 24, 2)} h the {num(cov_in[0]["exp_s"] / 60, 0)}-min TESS data contain at most {math.ceil(vpt["duration_d"] * 86400 / cov_in[0]["exp_s"])} points.
 
 {tfig(seven_tab, f"Vetting of the {len(sel)} remaining stars. SNR: TESS search at the Gaia period. PSF: PSF localisation. RV s/ε: Gaia RV scatter over mean error.", "seven")}
 
@@ -1095,7 +1095,7 @@ The star is not a TOI or CTOI, has no SIMBAD entry, no Gaia DR4 eclipsing-binary
 
 #heading(numbering: none)[References]
 #text(size: 8.5pt)[
-- Binnenfeld A. et al. 2026, A&A, arXiv:2612.03385
+- Binnenfeld A. et al. 2026, A&A, doi:10.1051/0004-6361/202662746, arXiv:2612.03385
 - Giacalone S. et al. 2021, AJ 161, 24
 - Hippke M. & Heller R. 2019, A&A 623, A39; Hippke M. et al. 2019, AJ 158, 143
 - Huang C. X. et al. 2020, RNAAS 4, 204

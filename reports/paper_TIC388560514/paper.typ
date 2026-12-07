@@ -19,7 +19,7 @@
   Thomas Debaty #h(0.6em)·#h(0.6em) #link("https://github.com/Ath0ms38/exoplanet-chaser")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) 07 December 2026
 ]
 
-#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the 362 new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC 388560514 (Gaia DR4 2008099972007162368, Gaia-TROI-00943). TESS shows 23 transits of this G = 14.0, 5406 K dwarf, with P = 2.7555244 ± 0.0000039 d from Gaia and TESS combined. The transit fit gives R#sub[p] = 1.04 ± 0.05 R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, 1.35 ± 0.10 times deeper than in TESS. The mass is unconstrained.]]
+#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the 362 new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and recover the transit of TIC 388560514 (Gaia DR4 2008099972007162368, Gaia-TROI-00943), which is not a TOI or CTOI and is not discussed by Binnenfeld et al. TESS shows 23 transits of this G = 14.0, 5406 K dwarf, with P = 2.7555244 ± 0.0000039 d from Gaia and TESS combined. The transit fit gives R#sub[p] = 1.04 ± 0.05 R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, 1.35 ± 0.10 times deeper than in TESS. The mass is unconstrained.]]
 
 
 = Data
@@ -50,12 +50,12 @@ For each star, all TESS light curves are stitched, each sector is detrended with
 $ "SNR"_"exp" = delta_G / sigma sqrt(N_"bin" D / P_G). $
 A signal is classed as detected if SNR ≥ 10, absent if SNR < 7 while SNR#sub[exp] ≥ 20, and inconclusive otherwise. For detected signals, odd and even depths are compared and a secondary eclipse is searched for at all phases.
 
-78 stars show a signal. Most of the 38 at $2 P_G$ are eclipsing binaries with primary and secondary eclipses folded together in Gaia. Of the 33 at $P_G$, 30 show no odd/even difference and no secondary eclipse.
+78 stars show a signal. A signal at $2 P_G$ (38 stars) indicates a binary with unequal eclipses folded together in Gaia, or a Gaia half-period alias; these are not pursued. Of the 33 at $P_G$, 30 show no odd/even difference and no secondary eclipse.
 
 == Comparison with an independent analysis <sel>
 An independent analysis of the same sample (#link("https://github.com/shikharsehgal1/tess-gaia-dr4-candidates")[github.com/shikharsehgal1/tess-gaia-dr4-candidates]) examined 285 stars and retained 22, 7 of which are to be published; all 7 show a TESS signal in Sect. 2.2. Of the 30 stars, 18 are retained there and 5 are assigned a period of $3 P_G$ or $P_G slash 3$; these are not considered further. The remaining 7 were examined there but not retained, and are vetted below.
 
-TIC 388560514 is among them. That analysis requires more than five points per transit, whereas the 30-min TESS data contain at most four or five, so the star was not processed.
+TIC 388560514 is among them. That analysis requires more than five points per transit; within the Gaia duration of 2.24 h the 30-min TESS data contain at most 5 points, so the star was not processed.
 
 == Vetting <tests>
 *Detection.* Biweight detrending per sector (window $max(0.5 "d", 3 D)$, transits masked in a second pass). Box search within ±2 % of $k P_G$, $k in {1 slash 3, 1 slash 2, 1, 2, 3}$, with $delta = tilde(f)_"out" - macron(f)_"in"$ and $sigma_delta = sigma_"out" slash sqrt(n_"in")$; a detection needs SNR ≥ 7.1 over ≥ 2 transits. An independent Transit Least Squares search (Hippke & Heller 2019) replaces the period if it finds a stronger unrelated one (SDE ≥ 9).
@@ -212,7 +212,7 @@ numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, astroquery 0.4.12, wotan 2.1.1, transi
 
 #heading(numbering: none)[References]
 #text(size: 8.5pt)[
-- Binnenfeld A. et al. 2026, A&A, arXiv:2612.03385
+- Binnenfeld A. et al. 2026, A&A, doi:10.1051/0004-6361/202662746, arXiv:2612.03385
 - Brasseur C. E. et al. 2019, ASCL:1905.007 (Astrocut)
 - Claret A. 2017, A&A 600, A30; Claret A. 2019, VizieR VI/154
 - Foreman-Mackey D. et al. 2013, PASP 125, 306
