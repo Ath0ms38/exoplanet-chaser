@@ -1162,9 +1162,11 @@ def report(r: dict[str, Any], t14: float) -> None:
             f"{', '.join(h['dilution_keywords']) or 'none'}."
         )
     w(
-        "- Whether QLP applies a dilution correction to these light curves: **TO VERIFY** "
-        "(nothing in the headers). TIC `contratio`: not in the local cache (the cached TIC cone "
-        "has only ID, positions, Tmag, GAIAmag)."
+        "- QLP dilution correction: nothing in the headers. QLP does not measure the "
+        "contamination: it adds the expected flux of the TIC sources and scales each light curve "
+        "to the TIC magnitude of the target, and light outside the aperture can make amplitudes "
+        "too small (Huang et al. 2020, RNAAS 4, 204). TIC `contratio`: not in the local cache "
+        "(the cached TIC cone has only ID, positions, Tmag, GAIAmag)."
     )
     nb = r["neighbours"]
     need = dep["extra_dilution"] / max(1 - dep["extra_dilution"], 1e-9)
@@ -1300,8 +1302,8 @@ def report(r: dict[str, Any], t14: float) -> None:
             f"{sc['depth']['ratio_G_TESS']:.2f} ± {sc['depth']['ratio_err']:.2f}. "
             f"For: the known Gaia neighbours within 1 TESS pixel add "
             f"{pct(nb.get('ratio_1px', float('nan')), 0)} of the target's G flux, comparable to "
-            f"the {pct(need, 0)} needed (more within 2 pixels), and QLP's dilution correction is "
-            f"not documented in the headers (TO VERIFY). "
+            f"the {pct(need, 0)} needed (more within 2 pixels), and QLP scales its light curves "
+            f"with TIC magnitudes instead of measuring the contamination (Huang et al. 2020). "
             + (
                 "Also for: the QLP depth increases as the aperture shrinks"
                 if d_sl / s_sl > 2

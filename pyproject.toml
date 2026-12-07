@@ -38,6 +38,9 @@ vetting = [
 agents = [
     "anthropic>=0.80",
 ]
+report = [
+    "typst>=0.15.2",
+]
 
 [dependency-groups]
 dev = [

@@ -1,6 +1,6 @@
 # Transit candidate TIC 388560514 = Gaia-TROI-00943
 
-Generated on 2026-12-06 22:29 UTC by `studies/gaia_transits/dossier_TIC388560514.py` (code 1b028ac-dirty). Every number is read by code from the `exohunter.duckdb` database, Gaia DR4 and the files in `reports/`; none is typed by hand. **A candidate, not a confirmed planet.** Code: https://github.com/Ath0ms38/exoplanet-chaser
+Generated on 2026-12-07 07:26 UTC by `studies/gaia_transits/dossier_TIC388560514.py` (code 759b67f-dirty). Every number is read by code from the `exohunter.duckdb` database, Gaia DR4 and the files in `reports/`; none is typed by hand. **A candidate, not a confirmed planet.** Code: https://github.com/Ath0ms38/exoplanet-chaser
 
 ## 1. The star
 
@@ -17,7 +17,7 @@ Generated on 2026-12-06 22:29 UTC by `studies/gaia_transits/dossier_TIC388560514
 
 ## 2. Gaia detection (vari_planetary_transit)
 
-- Period 2.755580 d, duration 2.24 h, depth 20.1 mmag, 17 in-transit measurements (no uncertainties published).
+- Period 2.755580 d, duration 2.24 h, depth 20.1 mmag, 17 in-transit measurements, G, BP and RP counted together (no uncertainties published).
 - Reference epoch (converted to BJD_TDB): 2457917.77497.
 
 ## 3. TESS transit and fitted parameters
@@ -71,8 +71,9 @@ Gaia DR4 epoch photometry of the target (ESA bulk-download files), folded on the
 
 - The transit is seen on the target itself: G 6 epochs in transit, Δχ² 310, BP 6 epochs in transit, Δχ² 17, RP 6 epochs in transit, Δχ² 5. BP and RP depths agree (-0.1 σ; +0.3 σ with two flagged epochs removed): no colour dependence.
 - Joint Gaia + TESS ephemeris: P = 2.7555244 ± 0.0000039 d, T0 = 2458782.99998 ± 0.00142 BJD_TDB (TESS alone: ± 0.000043 d).
-- **Depth mismatch:** the Gaia G transit is deeper than the TESS one by a factor 1.35 ± 0.10 (3.5 σ; 1.37 ± 0.09 with the cleaned epochs), after accounting for limb darkening in each band and the 30-min TESS integration. Uncorrected dilution of 26% ± 6% of the TESS flux would explain it; Rp would then be 1.20 ± 0.07 R_J instead of 1.04 R_J. Known Gaia DR4 neighbours within one TESS pixel add 38% of the target's G flux. Whether QLP corrects these light curves for dilution is TO VERIFY. A Gaia depth biased high by the detection itself (few in-transit epochs) is also possible.
+- **Depth mismatch:** the Gaia G transit is deeper than the TESS one by a factor 1.35 ± 0.10 (3.5 σ; 1.37 ± 0.09 with the cleaned epochs), after accounting for limb darkening in each band and the 30-min TESS integration. Uncorrected dilution of 26% ± 6% of the TESS flux would explain it; Rp would then be 1.20 ± 0.07 R_J instead of 1.04 R_J. Known Gaia DR4 neighbours within one TESS pixel add 38% of the target's G flux. QLP does not measure the contamination: it scales each light curve to the TIC magnitude of the target (Huang et al. 2020, RNAAS 4, 204). A Gaia depth biased high by the detection itself (few in-transit epochs) is also possible.
 - QLP's own detrending (KSPSAP_FLUX) leaves a small bump just outside the transit (+0.37% ± 0.08%), a sign that it may make the transit slightly shallower; the raw QLP flux (SAP_FLUX) gives a central depth of 1.56% ± 0.18% versus 1.43% ± 0.08%, not a significant difference ([`qlp_depth_check_TIC388560514.csv`](../qlp_depth_check_TIC388560514.csv), `studies/gaia_transits/qlp_depth_check.py`).
+- Depth measured star by star in the TESS pixels (TESScut images, every Gaia DR4 star modelled; [`pixel_depth_TIC388560514.md`](../pixel_depth_TIC388560514.md)). Validation on HAT-P-25: 1.80% to 1.86% versus 1.82% ± 0.01% in the SPOC PDCSAP light curve (corrected for crowding). For this target, neighbours within 2.5 pixels hold 6.1 times its flux, and the result depends on the assumed PSF: 1.35% to 1.85%, versus 1.39% ± 0.10% for QLP in the same time windows. Most variants make the TESS transit somewhat deeper than QLP, but this cannot settle the mismatch.
 
 ![Gaia G/BP/RP folded](../gaia_epochs_TIC388560514.png)
 

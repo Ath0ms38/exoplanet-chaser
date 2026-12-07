@@ -1,0 +1,1062 @@
+{
+ "HAT-P-25": {
+  "name": "HAT-P-25",
+  "tic": 35022727,
+  "gaia_source_id": 111322601672419712,
+  "ephemeris": {
+   "period": 3.652817,
+   "t0": 2460210.4317256743,
+   "t14": 0.1174
+  },
+  "sectors": [
+   {
+    "sector": 42,
+    "n_transits": 7,
+    "psf_sigma_px": 0.6500000000000001,
+    "target_xy": [
+     6.935993581245783,
+     6.603171139394022
+    ],
+    "n_stars_modelled": 54,
+    "n_free_neighbours": 1,
+    "neighbour_flux_ratio_within_1px": 0.0,
+    "neighbour_flux_ratio_within_2p5px": 0.004841637149510016,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 1327.816925091579,
+      "A": 23.05327773671905,
+      "depth": 0.017361789340898087,
+      "depth_err": 0.061079697869382894,
+      "group_scale": 1446.0022323693338
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 1777.5973487555007,
+      "A": 31.054330934020527,
+      "depth": 0.017469834187006254,
+      "depth_err": 0.05959888235256676,
+      "group_scale": 1795.0728333507
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 2054.1267445152225,
+      "A": 37.92528393392813,
+      "depth": 0.018462971691105924,
+      "depth_err": 0.06407476219075195,
+      "group_scale": 2064.1375392359614
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 1323.6795788706295,
+      "A": 23.05327773671905,
+      "depth": 0.017416056049144635,
+      "depth_err": 0.061270611033860535,
+      "group_scale": 1165.2714079112534
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 1774.6540745464345,
+      "A": 31.054330934020527,
+      "depth": 0.017498808009644012,
+      "depth_err": 0.05969772744910328,
+      "group_scale": 1687.5349680423008
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 2061.936355022798,
+      "A": 37.92528393392813,
+      "depth": 0.018393042947976345,
+      "depth_err": 0.06383207820351038,
+      "group_scale": 2237.2553975336377
+     }
+    },
+    "F_target_expected_tmag": 1903.3153487105394,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.017716208906831243,
+      "scaled_to_target_flux": 0.009658337792654084
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.016847264009216222,
+      "scaled_to_target_flux": 0.016232501929025516
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.016799076741810796,
+      "scaled_to_target_flux": 0.01699192702368821
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.015785212321430316,
+      "scaled_to_target_flux": 0.01814147253221393
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.014145653823219497,
+      "scaled_to_target_flux": 0.01923227795479108
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.009348766043098512,
+      "scaled_to_target_flux": 0.019232278789819448
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.0076584800446814075,
+      "scaled_to_target_flux": 0.019565437797009737
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.007299655153171847,
+      "scaled_to_target_flux": 0.019578620385973997
+     }
+    ]
+   },
+   {
+    "sector": 43,
+    "n_transits": 6,
+    "psf_sigma_px": 0.8500000000000003,
+    "target_xy": [
+     6.604521287171986,
+     6.583900341590482
+    ],
+    "n_stars_modelled": 49,
+    "n_free_neighbours": 1,
+    "neighbour_flux_ratio_within_1px": 0.0,
+    "neighbour_flux_ratio_within_2p5px": 0.004841637149510016,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 1640.7021998267187,
+      "A": 28.186466064111332,
+      "depth": 0.01717951378811354,
+      "depth_err": 0.001960497555212656,
+      "group_scale": 1613.8059316462218
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 1906.3969721482867,
+      "A": 34.3209251011215,
+      "depth": 0.018003031688854303,
+      "depth_err": 0.0020396225665456316,
+      "group_scale": 1883.4153836304818
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 2034.400537659063,
+      "A": 40.13531219159331,
+      "depth": 0.019728323625875597,
+      "depth_err": 0.002270578164044617,
+      "group_scale": 2035.425678805393
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 1636.6118929880395,
+      "A": 28.186466064111332,
+      "depth": 0.017222449735868638,
+      "depth_err": 0.00196539733419609,
+      "group_scale": 1406.3000972259997
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 1905.0432983974051,
+      "A": 34.3209251011215,
+      "depth": 0.018015824170502355,
+      "depth_err": 0.0020410718687910775,
+      "group_scale": 1842.616707072314
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 2042.6234159428768,
+      "A": 40.13531219159331,
+      "depth": 0.01964890438361435,
+      "depth_err": 0.002261437620696735,
+      "group_scale": 2198.8760799300703
+     }
+    },
+    "F_target_expected_tmag": 1903.3153487105394,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.017482559711666238,
+      "scaled_to_target_flux": 0.01115684226203485
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.016174376703580507,
+      "scaled_to_target_flux": 0.013022950977486342
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.016157054501408304,
+      "scaled_to_target_flux": 0.016270874070380408
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.014251168515512738,
+      "scaled_to_target_flux": 0.016524565350698694
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.012915772593579762,
+      "scaled_to_target_flux": 0.01769994352002835
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.010001235000996532,
+      "scaled_to_target_flux": 0.018422025577784697
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.00898799274031006,
+      "scaled_to_target_flux": 0.018888277273796227
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.008261852460277042,
+      "scaled_to_target_flux": 0.019498268388192012
+     }
+    ]
+   },
+   {
+    "sector": 44,
+    "n_transits": 6,
+    "psf_sigma_px": 0.6750000000000002,
+    "target_xy": [
+     6.483842745789455,
+     6.558635000836597
+    ],
+    "n_stars_modelled": 55,
+    "n_free_neighbours": 1,
+    "neighbour_flux_ratio_within_1px": 0.0,
+    "neighbour_flux_ratio_within_2p5px": 0.004841637149510016,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 1533.4211138796484,
+      "A": 27.464174365933786,
+      "depth": 0.017910392727310088,
+      "depth_err": 0.000749776195469363,
+      "group_scale": 1452.7555728317002
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 1804.9013572803347,
+      "A": 32.14567831300873,
+      "depth": 0.01781021338553734,
+      "depth_err": 0.0004824470081249209,
+      "group_scale": 1832.6508637380568
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 2024.6445798653058,
+      "A": 33.38199390342267,
+      "depth": 0.016487829140679835,
+      "depth_err": 0.00048465024488307437,
+      "group_scale": 1948.762608437043
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 1531.1908036727305,
+      "A": 27.464174365933786,
+      "depth": 0.017936480744305625,
+      "depth_err": 0.0007508683085473989,
+      "group_scale": 1298.8723262901108
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 1802.4582584137042,
+      "A": 32.14567831300873,
+      "depth": 0.017834353812608835,
+      "depth_err": 0.0004831009293645709,
+      "group_scale": 1731.164193446743
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 2035.6460141741381,
+      "A": 33.38199390342267,
+      "depth": 0.016398722406049438,
+      "depth_err": 0.00048203100372094934,
+      "group_scale": 2209.8481186584254
+     }
+    },
+    "F_target_expected_tmag": 1903.3153487105394,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.017781077032483238,
+      "scaled_to_target_flux": 0.01411379440058016
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.017781077032483238,
+      "scaled_to_target_flux": 0.01411379440058016
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.01604589640182723,
+      "scaled_to_target_flux": 0.01823934390833299
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.01604589640182723,
+      "scaled_to_target_flux": 0.01823934390833299
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.013677676310173878,
+      "scaled_to_target_flux": 0.019153766271846888
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.00903781910372437,
+      "scaled_to_target_flux": 0.020811721149166
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.009043673471914461,
+      "scaled_to_target_flux": 0.02082240288798703
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.007922581573683592,
+      "scaled_to_target_flux": 0.020948185467587917
+     }
+    ]
+   },
+   {
+    "sector": 70,
+    "n_transits": 6,
+    "psf_sigma_px": 0.7250000000000002,
+    "target_xy": [
+     6.486451600019658,
+     6.8128553987891625
+    ],
+    "n_stars_modelled": 53,
+    "n_free_neighbours": 1,
+    "neighbour_flux_ratio_within_1px": 0.0,
+    "neighbour_flux_ratio_within_2p5px": 0.004841637149510016,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 1540.619126958369,
+      "A": 28.249678627139208,
+      "depth": 0.018336575298083118,
+      "depth_err": 0.0008276766447284973,
+      "group_scale": 1550.383563200414
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 1845.9799170859314,
+      "A": 34.97956345981486,
+      "depth": 0.018949048760526978,
+      "depth_err": 0.0006379374713418968,
+      "group_scale": 1887.606221065032
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 1965.6302681352786,
+      "A": 35.10457309497097,
+      "depth": 0.017859194409065235,
+      "depth_err": 0.000724594688588856,
+      "group_scale": 2037.681967581545
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 1538.6639345651051,
+      "A": 28.249678627139208,
+      "depth": 0.01835987572888931,
+      "depth_err": 0.000828728379966779,
+      "group_scale": 1406.6201678594862
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 1845.467717196741,
+      "A": 34.97956345981486,
+      "depth": 0.018954307969661317,
+      "depth_err": 0.0006381145275423857,
+      "group_scale": 1866.982931322471
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 1977.584230295044,
+      "A": 35.10457309497097,
+      "depth": 0.017751240405943957,
+      "depth_err": 0.0007202147095437835,
+      "group_scale": 2326.2297115414112
+     }
+    },
+    "F_target_expected_tmag": 1903.3153487105394,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.018520577482895997,
+      "scaled_to_target_flux": 0.013458582109281738
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.018217021220648475,
+      "scaled_to_target_flux": 0.015783304828553085
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.017336125197261607,
+      "scaled_to_target_flux": 0.017594512807280832
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.015549627736325866,
+      "scaled_to_target_flux": 0.01867977662482242
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.015658908622165905,
+      "scaled_to_target_flux": 0.019200021604732283
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.011010535027592923,
+      "scaled_to_target_flux": 0.020516349618807425
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.009056879440808968,
+      "scaled_to_target_flux": 0.019767082402906387
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.008277551396256036,
+      "scaled_to_target_flux": 0.019954522242741374
+     }
+    ]
+   },
+   {
+    "sector": 71,
+    "n_transits": 6,
+    "psf_sigma_px": 0.8250000000000003,
+    "target_xy": [
+     6.4537686792467435,
+     6.426707427345729
+    ],
+    "n_stars_modelled": 51,
+    "n_free_neighbours": 1,
+    "neighbour_flux_ratio_within_1px": 0.0,
+    "neighbour_flux_ratio_within_2p5px": 0.004841637149510016,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 1621.0308932391927,
+      "A": 29.198836726367816,
+      "depth": 0.01801251095716123,
+      "depth_err": 0.0004473203352268826,
+      "group_scale": 1630.5743347762673
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 1884.9709128849659,
+      "A": 36.24124365621037,
+      "depth": 0.019226420635182536,
+      "depth_err": 0.00047430736811641456,
+      "group_scale": 1945.109332938511
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 1996.6430539056823,
+      "A": 43.22839227359678,
+      "depth": 0.021650535977893827,
+      "depth_err": 0.0005419396288123188,
+      "group_scale": 2126.979465803579
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 1615.5593851379008,
+      "A": 29.198836726367816,
+      "depth": 0.01807351496638142,
+      "depth_err": 0.00044883530079273064,
+      "group_scale": 1418.5182649168455
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 1883.3640816155644,
+      "A": 36.24124365621037,
+      "depth": 0.019242824056155065,
+      "depth_err": 0.00047471203332046967,
+      "group_scale": 1908.909549392156
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 2013.6586732855885,
+      "A": 43.22839227359678,
+      "depth": 0.021467586759906596,
+      "depth_err": 0.0005373601841561339,
+      "group_scale": 2380.750703629793
+     }
+    },
+    "F_target_expected_tmag": 1903.3153487105394,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.017779875907741754,
+      "scaled_to_target_flux": 0.012039231124080422
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.017611037252095875,
+      "scaled_to_target_flux": 0.01261837151969474
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.01625287032958186,
+      "scaled_to_target_flux": 0.017212225919463354
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.01625287032958186,
+      "scaled_to_target_flux": 0.017212225919463354
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.012458358935139063,
+      "scaled_to_target_flux": 0.018031373339023812
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.00935111053078481,
+      "scaled_to_target_flux": 0.018600593800285125
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.008262903876148383,
+      "scaled_to_target_flux": 0.018630502184929558
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.007644625077929734,
+      "scaled_to_target_flux": 0.018938866481964498
+     }
+    ]
+   }
+  ],
+  "pixel_depth": {
+   "grouped, sigma-0.15": [
+    0.018021279210303404,
+    0.00034306482411940056
+   ],
+   "grouped, sigma+0.00": [
+    0.01860919256185105,
+    0.0002956648681739907
+   ],
+   "grouped, sigma+0.15": [
+    0.0186207107968984,
+    0.00032007457746243827
+   ],
+   "free neighbours, sigma-0.15": [
+    0.018068002274027575,
+    0.0003439535414538744
+   ],
+   "free neighbours, sigma+0.00": [
+    0.018626408254116433,
+    0.00029593538366516517
+   ],
+   "free neighbours, sigma+0.15": [
+    0.0185014994706571,
+    0.00031797253957568326
+   ]
+  },
+  "light_curves": {
+   "SPOC:PDCSAP_FLUX": {
+    "per_sector": [
+     {
+      "depth": 0.017721723424783398,
+      "err": 0.0002861599618401782,
+      "n_transits": 5,
+      "sector": 42
+     },
+     {
+      "depth": 0.018257382303415653,
+      "err": 9.016706667868443e-05,
+      "n_transits": 6,
+      "sector": 43
+     },
+     {
+      "depth": 0.018246291280123356,
+      "err": 0.00013359714478608506,
+      "n_transits": 6,
+      "sector": 44
+     },
+     {
+      "depth": 0.018506434527572873,
+      "err": 0.00018764036178020257,
+      "n_transits": 6,
+      "sector": 70
+     },
+     {
+      "depth": 0.017794178356768497,
+      "err": 0.0001587594825657425,
+      "n_transits": 6,
+      "sector": 71
+     }
+    ],
+    "combined": [
+     0.018186168192987177,
+     6.20989970920155e-05
+    ]
+   },
+   "SPOC:SAP_FLUX": {
+    "per_sector": [
+     {
+      "depth": 0.016645532429303535,
+      "err": 0.00026718509669002916,
+      "n_transits": 5,
+      "sector": 42
+     },
+     {
+      "depth": 0.01720928005646875,
+      "err": 0.0001037551032319227,
+      "n_transits": 6,
+      "sector": 43
+     },
+     {
+      "depth": 0.017669877499722524,
+      "err": 0.00013125503404648445,
+      "n_transits": 6,
+      "sector": 44
+     },
+     {
+      "depth": 0.01799327474750882,
+      "err": 0.0001718913418733922,
+      "n_transits": 6,
+      "sector": 70
+     },
+     {
+      "depth": 0.01760511835074015,
+      "err": 0.0001695795385671558,
+      "n_transits": 6,
+      "sector": 71
+     }
+    ],
+    "combined": [
+     0.01746247582942499,
+     6.543293676672876e-05
+    ]
+   }
+  }
+ },
+ "TIC 388560514": {
+  "name": "TIC 388560514",
+  "tic": 388560514,
+  "gaia_source_id": 2008099972007162368,
+  "ephemeris": {
+   "period": 2.7555243867060186,
+   "t0": 2458782.999981271,
+   "t14": 0.10645737270452767
+  },
+  "sectors": [
+   {
+    "sector": 16,
+    "n_transits": 8,
+    "psf_sigma_px": 0.7750000000000002,
+    "target_xy": [
+     6.545346188497907,
+     6.073447121161663
+    ],
+    "n_stars_modelled": 1239,
+    "n_free_neighbours": 18,
+    "neighbour_flux_ratio_within_1px": 0.14859753034529247,
+    "neighbour_flux_ratio_within_2p5px": 6.069800365003497,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 577.2417064724773,
+      "A": 8.507470293389401,
+      "depth": 0.014738142095411872,
+      "depth_err": 0.006728240339773971,
+      "group_scale": 501.9392471399508
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 675.8524108061612,
+      "A": 10.594753004279355,
+      "depth": 0.01567613407140453,
+      "depth_err": 0.0071180235472032205,
+      "group_scale": 633.9460653334094
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 635.9332052577803,
+      "A": 12.457949238926897,
+      "depth": 0.019590027908476606,
+      "depth_err": 0.009069658555873375,
+      "group_scale": 747.4335201611602
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 574.4579427036543,
+      "A": 8.507470293389401,
+      "depth": 0.014809561607503356,
+      "depth_err": 0.006760844696496145,
+      "group_scale": 482.8438265971081
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 990.9366753640519,
+      "A": 10.594753004279355,
+      "depth": 0.010691654943931747,
+      "depth_err": 0.004854733399371806,
+      "group_scale": 627.6517523715524
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 1554.9621378923052,
+      "A": 12.457949238926897,
+      "depth": 0.00801173799370652,
+      "depth_err": 0.0037092202411102494,
+      "group_scale": 751.2974418377681
+     }
+    },
+    "F_target_expected_tmag": 651.3323306125205,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.010840154202798678,
+      "scaled_to_target_flux": 0.0071367315824400895
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.006292621730932407,
+      "scaled_to_target_flux": 0.012470060111886642
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.004781251859085574,
+      "scaled_to_target_flux": 0.013601473485191957
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.004199014384965092,
+      "scaled_to_target_flux": 0.014815494166742297
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.0028302540798521127,
+      "scaled_to_target_flux": 0.016325480145435042
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.0022957256800877324,
+      "scaled_to_target_flux": 0.01962355663387152
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.0019317465213405812,
+      "scaled_to_target_flux": 0.022150738364206765
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.0015492548158565374,
+      "scaled_to_target_flux": 0.0215912919117779
+     }
+    ]
+   },
+   {
+    "sector": 17,
+    "n_transits": 8,
+    "psf_sigma_px": 0.7250000000000002,
+    "target_xy": [
+     6.449403941778385,
+     6.509882805344445
+    ],
+    "n_stars_modelled": 1376,
+    "n_free_neighbours": 18,
+    "neighbour_flux_ratio_within_1px": 0.37987741172264206,
+    "neighbour_flux_ratio_within_2p5px": 6.111236168311852,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 574.4945869964558,
+      "A": 7.766027785938666,
+      "depth": 0.013518017335099062,
+      "depth_err": 0.0011006050843349743,
+      "group_scale": 467.9775165180213
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 641.1860829761301,
+      "A": 9.60481194915089,
+      "depth": 0.014979757365551637,
+      "depth_err": 0.0011777100240960674,
+      "group_scale": 591.2112999590961
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 620.8878393359065,
+      "A": 11.795230803022452,
+      "depth": 0.018997361609849658,
+      "depth_err": 0.0014721855162277652,
+      "group_scale": 693.7913805087086
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 454.32504224279444,
+      "A": 7.766027785938666,
+      "depth": 0.01709354991219799,
+      "depth_err": 0.001391716512587302,
+      "group_scale": 454.55113761225294
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 553.8732778117394,
+      "A": 9.60481194915089,
+      "depth": 0.017341172311287328,
+      "depth_err": 0.0013633647035929924,
+      "group_scale": 583.6515463565903
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 609.3510777140582,
+      "A": 11.795230803022452,
+      "depth": 0.019357036090379146,
+      "depth_err": 0.00150005820569206,
+      "group_scale": 692.7640861099037
+     }
+    },
+    "F_target_expected_tmag": 651.3323306125205,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.008656830657320298,
+      "scaled_to_target_flux": 0.011070038742850114
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.008656830657320298,
+      "scaled_to_target_flux": 0.011070038742850114
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.0040471597996644135,
+      "scaled_to_target_flux": 0.015713064045085733
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.0040471597996644135,
+      "scaled_to_target_flux": 0.015713064045085733
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.0022027728100877833,
+      "scaled_to_target_flux": 0.0140015495350572
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.0013342123645642215,
+      "scaled_to_target_flux": 0.014611392603486451
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.001269479852985659,
+      "scaled_to_target_flux": 0.015111425765362793
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.0008959754363243387,
+      "scaled_to_target_flux": 0.013321422686381576
+     }
+    ]
+   },
+   {
+    "sector": 24,
+    "n_transits": 10,
+    "psf_sigma_px": 0.7250000000000002,
+    "target_xy": [
+     6.487401483957125,
+     6.475465177857929
+    ],
+    "n_stars_modelled": 1324,
+    "n_free_neighbours": 18,
+    "neighbour_flux_ratio_within_1px": 0.37987741172264206,
+    "neighbour_flux_ratio_within_2p5px": 6.1100486530392395,
+    "variants": {
+     "grouped, sigma-0.15": {
+      "F_target": 639.7668329515298,
+      "A": 8.237176179709472,
+      "depth": 0.012875278547510355,
+      "depth_err": 0.002697311198451769,
+      "group_scale": 489.1818715274801
+     },
+     "grouped, sigma+0.00": {
+      "F_target": 733.2173342902996,
+      "A": 9.824610441811691,
+      "depth": 0.013399315567629331,
+      "depth_err": 0.0027943118212214535,
+      "group_scale": 619.4335928738204
+     },
+     "grouped, sigma+0.15": {
+      "F_target": 730.8216390008507,
+      "A": 11.70838202582067,
+      "depth": 0.01602084749683642,
+      "depth_err": 0.0033975341152484876,
+      "group_scale": 717.7751637596895
+     },
+     "free neighbours, sigma-0.15": {
+      "F_target": 599.6944171220586,
+      "A": 8.237176179709472,
+      "depth": 0.013735622584648678,
+      "depth_err": 0.002877549287851639,
+      "group_scale": 482.74584135074866
+     },
+     "free neighbours, sigma+0.00": {
+      "F_target": 744.9709814038706,
+      "A": 9.824610441811691,
+      "depth": 0.013187910250272529,
+      "depth_err": 0.002750225063627185,
+      "group_scale": 614.0532636395669
+     },
+     "free neighbours, sigma+0.15": {
+      "F_target": 1299.5490901584953,
+      "A": 11.70838202582067,
+      "depth": 0.009009572716020058,
+      "depth_err": 0.0019106561417886684,
+      "group_scale": 720.6837835691325
+     }
+    },
+    "F_target_expected_tmag": 651.3323306125205,
+    "curve_of_growth": [
+     {
+      "radius_px": 1.0,
+      "raw_depth": 0.008497468026394811,
+      "scaled_to_target_flux": 0.010153225184487125
+     },
+     {
+      "radius_px": 1.5,
+      "raw_depth": 0.008497468026394811,
+      "scaled_to_target_flux": 0.010153225184487125
+     },
+     {
+      "radius_px": 1.75,
+      "raw_depth": 0.003576690230019501,
+      "scaled_to_target_flux": 0.012472261482441656
+     },
+     {
+      "radius_px": 2.0,
+      "raw_depth": 0.003576690230019501,
+      "scaled_to_target_flux": 0.012472261482441656
+     },
+     {
+      "radius_px": 2.5,
+      "raw_depth": 0.002700731893927756,
+      "scaled_to_target_flux": 0.012939489772876341
+     },
+     {
+      "radius_px": 3.0,
+      "raw_depth": 0.0011841020424659897,
+      "scaled_to_target_flux": 0.011832409000301863
+     },
+     {
+      "radius_px": 3.5,
+      "raw_depth": 0.0011841020424659897,
+      "scaled_to_target_flux": 0.011832409000301863
+     },
+     {
+      "radius_px": 4.0,
+      "raw_depth": 0.000908384706819018,
+      "scaled_to_target_flux": 0.012156453454828967
+     }
+    ]
+   }
+  ],
+  "pixel_depth": {
+   "grouped, sigma-0.15": [
+    0.013455696829935014,
+    0.001007546723401521
+   ],
+   "grouped, sigma+0.00": [
+    0.014762599504485158,
+    0.0010728601547490809
+   ],
+   "grouped, sigma+0.15": [
+    0.018549914740390694,
+    0.0013360858522304155
+   ],
+   "free neighbours, sigma-0.15": [
+    0.016402289258462106,
+    0.0012319028283475275
+   ],
+   "free neighbours, sigma+0.00": [
+    0.01617473728398082,
+    0.0011845884431632165
+   ],
+   "free neighbours, sigma+0.15": [
+    0.014731283786333399,
+    0.001124362045843225
+   ]
+  },
+  "light_curves": {
+   "QLP:KSPSAP_FLUX_SML": {
+    "per_sector": [
+     {
+      "depth": 0.01341783718391898,
+      "err": 0.0014147641918230004,
+      "n_transits": 6,
+      "sector": 16
+     },
+     {
+      "depth": 0.013318168583202969,
+      "err": 0.001448266030020196,
+      "n_transits": 6,
+      "sector": 17
+     },
+     {
+      "depth": 0.012877003725433734,
+      "err": 0.000809932816079377,
+      "n_transits": 10,
+      "sector": 24
+     }
+    ],
+    "combined": [
+     0.013069158443204184,
+     0.0006323561982737518
+    ]
+   },
+   "QLP:KSPSAP_FLUX": {
+    "per_sector": [
+     {
+      "depth": 0.015923415143061042,
+      "err": 0.0022342463154114904,
+      "n_transits": 6,
+      "sector": 16
+     },
+     {
+      "depth": 0.014736653214592573,
+      "err": 0.0022005278661512582,
+      "n_transits": 6,
+      "sector": 17
+     },
+     {
+      "depth": 0.012911238190884055,
+      "err": 0.001355879406052631,
+      "n_transits": 10,
+      "sector": 24
+     }
+    ],
+    "combined": [
+     0.013942372149538338,
+     0.0010255534643836238
+    ]
+   },
+   "QLP:KSPSAP_FLUX_LAG": {
+    "per_sector": [
+     {
+      "depth": 0.01721205957940275,
+      "err": 0.003073854954200931,
+      "n_transits": 6,
+      "sector": 16
+     },
+     {
+      "depth": 0.01604243123148334,
+      "err": 0.0029544623653363178,
+      "n_transits": 6,
+      "sector": 17
+     },
+     {
+      "depth": 0.012810467056879427,
+      "err": 0.001735877993831543,
+      "n_transits": 10,
+      "sector": 24
+     }
+    ],
+    "combined": [
+     0.014324434252383627,
+     0.0013456333351977853
+    ]
+   },
+   "QLP:SAP_FLUX": {
+    "per_sector": [
+     {
+      "depth": 0.018051924507371604,
+      "err": 0.004720624068190274,
+      "n_transits": 6,
+      "sector": 16
+     },
+     {
+      "depth": 0.011137071001958895,
+      "err": 0.0057335585645164455,
+      "n_transits": 6,
+      "sector": 17
+     },
+     {
+      "depth": 0.01507240629148785,
+      "err": 0.005095104787063421,
+      "n_transits": 10,
+      "sector": 24
+     }
+    ],
+    "combined": [
+     0.015195361259777721,
+     0.002964153316652565
+    ]
+   }
+  }
+ }
+}

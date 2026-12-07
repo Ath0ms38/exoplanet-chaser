@@ -1,8 +1,8 @@
 """Time-scale conversions (rule 9).
 
 Gaia dates its measurements in TCB, at the solar-system barycentre, counted in days
-from an origin (DR3: JD 2455197.5 TCB; DR4: `gaia.time_zero_point_jd`,
-TO VERIFY). TESS uses BTJD = BJD_TDB − 2457000. The whole pipeline stores
+from an origin (DR3 and DR4: JD 2455197.5 TCB, `gaia.time_zero_point_jd`; for DR4 confirmed by
+Binnenfeld et al. 2026, Sect. 2: epochs "expressed as BJD(TCB) − 2455197.5 d"). TESS uses BTJD = BJD_TDB − 2457000. The whole pipeline stores
 BJD_TDB. TDB − TCB ≈ −20 s over the 2014–2020 period.
 """
 

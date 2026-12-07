@@ -176,7 +176,7 @@ def main() -> None:
     w("")
     w(
         f"- Period {p_in:.6f} d, duration {dur_in * 24:.2f} h, depth {dep_in:.1f} mmag, "
-        f"{int(vpt['num_in_transit'][0])} in-transit measurements (no uncertainties published)."
+        f"{int(vpt['num_in_transit'][0])} in-transit measurements, G, BP and RP counted together (no uncertainties published)."
     )
     w(f"- Reference epoch (converted to BJD_TDB): {t0_in:.5f}.")
     w("")
@@ -322,9 +322,10 @@ def main() -> None:
             f"of the TESS flux would explain it; Rp would then be "
             f"{dep['Rp_rjup_corrected']:.2f} ± {dep['Rp_rjup_corrected_err']:.2f} R_J instead of "
             f"{dep['Rp_rjup_tess']:.2f} R_J. Known Gaia DR4 neighbours within one TESS pixel add "
-            f"{gd6['neighbours']['ratio_1px']:.0%} of the target's G flux. Whether QLP corrects "
-            "these light curves for dilution is TO VERIFY. A Gaia depth biased high by the "
-            "detection itself (few in-transit epochs) is also possible."
+            f"{gd6['neighbours']['ratio_1px']:.0%} of the target's G flux. QLP does not measure "
+            "the contamination: it scales each light curve to the TIC magnitude of the target "
+            "(Huang et al. 2020, RNAAS 4, 204). A Gaia depth biased high by the detection itself "
+            "(few in-transit epochs) is also possible."
         )
         qc = ROOT / "reports" / "qlp_depth_check_TIC388560514.csv"
         if qc.exists():
@@ -344,6 +345,26 @@ def main() -> None:
                 f"{mean_of('KSPSAP_FLUX', 'central_depth_err'):.2%}, not a significant "
                 f"difference ([`{qc.name}`](../{qc.name}), "
                 "`studies/gaia_transits/qlp_depth_check.py`)."
+            )
+        pj = ROOT / "reports" / "pixel_depth_TIC388560514.json"
+        if pj.exists():
+            px = json.loads(pj.read_text())
+            hp, tc = px["HAT-P-25"], px["TIC 388560514"]
+            hv = list(hp["pixel_depth"].values())
+            tv = list(tc["pixel_depth"].values())
+            pdc = hp["light_curves"]["SPOC:PDCSAP_FLUX"]["combined"]
+            qlp = tc["light_curves"]["QLP:KSPSAP_FLUX"]["combined"]
+            w(
+                "- Depth measured star by star in the TESS pixels (TESScut images, every Gaia DR4 "
+                "star modelled; [`pixel_depth_TIC388560514.md`](../pixel_depth_TIC388560514.md)). "
+                f"Validation on HAT-P-25: {min(v[0] for v in hv):.2%} to "
+                f"{max(v[0] for v in hv):.2%} versus {pdc[0]:.2%} ± {pdc[1]:.2%} in the SPOC "
+                "PDCSAP light curve (corrected for crowding). For this target, neighbours within "
+                f"2.5 pixels hold {tc['sectors'][0]['neighbour_flux_ratio_within_2p5px']:.1f} times "
+                f"its flux, and the result depends on the assumed PSF: {min(v[0] for v in tv):.2%} "
+                f"to {max(v[0] for v in tv):.2%}, versus {qlp[0]:.2%} ± {qlp[1]:.2%} for QLP in "
+                "the same time windows. Most variants make the TESS transit somewhat deeper than "
+                "QLP, but this cannot settle the mismatch."
             )
         png = ROOT / "reports" / "gaia_epochs_TIC388560514.png"
         if png.exists():
