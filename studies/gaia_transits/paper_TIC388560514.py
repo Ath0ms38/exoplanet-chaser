@@ -48,6 +48,7 @@ TEX = ROOT / "data/raw/arxiv/2612.03385/aa62746-26.tex"
 CAMPAIGN = "gaia_dr4_new_362"
 CAND, TIC, SID = "EH-000387", 388560514, 2008099972007162368
 REPO = "https://github.com/Ath0ms38/exoplanet-chaser"
+AUTHOR = "Thomas Debaty"
 OTHER_REPO = "https://github.com/shikharsehgal1/tess-gaia-dr4-candidates"
 CATALOGS = {
     "exofop_toi": "ExoFOP TOI",
@@ -882,7 +883,7 @@ def main() -> None:
     w = D.append
     title = f"TIC {TIC}: a Gaia DR4 transiting giant-planet candidate recovered in TESS"
     w(
-        f"""#set document(title: "{title}", author: "Ath0ms38")
+        f"""#set document(title: "{title}", author: "{AUTHOR}")
 #set page(paper: "a4", margin: (x: 2.1cm, y: 2.3cm), numbering: "1",
   header: context if counter(page).get().first() > 1 [#set text(8pt, fill: rgb("{MUTED}")); TIC {TIC} ({gaia_cid})])
 #set text(font: "New Computer Modern", size: 10pt, lang: "en")
@@ -900,7 +901,7 @@ def main() -> None:
 #align(center)[
   #text(size: 15pt, weight: "bold")[{esc(title)}]
   #v(0.4em)
-  Ath0ms38 #h(0.6em)·#h(0.6em) #link("{REPO}")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y}
+  {AUTHOR} #h(0.6em)·#h(0.6em) #link("{REPO}")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y}
 ]
 
 #block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the {sc["final"]} new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC {TIC} (Gaia DR4 {SID}, {esc(gaia_cid)}). TESS shows {n_tr} transits of this G = {num(gmag, 1)}, {num(ap["teff_gspphot"], 0)} K dwarf, with P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d from Gaia and TESS combined. The transit fit gives R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS. The mass is unconstrained.]]
@@ -1047,7 +1048,7 @@ Apart from the Gaia DR4 transit classification, no catalogue in @cattab reports 
         f"""#align(center)[
   #text(size: 15pt, weight: "bold")[{esc(title)}]
   #v(0.4em)
-  Ath0ms38 #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y} #h(0.6em)·#h(0.6em) Full report: #link("{full_url}")[github.com/Ath0ms38/exoplanet-chaser]
+  {AUTHOR} #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y} #h(0.6em)·#h(0.6em) Full report: #link("{full_url}")[github.com/Ath0ms38/exoplanet-chaser]
 ]
 
 #block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* {D[0].split("*Abstract.* ")[1].split("]]")[0]}]]

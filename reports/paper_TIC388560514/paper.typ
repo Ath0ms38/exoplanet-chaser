@@ -1,4 +1,4 @@
-#set document(title: "TIC 388560514: a Gaia DR4 transiting giant-planet candidate recovered in TESS", author: "Ath0ms38")
+#set document(title: "TIC 388560514: a Gaia DR4 transiting giant-planet candidate recovered in TESS", author: "Thomas Debaty")
 #set page(paper: "a4", margin: (x: 2.1cm, y: 2.3cm), numbering: "1",
   header: context if counter(page).get().first() > 1 [#set text(8pt, fill: rgb("#666666")); TIC 388560514 (Gaia-TROI-00943)])
 #set text(font: "New Computer Modern", size: 10pt, lang: "en")
@@ -16,7 +16,7 @@
 #align(center)[
   #text(size: 15pt, weight: "bold")[TIC 388560514: a Gaia DR4 transiting giant-planet candidate recovered in TESS]
   #v(0.4em)
-  Ath0ms38 #h(0.6em)·#h(0.6em) #link("https://github.com/Ath0ms38/exoplanet-chaser")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) 07 December 2026
+  Thomas Debaty #h(0.6em)·#h(0.6em) #link("https://github.com/Ath0ms38/exoplanet-chaser")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) 07 December 2026
 ]
 
 #block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the 362 new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC 388560514 (Gaia DR4 2008099972007162368, Gaia-TROI-00943). TESS shows 23 transits of this G = 14.0, 5406 K dwarf, with P = 2.7555244 ± 0.0000039 d from Gaia and TESS combined. The transit fit gives R#sub[p] = 1.04 ± 0.05 R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, 1.35 ± 0.10 times deeper than in TESS. The mass is unconstrained.]]
