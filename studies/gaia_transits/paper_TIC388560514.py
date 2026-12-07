@@ -16,7 +16,6 @@ import csv
 import glob
 import json
 import math
-import subprocess
 import sys
 import time
 from collections import Counter
@@ -36,7 +35,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 from catalogue_check import TARGETED_RADIUS, VARIABILITY_CATALOGUES, targeted_vizier, tic_record  # noqa: E402
 from common import adql  # noqa: E402
-from compare_community import REFERENCE, read_reference, selected_for_full_vetting  # noqa: E402
+from compare_community import read_reference, selected_for_full_vetting  # noqa: E402
 from rv_scatter_check import MJ_PER_MSUN, m2_of  # noqa: E402
 
 from exohunter.ingest.tess import SCIENCE_COL_MAX, SCIENCE_COL_MIN, SCIENCE_ROW_MAX, SCIENCE_ROW_MIN  # noqa: E402
@@ -114,22 +113,6 @@ def figure(
     lab = f" <{label}>" if label else ""
     place = ", placement: auto" if float_ else ""
     return f'#figure(image("{path}", width: {width}), caption: [{caption}]{place}){lab}'
-
-
-def git_version() -> str:
-    try:
-        h = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--", "src"], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
-        return h + (" (src/ modified)" if dirty else "")
-    except OSError:
-        return "unknown"
-
-
-# ---------------------------------------------------------------- inputs
 
 
 def connect() -> duckdb.DuckDBPyConnection:
@@ -552,12 +535,6 @@ def main() -> None:
     ]
     exp_txt, exp_err_txt = pct(dfig["expected"]), pct(dfig["expected_err"])
     depth_caption = f"Central TESS depth of TIC {TIC} from the QLP light curves (blue) and the pixel-level model (orange; neighbour fluxes fixed or free, PSF width −0.15, 0 and +0.15 px from the fitted value). Grey band: TESS depth expected from the Gaia G depth, {exp_txt} ± {exp_err_txt}."
-    code_text = "\n".join(
-        f.read_text()
-        for d in ("src", "studies")
-        for f in (ROOT / d).rglob("*.py")
-        if f.name != Path(__file__).name
-    )
     n_mod = "–".join(
         str(x)
         for x in sorted(
@@ -717,16 +694,6 @@ def main() -> None:
             for b in ("G", "BP", "RP", "TESS")
         ],
     )
-    thr_tab = table(
-        ["Section", "Key", "Value"],
-        [
-            [esc(sec), esc(k), esc(v) + ("" if k in code_text else " (unused)")]
-            for sec in ("detect", "vet_tess", "characterize")
-            for k, v in th[sec].items()
-        ],
-        align="left, left, left",
-        size="7.5pt",
-    )
     not_found = [CATALOGS.get(c, c) for c, s_ in nov if c != "summary" and s_ == "no_match"]
     other = [
         f"{CATALOGS.get(c, c)}: {STATUS.get(s_, s_)}"
@@ -754,45 +721,45 @@ def main() -> None:
             n_mid["alias"] += 1
     n_paper_ex = len(in_paper)
     funnel_tab = table(
-        ["Step", "Kept", "Removed"],
+        ["Criterion", "N", "Rejected"],
         [
-            ["Gaia DR4 `vari_planetary_transit`", str(sc["transit"]), ""],
-            ["not a known planet or candidate", str(sc["new"]), f"{sc['known_in_table']} known"],
-            ["not rejected by Binnenfeld et al.", str(sc["final"]), f"{sc['excluded']} rejected"],
+            ["Gaia DR4 transit signals", str(sc["transit"]), ""],
+            ["Not a known planet or candidate", str(sc["new"]), f"{sc['known_in_table']} known"],
+            ["Not rejected by Binnenfeld et al.", str(sc["final"]), f"{sc['excluded']} rejected"],
             [
                 "TESS light curve available",
                 str(n_read),
-                f"{n_nolc} without TESS light curve, {n_err} unreadable",
+                f"{n_nolc} no light curve, {n_err} unreadable",
             ],
             [
-                "TESS dip at $P_G$, $P_G slash 2$ or $2 P_G$",
+                "TESS signal at $P_G$, $P_G slash 2$ or $2 P_G$",
                 str(len(seen)),
                 f"{status.get('absent', 0)} absent, {status.get('inconclusive', 0)} inconclusive",
             ],
             [
-                "dip at $P_G$ itself",
+                "Signal at $P_G$",
                 str(alias[1.0]),
                 f"{alias[2.0]} at $2 P_G$, {alias[0.5]} at $P_G slash 2$",
             ],
             [
-                "no odd/even difference, no secondary",
+                "No odd/even difference, no secondary eclipse",
                 str(len(seen1_oe)),
-                f"{len(seen1) - len(seen1_oe)} with odd/even difference or secondary",
+                f"{len(seen1) - len(seen1_oe)}",
             ],
             [
-                "not already kept by the other analysis",
+                "Not retained by the independent analysis",
                 str(len(sel)),
-                f"{n_mid['final']} in its final list, {n_mid['alias']} at another period there",
+                f"{n_mid['final']} retained, {n_mid['alias']} at $3 P_G$ or $P_G slash 3$",
             ],
             [
-                "passes every vetting test",
+                "Passes all vetting tests",
                 str(len(passing)),
-                f"{len(sel) - len(passing)} failed a test (Sect. 2.4)",
+                f"{len(sel) - len(passing)} (Sect. 2.4)",
             ],
             [
-                "not already shown by Binnenfeld et al.",
+                "Not discussed by Binnenfeld et al.",
                 str(len(passing) - n_paper_ex),
-                f"{n_paper_ex} shown as example there",
+                f"{n_paper_ex}",
             ],
         ],
         align="left, right, left",
@@ -822,7 +789,7 @@ def main() -> None:
   Ath0ms38 #h(0.6em)·#h(0.6em) #link("{REPO}")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) {datetime.now(UTC):%d %B %Y}
 ]
 
-#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We checked the {sc["final"]} new Gaia DR4 transit candidates (Binnenfeld et al. 2026) against TESS and narrowed them down to one star not yet studied: TIC {TIC} (Gaia DR4 {SID}, {esc(gaia_cid)}). TESS shows {n_tr} transits of this G = {num(gmag, 1)}, {num(ap["teff_gspphot"], 0)} K dwarf, with P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d from Gaia and TESS combined. The transit fit gives R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J], and the signal passes every vetting test we ran. The Gaia epoch photometry shows the transit on the star itself, {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS. The mass is not measured.]]
+#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the {sc["final"]} new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC {TIC} (Gaia DR4 {SID}, {esc(gaia_cid)}). TESS shows {n_tr} transits of this G = {num(gmag, 1)}, {num(ap["teff_gspphot"], 0)} K dwarf, with P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d from Gaia and TESS combined. The transit fit gives R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS. The mass is unconstrained.]]
 """
     )
 
@@ -834,27 +801,25 @@ def main() -> None:
     )
 
     w(
-        f"""= From {sc["transit"]} Gaia signals to one star
+        f"""= Candidate selection
 {funnel_tab}
 
 == The sample
-The list of new candidates is not an archive column; we rebuilt it from the paper's tables. Of the {sc["transit"]} transit signals, {sc["known_in_table"]} are known planets or previously reported candidates and {sc["excluded"]} are rejected in the paper, which leaves {sc["final"]}, as in the paper. Gaia depths are converted from mmag with $delta_G = 1 - 10^(-0.4 Delta m slash 1000)$.
+The list of new candidates is reconstructed from the tables of Binnenfeld et al. (2026). Of the {sc["transit"]} transit signals, {sc["known_in_table"]} are known planets or previously reported candidates and {sc["excluded"]} are rejected in the paper, which leaves {sc["final"]}. Gaia depths are converted from mmag with $delta_G = 1 - 10^(-0.4 Delta m slash 1000)$.
 
-== Quick TESS search <triage>
-For each star, all TESS light curves are stitched, each sector is detrended with a biweight filter (`wotan`, Hippke et al. 2019; window 0.5 d) and binned to 10 min, with noise $sigma = 1.4826 dot "median"(|f - "median"(f)|)$. Box least squares (`astropy`) runs within ±0.3 % of $P_G$, $P_G slash 2$ and $2 P_G$, for durations of 0.6, 1 and 1.5 times the Gaia duration $D$, with the phase free. The best $"SNR" = delta slash sigma_delta$ is compared with the value the Gaia depth predicts,
+== TESS search at the Gaia period <triage>
+For each star, all TESS light curves are stitched, each sector is detrended with a biweight filter (`wotan`, Hippke et al. 2019; window 0.5 d) and binned to 10 min, with noise $sigma = 1.4826 dot "median"(|f - "median"(f)|)$. Box least squares (`astropy`) runs within ±0.3 % of $P_G$, $P_G slash 2$ and $2 P_G$, for durations of 0.6, 1 and 1.5 times the Gaia duration $D$, with free phase. The best $"SNR" = delta slash sigma_delta$ is compared with the value the Gaia depth predicts,
 $ "SNR"_"exp" = delta_G / sigma sqrt(N_"bin" D / P_G). $
-A dip is *seen* if SNR ≥ 10 and *absent* if SNR < 7 although SNR#sub[exp] ≥ 20; anything else is inconclusive. For the seen dips we compare the odd and even depths and search for a secondary eclipse at all phases.
+A signal is classed as detected if SNR ≥ 10, absent if SNR < 7 while SNR#sub[exp] ≥ 20, and inconclusive otherwise. For detected signals, odd and even depths are compared and a secondary eclipse is searched for at all phases.
 
-{len(seen)} stars show a dip. Of the {alias[2.0]} at $2 P_G$, most are eclipsing binaries whose two eclipses Gaia folded together. We keep the {alias[1.0]} at $P_G$, of which {len(seen1_oe)} show no odd/even difference and no secondary eclipse.
+{len(seen)} stars show a signal. Most of the {alias[2.0]} at $2 P_G$ are eclipsing binaries with primary and secondary eclipses folded together in Gaia. Of the {alias[1.0]} at $P_G$, {len(seen1_oe)} show no odd/even difference and no secondary eclipse.
 
-== Overlap with an independent analysis <sel>
-A public analysis of the same sample ({link_md(OTHER_REPO)}) examined {len(their_examined)} stars, kept {len(their_final)} in its final list and is preparing a paper on {len(their_kept)} of them; we see all {their7_seen} in TESS. Of our {len(seen1_oe)} stars, {n_mid["final"]} are in its final list and {n_mid["alias"]} are found there at 3 or 1/3 times the Gaia period; we did not pursue these. The other {len(sel)} were examined there but not kept, and go through our full vetting. The rule is in `studies/gaia_transits/compare_community.py` and the other analysis's lists are saved in `{REFERENCE.relative_to(ROOT)}`.
+== Comparison with an independent analysis <sel>
+An independent analysis of the same sample ({link_md(OTHER_REPO)}) examined {len(their_examined)} stars and retained {len(their_final)}, {len(their_kept)} of which are to be published; all {their7_seen} show a TESS signal in Sect. 2.2. Of the {len(seen1_oe)} stars, {n_mid["final"]} are retained there and {n_mid["alias"]} are assigned a period of $3 P_G$ or $P_G slash 3$; these are not considered further. The remaining {len(sel)} were examined there but not retained, and are vetted below.
 
-TIC {TIC} is one of them. The other code stopped on it with an error ("attempt to get argmax of an empty sequence"): it keeps a transit only if it holds more than 5 points, and 30-min data hold at most 4 or 5 within this transit. Its paper says one star "could not be processed". We reported this on GitHub (issue \\#1).
+TIC {TIC} is among them. That analysis requires more than five points per transit, whereas the 30-min TESS data contain at most four or five, so the star was not processed.
 
-== Full vetting of the {len(sel)} stars <tests>
-Each star runs through our pipeline (`src/exohunter/`); thresholds are in Appendix A.
-
+== Vetting <tests>
 *Detection.* Biweight detrending per sector (window $max(0.5 "d", 3 D)$, transits masked in a second pass). Box search within ±{num(100 * td["alias_window_frac"], 0)} % of $k P_G$, $k in {{1 slash 3, 1 slash 2, 1, 2, 3}}$, with $delta = tilde(f)_"out" - macron(f)_"in"$ and $sigma_delta = sigma_"out" slash sqrt(n_"in")$; a detection needs SNR ≥ {td["min_snr"]} over ≥ {td["min_transits"]} transits. An independent Transit Least Squares search (Hippke & Heller 2019) replaces the period if it finds a stronger unrelated one (SDE ≥ {num(td["full_min_sde"], 0)}).
 
 *Odd/even.* $Delta_s = delta_"odd" - delta_"even"$ per sector, weighted mean with weights $sigma_s^(-2)$, error inflated by $sqrt(chi^2_"red")$; fail above {num(tv["odd_even_max_sigma"], 0)} σ.
@@ -872,14 +837,14 @@ with $A = {tc_["albedo"]}$ and $R_star$, $M_star$ from FLAME. Fail if $rho_star$
 *Gaia radial velocities.* Excess scatter $s_"ex" = sqrt(s^2 - epsilon^2)$ from the robust scatter $s$ and mean error $epsilon$ of `all_source_rvs`. A companion of mass $M_2$ gives $K = (2 pi G slash P)^(1 slash 3) M_2 slash (M_1 + M_2)^(2 slash 3)$ and a scatter of about $K slash sqrt(2)$ at random phases.
 
 {seven_tab}
-SNR: quick TESS search. PSF: PSF test. RV s/ε: Gaia velocity scatter over mean error.
+SNR: search of Sect. 2.2. PSF: PSF test. RV s/ε: Gaia velocity scatter over mean error.
 
-A centroid offset or a secondary eclipse points to an eclipsing binary on or near the star; "too large" means R#sub[p] > 2 R#sub[J]. Only {" and ".join(f"TIC {s['tic']}" for s in passing)} pass every test. {" ".join(f"TIC {s['tic']} is one of the examples in Binnenfeld et al. (2026)." for s in in_paper)} {"" if target_named else f"TIC {TIC} does not appear in that paper. "}This leaves TIC {TIC}."""
+A centroid offset or a secondary eclipse indicates an eclipsing binary on or near the target; "too large" means R#sub[p] > 2 R#sub[J]. Only {" and ".join(f"TIC {s['tic']}" for s in passing)} pass all tests. {" ".join(f"TIC {s['tic']} is discussed in Binnenfeld et al. (2026)." for s in in_paper)} {"" if target_named else f"TIC {TIC} is not."}"""
     )
 
     w(
-        f"""= TIC {TIC} = {esc(gaia_cid)}
-== Star and data
+        f"""= TIC {TIC}
+== Stellar parameters and TESS coverage
 {star_tab}
 
 Gaia reports P = {num(vpt["period"], 6)} d, a {num(vpt["duration_d"] * 24, 2)} h duration and a {num(vpt["depth_mmag"], 1)} mmag ({pct(vpt["depth_frac"])}) depth, from {num_in} in-transit measurements (G, BP and RP together). TESS observed the star in sectors {", ".join(str(c["sector"]) for c in cov_in)} ({cov_in[0]["year"]}–{cov_in[-1]["year"]}), in {num(cov_in[0]["exp_s"] / 60, 0)}-min full-frame images only; MAST holds {", ".join(authors)} light curves, no SPOC or TESS-SPOC ones. Sectors {" and ".join(str(c["sector"]) for c in cov_out)} also point there, but the star falls on CCD columns {" and ".join(f"{c['col']:.0f}" for c in cov_out)}, beyond the last science column ({SCIENCE_COL_MAX}).
@@ -901,23 +866,23 @@ $m_X$ being the `batman` model with Claret limb darkening for band $X$ (VizieR V
 {band_tab}
 N#sub[in]: epochs within $T_14 slash 2$ of the joint ephemeris.
 
-The transit is clear in G; BP and RP agree with each other ({num(dep["chroma_k_sigma"], 1)} σ). Joint ephemeris: P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d, T#sub[0] = {num(eph["T0"], 5)} ± {num(eph["T0_err"], 5)} BJD#sub[TDB]. A second minimum of the grid (Δχ² = {", ".join(num(x["dchi2"], 1) for x in eph["minima"] if x["dchi2"] > 0)}) comes from {sum(cl["removed"]["G"].values())} G epochs with acquisition flag bit 4096 and disappears without them. Transits from {first_utc} to {last_utc} are predicted to ±{num(float(first["mid_sigma_min"]), 1)}–{num(float(last["mid_sigma_min"]), 1)} min.
+The transit is significant in G; BP and RP agree with each other ({num(dep["chroma_k_sigma"], 1)} σ). Joint ephemeris: P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d, T#sub[0] = {num(eph["T0"], 5)} ± {num(eph["T0_err"], 5)} BJD#sub[TDB]. A second minimum of the grid (Δχ² = {", ".join(num(x["dchi2"], 1) for x in eph["minima"] if x["dchi2"] > 0)}) comes from {sum(cl["removed"]["G"].values())} G epochs with acquisition flag bit 4096 and disappears without them. Transits from {first_utc} to {last_utc} are predicted to ±{num(float(first["mid_sigma_min"]), 1)}–{num(float(last["mid_sigma_min"]), 1)} min.
 
 {figure("../gaia_epochs_TIC388560514.png", "Gaia DR4 epoch photometry (G, BP, RP) and TESS data folded on the joint ephemeris. k in the panel titles is $kappa$. Open circles: epochs with acquisition flag bit 4096.", width="88%", label="gaia", float_=True)}
 
-== Gaia versus TESS depth
-After limb darkening and 30-min smearing, the G transit is {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS ({num(cl["depth"]["ratio_G_TESS"], 2)} ± {num(cl["depth"]["ratio_err"], 2)} without the flagged epochs). Extra TESS dilution of {pct(dep["extra_dilution"], 0)} ± {pct(dep["extra_dilution_err"], 0)} would explain it and give R#sub[p] = {num(dep["Rp_rjup_corrected"], 2)} ± {num(dep["Rp_rjup_corrected_err"], 2)} R#sub[J].
+== Gaia and TESS transit depths
+After limb darkening and 30-min smearing, the G transit is {num(dep["ratio_G_TESS"], 2)} ± {num(dep["ratio_err"], 2)} times deeper than in TESS ({num(cl["depth"]["ratio_G_TESS"], 2)} ± {num(cl["depth"]["ratio_err"], 2)} without the flagged epochs). An additional TESS dilution of {pct(dep["extra_dilution"], 0)} ± {pct(dep["extra_dilution_err"], 0)} would account for the difference and give R#sub[p] = {num(dep["Rp_rjup_corrected"], 2)} ± {num(dep["Rp_rjup_corrected_err"], 2)} R#sub[J].
 
-The field is crowded: Gaia DR4 stars within 21″ add {pct(nb["ratio_1px"], 0)} of the target's G flux, mostly {nb_txt}. QLP scales each light curve to the TIC magnitude without measuring contamination (Huang et al. 2020). Central depth per QLP flux: {qlp_txt}. The depth grows with aperture size (large vs small: {num(min(ap_sig), 1)}–{num(max(ap_sig), 1)} σ, errors taken as independent), and the detrended flux rises just outside the transit ({qlp_shoulder}).
+Gaia DR4 sources within 21″ contribute {pct(nb["ratio_1px"], 0)} of the target's G flux, dominated by {nb_txt}. QLP scales each light curve to the TIC magnitude without measuring contamination (Huang et al. 2020). Central depth per QLP flux: {qlp_txt}. The depth grows with aperture size (large vs small: {num(min(ap_sig), 1)}–{num(max(ap_sig), 1)} σ, errors taken as independent), and the detrended flux shows an excess just outside the transit ({qlp_shoulder}).
 
-A Gaussian-PSF model of the TESScut images including every Gaia DR4 star down to ΔT = 7 ({n_mod} stars per sector; `pixel_depth.py`) recovers {pct(min(hv))}–{pct(max(hv))} for HAT-P-25 (SPOC: {pct(pdc[0])}). For TIC {TIC}, whose neighbours within 2.5 px hold {num(sh[0]["neighbour_flux_ratio_within_2p5px"], 1)} times its flux, it gives {pct(min(tvals))}–{pct(max(tvals))} depending on the PSF width (@depthfig): {n_deeper} of {len(tvals)} variants are deeper than QLP, but the spread equals the gap. The difference is not explained; the Gaia depth rests on {bands["G"]["n_in"]} in-transit G epochs.
+A Gaussian-PSF model of the TESScut images including every Gaia DR4 star down to ΔT = 7 ({n_mod} stars per sector) recovers {pct(min(hv))}–{pct(max(hv))} for HAT-P-25 (SPOC: {pct(pdc[0])}). For TIC {TIC}, whose neighbours within 2.5 px hold {num(sh[0]["neighbour_flux_ratio_within_2p5px"], 1)} times its flux, it gives {pct(min(tvals))}–{pct(max(tvals))} depending on the PSF width (@depthfig): {n_deeper} of {len(tvals)} variants are deeper than QLP, but the spread is comparable to the difference. The discrepancy remains unexplained; the Gaia depth is based on {bands["G"]["n_in"]} in-transit G epochs.
 
 {figure("depth_comparison.png", depth_caption, width="88%", label="depthfig")}
 
 == Gaia radial velocities
-{int(float(rvt["n_epochs"]))} epochs, robust scatter {num(float(rvt["rv_std_robust"]), 1)} km s#super[−1], mean error {num(rv_err, 1)} km s#super[−1]. Taken alone, the excess implies about {num(m2_of(math.sqrt(2) * float(rvt["excess_rms"]), float(rvt["m1"]), float(rvt["period"])) * MJ_PER_MSUN, 0)} M#sub[J]. But {cal["n_above"]} of {cal["n"]} confirmed planet hosts of Binnenfeld et al. with similar errors (±25 %) have a ratio at least as large, so the test does not separate planets from stellar companions at this brightness.
+{int(float(rvt["n_epochs"]))} epochs, robust scatter {num(float(rvt["rv_std_robust"]), 1)} km s#super[−1], mean error {num(rv_err, 1)} km s#super[−1]. If attributed to the companion, the excess scatter implies about {num(m2_of(math.sqrt(2) * float(rvt["excess_rms"]), float(rvt["m1"]), float(rvt["period"])) * MJ_PER_MSUN, 0)} M#sub[J]. However, {cal["n_above"]} of {cal["n"]} confirmed planet hosts of Binnenfeld et al. with similar errors (±25 %) have a ratio at least as large, so the test does not discriminate between planetary and stellar companions at this magnitude.
 
-== Previous identifications
+== Catalogue cross-checks
 Not in {", ".join(esc(x) for x in not_found)}{("; " + esc("; ".join(other))) if other else ""}. {"No" if n_toi == 0 else n_toi} TOI and {"no" if n_ctoi == 0 else n_ctoi} CTOI within 10′ (ExoFOP lists of {toi_snap}); the ExoFOP page lists {fu_txt}. No SIMBAD entry (nearest within 60″: {"; ".join(f"{esc(r['main_id'])} ({esc(r['otype'])}) at {float(r['sep']):.0f}″" for r in simbad60)}). Gaia DR4 lists no eclipsing-binary or non-single-star solution; its variability classifier gives "{esc(str(vclass["classifier_best_class_name"][0]))}" (probability {num(float(vclass["classifier_best_class_prob"][0]), 2)}). No entry within {TARGETED_RADIUS:.0f}″ in: {esc("; ".join(vz_empty))}.{(" ATLAS lists the neighbour at " + f"{float(atlas[0]['_r']):.1f}″" + " as a variable of class " + chr(34) + esc(atlas[0].get("Class", "")) + chr(34) + ".") if atlas else ""}{(" Green et al. (2023) scored it " + f"{float(green[0]['Score']):.2f}" + " in their ellipsoidal-binary search (not a candidate).") if green else ""}
 
 The TIC gives T = {num(float(ticrec["Tmag"]), 2)}, no TESS priority (not in the Candidate Target List) and no contamination ratio. This is within the range of the QLP faint-star search of sectors 1–26 (T < 13.5; Kunimoto et al. 2022), which did not report the star."""
@@ -927,12 +892,12 @@ The TIC gives T = {num(float(ticrec["Tmag"]), 2)}, no TESS priority (not in the 
         f"""= Results
 - The same transit is seen by Gaia and TESS: P = {num(eph["P"], 7)} ± {num(eph["P_err"], 7)} d, T#sub[14] = {F("transit_fit", "t14", 2)} h.
 - Flat-bottomed, no odd/even difference, no secondary eclipse; stellar density consistent with FLAME.
-- The TESS signal is centred on the target, and Gaia sees the transit on the star itself, with consistent BP and RP depths.
+- The TESS signal is centred on the target, and Gaia detects the transit on the target, with consistent BP and RP depths.
 - R#sub[p] = {F("transit_fit", "Rp_rjup", 2)} R#sub[J] (TESS) or {num(dep["Rp_rjup_corrected"], 2)} ± {num(dep["Rp_rjup_corrected_err"], 2)} R#sub[J] (Gaia depth), T#sub[eq] ≈ {num(teq[0], 0)} K.
-- Open: the mass (a brown dwarf or low-mass star of the same size is not excluded), the Gaia/TESS depth difference, the crowded field, and NFPP above the validation limit. No follow-up observation exists; the candidate has not been submitted to ExoFOP.
+- Unresolved: the mass (a brown dwarf or low-mass star of similar radius is not excluded), the Gaia/TESS depth difference, contamination in a crowded field, and NFPP above the validation limit. No follow-up observations exist.
 
 #heading(numbering: none)[Software]
-{", ".join(f"{esc(p)} {esc(v)}" for p, v in versions())}. All numbers are generated by `studies/gaia_transits/paper_TIC388560514.py` from the pipeline database and data files (code {esc(git_version())}).
+{", ".join(f"{esc(p)} {esc(v)}" for p, v in versions())}.
 
 #heading(numbering: none)[References]
 #text(size: 8.5pt)[
@@ -951,11 +916,6 @@ The TIC gives T = {num(float(ticrec["Tmag"]), 2)}, no TESS priority (not in the 
 - Stassun K. G. et al. 2019, AJ 158, 138
 ]
 
-#pagebreak(weak: true)
-#heading(numbering: none)[Appendix A. Thresholds]
-From `configs/thresholds.yaml` (version {th["version"]}{", frozen" if th["frozen"] else ", not yet frozen"}).
-
-{thr_tab}
 """
     )
 

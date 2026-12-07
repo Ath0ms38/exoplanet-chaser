@@ -17,7 +17,7 @@
   Ath0ms38 #h(0.6em)·#h(0.6em) #link("https://github.com/Ath0ms38/exoplanet-chaser")[github.com/Ath0ms38/exoplanet-chaser] #h(0.6em)·#h(0.6em) 07 December 2026
 ]
 
-#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We checked the 362 new Gaia DR4 transit candidates (Binnenfeld et al. 2026) against TESS and narrowed them down to one star not yet studied: TIC 388560514 (Gaia DR4 2008099972007162368, Gaia-TROI-00943). TESS shows 23 transits of this G = 14.0, 5406 K dwarf, with P = 2.7555244 ± 0.0000039 d from Gaia and TESS combined. The transit fit gives R#sub[p] = 1.04 ± 0.05 R#sub[J], and the signal passes every vetting test we ran. The Gaia epoch photometry shows the transit on the star itself, 1.35 ± 0.10 times deeper than in TESS. The mass is not measured.]]
+#block(inset: (x: 1.2cm))[#text(size: 9pt)[*Abstract.* We search the TESS data of the 362 new Gaia DR4 transit candidates (Binnenfeld et al. 2026) and identify one candidate not previously reported: TIC 388560514 (Gaia DR4 2008099972007162368, Gaia-TROI-00943). TESS shows 23 transits of this G = 14.0, 5406 K dwarf, with P = 2.7555244 ± 0.0000039 d from Gaia and TESS combined. The transit fit gives R#sub[p] = 1.04 ± 0.05 R#sub[J], and the signal passes all light-curve and pixel-level vetting tests. The Gaia epoch photometry places the transit on the target, 1.35 ± 0.10 times deeper than in TESS. The mass is unconstrained.]]
 
 
 = Data
@@ -25,39 +25,37 @@
 
 *TESS* (MAST): SPOC, TESS-SPOC and QLP light curves, and TESScut pixel cut-outs (Brasseur et al. 2019). Gaia sources are matched to the TIC through their Gaia DR2 identifier, or by position after propagating the DR4 position to J2000.
 
-= From 1007 Gaia signals to one star
+= Candidate selection
 #block(breakable: false)[#text(size: 8.5pt)[#table(columns: 3, align: (left, right, left), stroke: none,
-  table.hline(stroke: 0.8pt), [*Step*], [*Kept*], [*Removed*], table.hline(stroke: 0.5pt),
-  [Gaia DR4 `vari_planetary_transit`], [1007], [],
-  [not a known planet or candidate], [448], [559 known],
-  [not rejected by Binnenfeld et al.], [362], [86 rejected],
-  [TESS light curve available], [258], [102 without TESS light curve, 2 unreadable],
-  [TESS dip at $P_G$, $P_G slash 2$ or $2 P_G$], [78], [145 absent, 35 inconclusive],
-  [dip at $P_G$ itself], [33], [38 at $2 P_G$, 7 at $P_G slash 2$],
-  [no odd/even difference, no secondary], [30], [3 with odd/even difference or secondary],
-  [not already kept by the other analysis], [7], [18 in its final list, 5 at another period there],
-  [passes every vetting test], [2], [5 failed a test (Sect. 2.4)],
-  [not already shown by Binnenfeld et al.], [1], [1 shown as example there],
+  table.hline(stroke: 0.8pt), [*Criterion*], [*N*], [*Rejected*], table.hline(stroke: 0.5pt),
+  [Gaia DR4 transit signals], [1007], [],
+  [Not a known planet or candidate], [448], [559 known],
+  [Not rejected by Binnenfeld et al.], [362], [86 rejected],
+  [TESS light curve available], [258], [102 no light curve, 2 unreadable],
+  [TESS signal at $P_G$, $P_G slash 2$ or $2 P_G$], [78], [145 absent, 35 inconclusive],
+  [Signal at $P_G$], [33], [38 at $2 P_G$, 7 at $P_G slash 2$],
+  [No odd/even difference, no secondary eclipse], [30], [3],
+  [Not retained by the independent analysis], [7], [18 retained, 5 at $3 P_G$ or $P_G slash 3$],
+  [Passes all vetting tests], [2], [5 (Sect. 2.4)],
+  [Not discussed by Binnenfeld et al.], [1], [1],
   table.hline(stroke: 0.8pt))]]
 
 == The sample
-The list of new candidates is not an archive column; we rebuilt it from the paper's tables. Of the 1007 transit signals, 559 are known planets or previously reported candidates and 86 are rejected in the paper, which leaves 362, as in the paper. Gaia depths are converted from mmag with $delta_G = 1 - 10^(-0.4 Delta m slash 1000)$.
+The list of new candidates is reconstructed from the tables of Binnenfeld et al. (2026). Of the 1007 transit signals, 559 are known planets or previously reported candidates and 86 are rejected in the paper, which leaves 362. Gaia depths are converted from mmag with $delta_G = 1 - 10^(-0.4 Delta m slash 1000)$.
 
-== Quick TESS search <triage>
-For each star, all TESS light curves are stitched, each sector is detrended with a biweight filter (`wotan`, Hippke et al. 2019; window 0.5 d) and binned to 10 min, with noise $sigma = 1.4826 dot "median"(|f - "median"(f)|)$. Box least squares (`astropy`) runs within ±0.3 % of $P_G$, $P_G slash 2$ and $2 P_G$, for durations of 0.6, 1 and 1.5 times the Gaia duration $D$, with the phase free. The best $"SNR" = delta slash sigma_delta$ is compared with the value the Gaia depth predicts,
+== TESS search at the Gaia period <triage>
+For each star, all TESS light curves are stitched, each sector is detrended with a biweight filter (`wotan`, Hippke et al. 2019; window 0.5 d) and binned to 10 min, with noise $sigma = 1.4826 dot "median"(|f - "median"(f)|)$. Box least squares (`astropy`) runs within ±0.3 % of $P_G$, $P_G slash 2$ and $2 P_G$, for durations of 0.6, 1 and 1.5 times the Gaia duration $D$, with free phase. The best $"SNR" = delta slash sigma_delta$ is compared with the value the Gaia depth predicts,
 $ "SNR"_"exp" = delta_G / sigma sqrt(N_"bin" D / P_G). $
-A dip is *seen* if SNR ≥ 10 and *absent* if SNR < 7 although SNR#sub[exp] ≥ 20; anything else is inconclusive. For the seen dips we compare the odd and even depths and search for a secondary eclipse at all phases.
+A signal is classed as detected if SNR ≥ 10, absent if SNR < 7 while SNR#sub[exp] ≥ 20, and inconclusive otherwise. For detected signals, odd and even depths are compared and a secondary eclipse is searched for at all phases.
 
-78 stars show a dip. Of the 38 at $2 P_G$, most are eclipsing binaries whose two eclipses Gaia folded together. We keep the 33 at $P_G$, of which 30 show no odd/even difference and no secondary eclipse.
+78 stars show a signal. Most of the 38 at $2 P_G$ are eclipsing binaries with primary and secondary eclipses folded together in Gaia. Of the 33 at $P_G$, 30 show no odd/even difference and no secondary eclipse.
 
-== Overlap with an independent analysis <sel>
-A public analysis of the same sample (#link("https://github.com/shikharsehgal1/tess-gaia-dr4-candidates")[github.com/shikharsehgal1/tess-gaia-dr4-candidates]) examined 285 stars, kept 22 in its final list and is preparing a paper on 7 of them; we see all 7 in TESS. Of our 30 stars, 18 are in its final list and 5 are found there at 3 or 1/3 times the Gaia period; we did not pursue these. The other 7 were examined there but not kept, and go through our full vetting. The rule is in `studies/gaia_transits/compare_community.py` and the other analysis's lists are saved in `data/reference/community_shikharsehgal1_2026-12-06.csv`.
+== Comparison with an independent analysis <sel>
+An independent analysis of the same sample (#link("https://github.com/shikharsehgal1/tess-gaia-dr4-candidates")[github.com/shikharsehgal1/tess-gaia-dr4-candidates]) examined 285 stars and retained 22, 7 of which are to be published; all 7 show a TESS signal in Sect. 2.2. Of the 30 stars, 18 are retained there and 5 are assigned a period of $3 P_G$ or $P_G slash 3$; these are not considered further. The remaining 7 were examined there but not retained, and are vetted below.
 
-TIC 388560514 is one of them. The other code stopped on it with an error ("attempt to get argmax of an empty sequence"): it keeps a transit only if it holds more than 5 points, and 30-min data hold at most 4 or 5 within this transit. Its paper says one star "could not be processed". We reported this on GitHub (issue \#1).
+TIC 388560514 is among them. That analysis requires more than five points per transit, whereas the 30-min TESS data contain at most four or five, so the star was not processed.
 
-== Full vetting of the 7 stars <tests>
-Each star runs through our pipeline (`src/exohunter/`); thresholds are in Appendix A.
-
+== Vetting <tests>
 *Detection.* Biweight detrending per sector (window $max(0.5 "d", 3 D)$, transits masked in a second pass). Box search within ±2 % of $k P_G$, $k in {1 slash 3, 1 slash 2, 1, 2, 3}$, with $delta = tilde(f)_"out" - macron(f)_"in"$ and $sigma_delta = sigma_"out" slash sqrt(n_"in")$; a detection needs SNR ≥ 7.1 over ≥ 2 transits. An independent Transit Least Squares search (Hippke & Heller 2019) replaces the period if it finds a stronger unrelated one (SDE ≥ 9).
 
 *Odd/even.* $Delta_s = delta_"odd" - delta_"even"$ per sector, weighted mean with weights $sigma_s^(-2)$, error inflated by $sqrt(chi^2_"red")$; fail above 3 σ.
@@ -84,12 +82,12 @@ with $A = 0.3$ and $R_star$, $M_star$ from FLAME. Fail if $rho_star$ differs fro
   [381019928], [3.030], [83], [2.59], [0.14], [LEO false positive, too large, secondary eclipse], [inconclusive], [3.8],
   [78685651], [9.694], [42], [2.60], [0.69], [LEO false positive, too large], [pass], [2.0],
   table.hline(stroke: 0.8pt))]]
-SNR: quick TESS search. PSF: PSF test. RV s/ε: Gaia velocity scatter over mean error.
+SNR: search of Sect. 2.2. PSF: PSF test. RV s/ε: Gaia velocity scatter over mean error.
 
-A centroid offset or a secondary eclipse points to an eclipsing binary on or near the star; "too large" means R#sub[p] > 2 R#sub[J]. Only TIC 48068132 and TIC 388560514 pass every test. TIC 48068132 is one of the examples in Binnenfeld et al. (2026). TIC 388560514 does not appear in that paper. This leaves TIC 388560514.
+A centroid offset or a secondary eclipse indicates an eclipsing binary on or near the target; "too large" means R#sub[p] > 2 R#sub[J]. Only TIC 48068132 and TIC 388560514 pass all tests. TIC 48068132 is discussed in Binnenfeld et al. (2026). TIC 388560514 is not.
 
-= TIC 388560514 = Gaia-TROI-00943
-== Star and data
+= TIC 388560514
+== Stellar parameters and TESS coverage
 #block(breakable: false)[#text(size: 8.5pt)[#table(columns: 3, align: (left, left, left), stroke: none,
   table.hline(stroke: 0.8pt), [**], [*Value*], [*Source*], table.hline(stroke: 0.5pt),
   [RA, Dec (J2017.5)], [340.190860°, 58.105029°], [gaia\_source],
@@ -150,23 +148,23 @@ $m_X$ being the `batman` model with Claret limb darkening for band $X$ (VizieR V
   table.hline(stroke: 0.8pt))]]
 N#sub[in]: epochs within $T_14 slash 2$ of the joint ephemeris.
 
-The transit is clear in G; BP and RP agree with each other (−0.1 σ). Joint ephemeris: P = 2.7555244 ± 0.0000039 d, T#sub[0] = 2458782.99998 ± 0.00142 BJD#sub[TDB]. A second minimum of the grid (Δχ² = 17.2) comes from 2 G epochs with acquisition flag bit 4096 and disappears without them. Transits from 2026-12-12 to 2027-06-28 are predicted to ±6.8–7.2 min.
+The transit is significant in G; BP and RP agree with each other (−0.1 σ). Joint ephemeris: P = 2.7555244 ± 0.0000039 d, T#sub[0] = 2458782.99998 ± 0.00142 BJD#sub[TDB]. A second minimum of the grid (Δχ² = 17.2) comes from 2 G epochs with acquisition flag bit 4096 and disappears without them. Transits from 2026-12-12 to 2027-06-28 are predicted to ±6.8–7.2 min.
 
 #figure(image("../gaia_epochs_TIC388560514.png", width: 88%), caption: [Gaia DR4 epoch photometry (G, BP, RP) and TESS data folded on the joint ephemeris. k in the panel titles is $kappa$. Open circles: epochs with acquisition flag bit 4096.], placement: auto) <gaia>
 
-== Gaia versus TESS depth
-After limb darkening and 30-min smearing, the G transit is 1.35 ± 0.10 times deeper than in TESS (1.37 ± 0.09 without the flagged epochs). Extra TESS dilution of 26% ± 6% would explain it and give R#sub[p] = 1.20 ± 0.07 R#sub[J].
+== Gaia and TESS transit depths
+After limb darkening and 30-min smearing, the G transit is 1.35 ± 0.10 times deeper than in TESS (1.37 ± 0.09 without the flagged epochs). An additional TESS dilution of 26% ± 6% would account for the difference and give R#sub[p] = 1.20 ± 0.07 R#sub[J].
 
-The field is crowded: Gaia DR4 stars within 21″ add 38% of the target's G flux, mostly a star at 9.6″ (ΔG = 2.36, 11%) and a star at 20.2″ (ΔG = 1.53, 24%). QLP scales each light curve to the TIC magnitude without measuring contamination (Huang et al. 2020). Central depth per QLP flux: small aperture 1.31%–1.34% (σ ≈ 0.04%); optimal aperture 1.38%–1.49% (σ ≈ 0.08%); large aperture 1.42%–1.55% (σ ≈ 0.10%); raw flux (SAP) 1.54%–1.58% (σ ≈ 0.18%). The depth grows with aperture size (large vs small: 1.0–1.8 σ, errors taken as independent), and the detrended flux rises just outside the transit (+0.31%–0.42%, σ ≈ 0.08%).
+Gaia DR4 sources within 21″ contribute 38% of the target's G flux, dominated by a star at 9.6″ (ΔG = 2.36, 11%) and a star at 20.2″ (ΔG = 1.53, 24%). QLP scales each light curve to the TIC magnitude without measuring contamination (Huang et al. 2020). Central depth per QLP flux: small aperture 1.31%–1.34% (σ ≈ 0.04%); optimal aperture 1.38%–1.49% (σ ≈ 0.08%); large aperture 1.42%–1.55% (σ ≈ 0.10%); raw flux (SAP) 1.54%–1.58% (σ ≈ 0.18%). The depth grows with aperture size (large vs small: 1.0–1.8 σ, errors taken as independent), and the detrended flux shows an excess just outside the transit (+0.31%–0.42%, σ ≈ 0.08%).
 
-A Gaussian-PSF model of the TESScut images including every Gaia DR4 star down to ΔT = 7 (1239–1376 stars per sector; `pixel_depth.py`) recovers 1.80%–1.86% for HAT-P-25 (SPOC: 1.82%). For TIC 388560514, whose neighbours within 2.5 px hold 6.1 times its flux, it gives 1.35%–1.85% depending on the PSF width (@depthfig): 5 of 6 variants are deeper than QLP, but the spread equals the gap. The difference is not explained; the Gaia depth rests on 6 in-transit G epochs.
+A Gaussian-PSF model of the TESScut images including every Gaia DR4 star down to ΔT = 7 (1239–1376 stars per sector) recovers 1.80%–1.86% for HAT-P-25 (SPOC: 1.82%). For TIC 388560514, whose neighbours within 2.5 px hold 6.1 times its flux, it gives 1.35%–1.85% depending on the PSF width (@depthfig): 5 of 6 variants are deeper than QLP, but the spread is comparable to the difference. The discrepancy remains unexplained; the Gaia depth is based on 6 in-transit G epochs.
 
 #figure(image("depth_comparison.png", width: 88%), caption: [Central TESS depth of TIC 388560514 from the QLP light curves (blue) and the pixel-level model (orange; neighbour fluxes fixed or free, PSF width −0.15, 0 and +0.15 px from the fitted value). Grey band: TESS depth expected from the Gaia G depth, 1.88% ± 0.20%.]) <depthfig>
 
 == Gaia radial velocities
-24 epochs, robust scatter 33.7 km s#super[−1], mean error 9.6 km s#super[−1]. Taken alone, the excess implies about 384 M#sub[J]. But 20 of 55 confirmed planet hosts of Binnenfeld et al. with similar errors (±25 %) have a ratio at least as large, so the test does not separate planets from stellar companions at this brightness.
+24 epochs, robust scatter 33.7 km s#super[−1], mean error 9.6 km s#super[−1]. If attributed to the companion, the excess scatter implies about 384 M#sub[J]. However, 20 of 55 confirmed planet hosts of Binnenfeld et al. with similar errors (±25 %) have a ratio at least as large, so the test does not discriminate between planetary and stellar companions at this magnitude.
 
-== Previous identifications
+== Catalogue cross-checks
 Not in ExoFOP CTOI, ExoFOP TOI, exoplanet.eu, Gaia DR4 known\_system, SIMBAD (5″), TESS eclipsing binaries, VSX (AAVSO). No TOI and no CTOI within 10′ (ExoFOP lists of 2026-12-06); the ExoFOP page lists no follow-up imaging, spectroscopy, time series or notes. No SIMBAD entry (nearest within 60″: TYC 3992-304-1 (\*) at 47″; 2MASS J22403999+5805445 (RG\*) at 57″). Gaia DR4 lists no eclipsing-binary or non-single-star solution; its variability classifier gives "EP" (probability 0.95). No entry within 30″ in: TESS Ten Thousand Catalog: eclipsing binaries (Kostov+ 2025); TESS eclipsing binaries, sectors 1-26 (Prsa+ 2022); TEQUILA variables in TESS images (Ogunwale+ 2025); ZTF periodic variable stars (Chen+ 2020); ASAS-SN variable stars (Jayasinghe+ 2018-2020); Gaia DR3 variability (Gaia Collaboration 2022); Gaia DR3 cross-match with known variables (Gavras+ 2023); AAVSO VSX. ATLAS lists the neighbour at 9.6″ as a variable of class "dubious". Green et al. (2023) scored it 0.00 in their ellipsoidal-binary search (not a candidate).
 
 The TIC gives T = 13.39, no TESS priority (not in the Candidate Target List) and no contamination ratio. This is within the range of the QLP faint-star search of sectors 1–26 (T < 13.5; Kunimoto et al. 2022), which did not report the star.
@@ -174,12 +172,12 @@ The TIC gives T = 13.39, no TESS priority (not in the Candidate Target List) and
 = Results
 - The same transit is seen by Gaia and TESS: P = 2.7555244 ± 0.0000039 d, T#sub[14] = 2.55 (+0.14/−0.12) h.
 - Flat-bottomed, no odd/even difference, no secondary eclipse; stellar density consistent with FLAME.
-- The TESS signal is centred on the target, and Gaia sees the transit on the star itself, with consistent BP and RP depths.
+- The TESS signal is centred on the target, and Gaia detects the transit on the target, with consistent BP and RP depths.
 - R#sub[p] = 1.04 ± 0.05 R#sub[J] (TESS) or 1.20 ± 0.07 R#sub[J] (Gaia depth), T#sub[eq] ≈ 1181 K.
-- Open: the mass (a brown dwarf or low-mass star of the same size is not excluded), the Gaia/TESS depth difference, the crowded field, and NFPP above the validation limit. No follow-up observation exists; the candidate has not been submitted to ExoFOP.
+- Unresolved: the mass (a brown dwarf or low-mass star of similar radius is not excluded), the Gaia/TESS depth difference, contamination in a crowded field, and NFPP above the validation limit. No follow-up observations exist.
 
 #heading(numbering: none)[Software]
-numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, astroquery 0.4.12, wotan 2.1.1, transitleastsquares 2.3.0, batman-package 2.5.3, emcee 3.1.6, triceratops 1.1.0, leo-vetter 1.2.0, duckdb 2.0.1, pyarrow 26.0.1, matplotlib 3.11.2, typst 0.15.2. All numbers are generated by `studies/gaia_transits/paper_TIC388560514.py` from the pipeline database and data files (code 54d6745).
+numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, astroquery 0.4.12, wotan 2.1.1, transitleastsquares 2.3.0, batman-package 2.5.3, emcee 3.1.6, triceratops 1.1.0, leo-vetter 1.2.0, duckdb 2.0.1, pyarrow 26.0.1, matplotlib 3.11.2, typst 0.15.2.
 
 #heading(numbering: none)[References]
 #text(size: 8.5pt)[
@@ -198,48 +196,3 @@ numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, astroquery 0.4.12, wotan 2.1.1, transi
 - Stassun K. G. et al. 2019, AJ 158, 138
 ]
 
-#pagebreak(weak: true)
-#heading(numbering: none)[Appendix A. Thresholds]
-From `configs/thresholds.yaml` (version 1, not yet frozen).
-
-#block(breakable: false)[#text(size: 7.5pt)[#table(columns: 3, align: (left, left, left), stroke: none,
-  table.hline(stroke: 0.8pt), [*Section*], [*Key*], [*Value*], table.hline(stroke: 0.5pt),
-  [detect], [min\_window\_d], [0.5],
-  [detect], [window\_durations], [3.0],
-  [detect], [alias\_factors], [\[0.3333333333, 0.5, 1.0, 2.0, 3.0\]],
-  [detect], [alias\_window\_frac], [0.02],
-  [detect], [min\_snr], [7.1],
-  [detect], [min\_transits], [2],
-  [detect], [mono\_min\_snr], [8.0],
-  [detect], [full\_search], [tls],
-  [detect], [full\_search\_period\_max\_d], [40.0],
-  [detect], [full\_min\_sde], [9.0],
-  [detect], [period\_match\_rel\_tol], [0.002],
-  [vet\_tess], [odd\_even\_max\_sigma], [3.0],
-  [vet\_tess], [secondary\_max\_sigma], [3.0],
-  [vet\_tess], [secondary\_scan\_max\_sigma], [20.0],
-  [vet\_tess], [vshape\_max\_ratio], [0.9],
-  [vet\_tess], [centroid\_max\_sigma], [3.0],
-  [vet\_tess], [centroid\_min\_offset\_arcsec], [3.0],
-  [vet\_tess], [centroid\_bright\_max\_dmag], [0.0],
-  [vet\_tess], [centroid\_bright\_angle\_deg], [30.0],
-  [vet\_tess], [psf\_sigma\_grid\_px], [\[0.5, 2.5\]],
-  [vet\_tess], [psf\_neighbour\_max\_dmag], [7.5],
-  [vet\_tess], [psf\_min\_snr], [5.0],
-  [vet\_tess], [psf\_dchi2\_fail], [25.0],
-  [vet\_tess], [triceratops\_fpp\_max], [0.015],
-  [vet\_tess], [triceratops\_nfpp\_max], [0.001],
-  [vet\_tess], [triceratops\_likely\_fpp\_max], [0.5],
-  [vet\_tess], [triceratops\_nsamples], [20],
-  [vet\_tess], [triceratops\_parallel], [True],
-  [characterize], [albedo], [0.3],
-  [characterize], [rp\_max\_rjup], [2.0],
-  [characterize], [density\_max\_sigma], [3.0],
-  [characterize], [period\_alias\_rel\_tol], [0.001],
-  [characterize], [mcmc\_walkers], [32],
-  [characterize], [mcmc\_steps], [3000],
-  [characterize], [mcmc\_burn], [1000],
-  [characterize], [ld\_prior\_sigma], [0.1 (unused)],
-  [characterize], [forecast\_days], [365 (unused)],
-  [characterize], [seed], [20261205],
-  table.hline(stroke: 0.8pt))]]
